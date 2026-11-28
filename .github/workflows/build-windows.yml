@@ -23,3 +23,10 @@ jobs:
           path: |
             dist/SlokamPlayer-portable.exe
             dist/SlokamPlayer-setup.exe
+      # the Samsung TV app, unsigned: open this folder in VS Code with Samsung's Tizen extension to
+      # sign it with your certificate and install it on the TV
+      - run: node tv/build.js --stage-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlokamPlayer-tv
+          path: tv/dist/app/
