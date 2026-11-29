@@ -23,7 +23,7 @@ window.SLOKAM_TEXTS["navamanimalai"] = {
     {"v": 1, "text": "அயன் முடி தன்னில் அமர்ந்துயர்ந்தன", "lat": "ayan muḍi tannil amarnduyarndana"},
     {"v": 1, "text": "அருள் தர எண்ணி அயிந்தை வந்தன", "lat": "aruḻ tara eṇṇi ayindai vandana"},
     {"v": 1, "text": "அடியவர் மெய்யர் மலர்ப் பதங்களே", "lat": "aḍiyavar meyyar malar ppadaṅgaḻē"},
-    {"v": 2, "text": "மகரம் வளரும் அளவில் பௌவம் அடைய உற்றலைத்தனை", "lat": "magaram vaḻarum aḻavil pauvam aḍaiya uṭralaittanai"},
+    {"v": 2, "text": "மகரம் வளரும் அளவில் பௌவம் அடைய உற்றலைத்தனை", "lat": "magaram vaḻarum aḻavil pauvam aḍaiya uṭralaittanai"},
     {"v": 2, "text": "வடிவு கமடம் என அமர்ந்து கிரிதனைத் தரித்தனை", "lat": "vaḍivu kamaḍam ena amarndu kiridanai ttarittanai"},
     {"v": 2, "text": "மலியும் அசுரன் உரம் இடந்து வசுதை பேர்த்தெடுத்தனை", "lat": "maliyum aśuran uram iḍandu vaśudai pērtteḍuttanai"},
     {"v": 2, "text": "வலிகொள் அவுணன் உடல் பிளந்து மதலை மெய்க்குதித்தனை", "lat": "valigoḻ avuṇan uḍal piḻandu madalai meykkudittanai"},

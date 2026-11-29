@@ -176,7 +176,12 @@ def dev(t):
     # ḷ is normally the consonant ळ (maṅgaḷam), but between two consonants it is the vowel ḷ:
     # kḷpta is कॢप्त, not क्ळ्प्त
     t = re.sub(r'(?<=[kgcjṭḍtdpbmyrvśṣsh])ḷ(?=[kgcjṭḍtdpbmnyrlvśṣsh])', 'l̥', t)
-    return sanscript.transliterate(t, sanscript.ISO, sanscript.DEVANAGARI)
+    if ARGS.prakrit:
+        # Prakrit has no ai or au: the romanised edition's "ai"/"au" is a followed by a separate i/u
+        # (maïlaṃ → मइलं, not मैलं; prapatti.com's Tamil edition writes these மஇலம்). A mark between the
+        # two keeps the converter from reading them as one vowel.
+        t = re.sub(r'a(?=[iu])', 'a\ue001', t)
+    return sanscript.transliterate(t, sanscript.ISO, sanscript.DEVANAGARI).replace('\ue001', '')
 
 LATIN_DANDA = {'।': '|', '॥': '||'}
 def lat(u):

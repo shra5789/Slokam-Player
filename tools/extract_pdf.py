@@ -1,4 +1,4 @@
-import pymupdf, re, sys
+import pymupdf, re, sys, unicodedata
 d = pymupdf.open(sys.argv[1])
 lines = []
 for p in d:
@@ -16,7 +16,10 @@ t = re.sub('[¦¥§ȊȉȋȈ]', '\u0bbf', t)  # glyph variants of the ி vowel s
 t = re.sub('(?<=[\u0b80-\u0bff])d(?=[\u0b80-\u0bff])', 'க்ஷ்', t)  # the க்ஷ் ligature extracts as "d
 C = '[க-ஹ]'
 # pre-base vowel reorder
-t = re.sub('([ெேை])(' + C + ')', r'\2\1', t)
+# a pre-base vowel sign goes after its consonant — after the whole க்ஷ when it's that ligature
+# (கே்ஷ was க்ஷே)
+t = re.sub('([ெேை])(க்ஷ|' + C + ')', r'\2\1', t)
+t = unicodedata.normalize('NFC', t)
 t = t.replace('ொ', 'ொ').replace('ோ', 'ோ')
 t = t.replace('ÁÁ', '॥').replace('Á', '॥')
 t = re.sub(' +', ' ', t)

@@ -15,7 +15,7 @@ window.SLOKAM_TEXTS["tirupallandu"] = {
     {"v": -3, "text": "யோ நித்யமச்யுதபதா₃ம்பு₃ஜயுக்₃மருக்ம-", "lat": "yō nityamacyutapadāmbujayugmarukma -"},
     {"v": -3, "text": "வ்யாமோஹதஸ்ததி₃தராணி த்ரு’ணாய மேநே", "lat": "vyāmōhatastaditarāṇi tṛṇāya mēnē"},
     {"v": -3, "text": "அஸ்மத்₃கு₃ரோர்ப₄க₃வதோஸ்ய த₃யைகஸிந்தோ₄:", "lat": "asmadgurōrbhagavatōsya dayaikasindhōḥ"},
-    {"v": -3, "text": "ராமாநுஜஸ்ய சரணௌ ஶரணம் ப்ரபத்₃யே", "lat": "rāmānujasya caraṇau śaraṇaṃ prapadyē"},
+    {"v": -3, "text": "ராமாநுஜஸ்ய சரணௌ ஶரணம் ப்ரபத்₃யே", "lat": "rāmānujasya caraṇau śaraṇaṃ prapadyē"},
     {"v": -4, "text": "மாதா பிதா யுவதயஸ்தநயா விபூ₄தி:", "lat": "mātā pitā yuvatayastanayā vibhūtiḥ"},
     {"v": -4, "text": "ஸர்வம் யதே₃வ நியமேந மத₃ந்வயாநாம்", "lat": "sarvaṃ yadēva niyamēna madanvayānām"},
     {"v": -4, "text": "ஆத்₃யஸ்ய ந: குலபதேர்வகுளாபி₄ராமம்", "lat": "ādyasya naḥ kulapatērvakuḻābhirāmaṃ"},

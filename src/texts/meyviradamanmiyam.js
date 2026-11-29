@@ -10,7 +10,7 @@ window.SLOKAM_TEXTS["meyviradamanmiyam"] = {
   lines: [
     {"v": -1, "text": "மாநார்ஹம் மஹதாம் மஹாநடஜடாபர்யந்த நிர்யந்த்ரண", "lat": "mānārhaṃ mahatāṃ mahānaṭajaṭāparyanta niryantraṇa"},
     {"v": -1, "text": "க்ரீடா₃ப₃ந்து₄ர ஸிந்து₄ராஜமஹிஷீ ஜந்மாஸ்பத₃ம் தத்பத₃ம்", "lat": "krīḍābandhura sindhurājamahiṣī janmāspadaṃ tatpadam"},
-    {"v": -1, "text": "மாதங்கா₃சல மௌலிமண்ட₃நமணேர்வந்தா₃ரு ப்₃ரு’ந்தா₃ரக", "lat": "mātaṅgācala maulimaṇḍanamaṇērvandāru bṛndāraka"},
+    {"v": -1, "text": "மாதங்கா₃சல மௌலிமண்ட₃நமணேர்வந்தா₃ரு ப்₃ரு’ந்தா₃ரக", "lat": "mātaṅgācala maulimaṇḍanamaṇērvandāru bṛndāraka"},
     {"v": -1, "text": "ஶ்ரேணீ ஶேக₂ரபாரிஜாதகலிகா சூடா₃லமீடா₃மஹே", "lat": "śrēṇī śēkharapārijātakalikā cūḍālamīḍāmahē"},
     {"v": 1, "text": "வாழி அருளாளர்", "lat": "vāzi aruḻāḻar"},
     {"v": 1, "text": "வாழி அணி அத்திகிரி", "lat": "vāzi aṇi attigiri"},
@@ -236,7 +236,7 @@ window.SLOKAM_TEXTS["meyviradamanmiyam"] = {
     {"v": 27, "text": "பொய்யில் மா மக உத்தர வேதியில்", "lat": "poyyil mā maga uttara vēdiyil"},
     {"v": 27, "text": "கொண்டல் ஆர் அருள் மாரி பொழிந்திடக்", "lat": "koṇḍal ār aruḻ māri pozindiḍa"},
     {"v": 27, "text": "கொண்டதோர் உயர் கூர் மதி அன்பினால்", "lat": "koṇḍadōr uyar kūr madi anbināl"},
-    {"v": 27, "text": "பண்டை நான் மறை மௌலி படிந்த யான்", "lat": "paṇḍai nān maṟai mauli paḍinda yān"},
+    {"v": 27, "text": "பண்டை நான் மறை மௌலி படிந்த யான்", "lat": "paṇḍai nān maṟai mauli paḍinda yān"},
     {"v": 27, "text": "பாரில் மெய் விரதக் கவி பாடினேன்", "lat": "pāril mey virada kkavi pāḍinēn"},
     {"v": 27, "text": "தொண்டை மண்டல வேதியர் வாழவே", "lat": "toṇḍai maṇḍala vēdiyar vāzavē"},
     {"v": 27, "text": "தூய தென்மறை வல்லவர் வாழவே", "lat": "tūya tenmaṟai vallavar vāzavē"},
