@@ -104,4 +104,3 @@ body.tv .toast, body.tv.fullscreen .toast {
 }
 
 /* ---------- the YouTube video, when "Show video" is on ---------- */
-body.tv.show-video .video-box, body.tv.fullscreen.show-video .video-box { top: 170px; right: 96px; width: 480px; height: 270px; border-radius: 14px; }

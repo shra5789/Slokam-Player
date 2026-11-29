@@ -75,7 +75,7 @@
   };
 
   // S.slokams[id] = { seq, timings, offset } — synced timings and offset, per slokam
-  const S = { opacity: 0.55, font: 1, video: false, loop: true, current: DEFAULT_ID, slokams: {} };
+  const S = { opacity: 0.55, font: 1, loop: true, current: DEFAULT_ID, slokams: {} };
 
   // The slokam on screen. Playback follows a *timeline*: every recited line in the order the
   // recording says it, so repeated verses appear more than once. seq[e] is the line shown for
@@ -476,12 +476,10 @@
   function applyLook() {
     document.documentElement.style.setProperty('--bg-a', S.opacity);
     document.documentElement.style.setProperty('--scale', S.font);
-    document.body.classList.toggle('show-video', !!S.video);
     applyScript();
     if (item) $('offVal').textContent = (offset() >= 0 ? '+' : '') + offset().toFixed(1) + 's';
     if (player) {
       player.loop = !!S.loop && !sync;
-      if (player.show) player.show(!!S.video);
     }
     entry = -2; // refresh pill text
   }
@@ -511,7 +509,7 @@
   }
   function openSheet() {
     closeLibrary();
-    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optVideo').checked = !!S.video; $('optLoop').checked = !!S.loop; $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
+    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
     $('margazhiRow').classList.toggle('hidden', !S.anadhyayanam);
     updateTimingNote();
     $('sheet').classList.remove('hidden');
@@ -612,7 +610,6 @@
     $('btnSheetClose').onclick = closeSheet;
     $('optOpacity').oninput = (e) => { save({ opacity: +e.target.value }); applyLook(); };
     $('optFont').oninput = (e) => { save({ font: +e.target.value }); applyLook(); };
-    $('optVideo').onchange = (e) => { save({ video: e.target.checked }); applyLook(); };
     // Script: அ A अ toggle independently; at least one stays on
     document.querySelectorAll('#scriptSeg button').forEach((b) => {
       b.onclick = () => {
@@ -747,7 +744,7 @@
     if (token !== loadToken) return;
     document.body.classList.add('page-mode');
     adopt(new PagePlayer(window.widget.ytPage, item.youtube, item.duration || 0, {
-      show: !!S.video,
+      show: false,   // the YouTube page stays hidden (it appears only if it needs a click)
       onNeedsUser: () => toast('YouTube is showing a page that needs a click (sign-in or cookies). It’s open in a separate window.', 9000),
     }));
     toast('This video can’t be embedded, so it’s playing from the YouTube page in the background. Turn on “Show video” to see it.', 6000);
