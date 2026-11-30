@@ -337,14 +337,7 @@
       if (ad && !adShown) toast('An ad is playing on YouTube — the lyrics will continue when it ends.', 6000);
       adShown = ad;
       if (sync && !player.playing() && t >= dur - 0.5) finishSync(); // recording ended mid-sync
-      // with looping off, a slokam that plays to the end is followed by the next one
-      const nowPlaying = player.playing();
-      if (wasPlaying && !nowPlaying && !sync && !S.loop && dur > 1 && t >= dur - 1) {
-        wasPlaying = false;
-        stepTrack(1, true);
-        return requestAnimationFrame(tick);
-      }
-      wasPlaying = nowPlaying;
+      if (advanceIfEnded()) return requestAnimationFrame(tick);
       if (sync) {
         const targetLine = seq[sync.next];
         if (sync.shown !== sync.next) {
@@ -375,11 +368,25 @@
     requestAnimationFrame(tick);
   }
 
+  // with looping off, a slokam that plays to the end is followed by the next one
+  function advanceIfEnded() {
+    if (!player) return false;
+    const nowPlaying = player.playing(), t = player.time(), dur = player.duration();
+    if (wasPlaying && !nowPlaying && !sync && !S.loop && dur > 1 && t >= dur - 1) {
+      wasPlaying = false;
+      stepTrack(1, true);
+      return true;
+    }
+    wasPlaying = nowPlaying;
+    return false;
+  }
+
   function updatePlayButtons() {
     const on = !!(player && player.playing());
     const icon = on ? '❚❚' : '▶';
     document.body.classList.toggle('playing', on);
     $('btnPlay').textContent = icon; $('pillPlay').textContent = icon;
+    notifyChange();
   }
   function togglePlay() { if (!player) return; player.playing() ? player.pause() : player.play(); setTimeout(updatePlayButtons, 50); }
   function jumpLine(d) {
@@ -679,6 +686,8 @@
     bar.addEventListener('pointerup', endDrag);
     bar.addEventListener('pointercancel', endDrag);
     $('viewport').addEventListener('wheel', () => { userScrollUntil = performance.now() + 4000; }, { passive: true });
+    // a finger scrolling the lyrics (touch screens, the Android app) holds off the auto-scroll the same way
+    $('viewport').addEventListener('touchmove', () => { userScrollUntil = performance.now() + 4000; }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -722,7 +731,13 @@
     // only parts of a longer recording (Vāraṇamāyiram out of all of Nācciyār Tirumoḻi)
     if (item.segments) p = new SegmentPlayer(p, item.segments);
     player = p;
-    p.onState = updatePlayButtons; p.onLoop = onLoop; p.loop = !!S.loop && !sync;
+    p.onState = () => {
+      updatePlayButtons();
+      // while the page is hidden (screen off, app in the background) there are no animation frames,
+      // so the end of a slokam is noticed here instead
+      if (document.hidden && p === player) advanceIfEnded();
+    };
+    p.onLoop = onLoop; p.loop = !!S.loop && !sync;
     if (autoplay) { autoplay = false; p.play(); }
     updatePlayButtons();
   }
@@ -877,12 +892,29 @@
     setTimeout(() => { keptNotice = false; }, 0);
     const part = syncedCount();
     if (part && !keptNotice) setTimeout(() => toast(`Partly synced (${part} of ${seq.length} lines). Press R or ⚙ → Resume sync to carry on.`, 6000), 800);
+    notifyChange();
   }
 
   // ---------- a handle for other front ends ----------
-  // The Samsung TV layer (tv/tv.js) drives playback from the remote with these; the Windows app
-  // doesn't use them.
+  // The Samsung TV layer (tv/tv.js) drives playback from the remote with these, and the Android layer
+  // (android/android.js) the lock-screen and notification controls; the Windows app doesn't use them.
+  const watchers = [];
+  function notifyChange() { watchers.forEach((fn) => { try { fn(); } catch (e) { /* a front end's problem */ } }); }
   window.SlokamApp = {
+    // what's playing, for media controls outside the page
+    now: () => (!item ? null : {
+      id: item.id, n: item.n, name: nativeName(item), iast: item.iast,
+      category: primary(item) === 'lat' ? item.cat.iast : (inTamil(item) && item.cat.tamil) || item.cat.native,
+      playing: !!(player && player.playing()),
+      time: player ? player.time() : 0, duration: player ? player.duration() : knownDuration(),
+    }),
+    // fn() runs whenever playback starts or stops, or another slokam is chosen
+    onChange: (fn) => { watchers.push(fn); },
+    seekTo: (t) => {
+      if (!player || sync) return;
+      player.seek(Math.max(0, Math.min(t, player.duration() - 0.5)));
+      userScrollUntil = 0; entry = -2;
+    },
     playing: () => !!(player && player.playing()),
     togglePlay, jumpLine, prevTrack, nextTrack: () => nextTrack(),
     play: () => { if (player && !player.playing()) togglePlay(); },
