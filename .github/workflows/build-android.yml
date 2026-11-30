@@ -1,0 +1,42 @@
+name: Build Slokam Player (Android)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      # Optional: the owner's own debug key, saved as a repository secret (base64 of a debug.keystore).
+      # With it every build is signed with the same key, so a new APK installs over the old one and keeps
+      # the app's settings. Without it each build gets a fresh key (uninstall the old app first).
+      DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            android/native/*.gradle
+            android/native/app/*.gradle
+            android/native/gradle/wrapper/gradle-wrapper.properties
+      - name: Use the saved debug key
+        if: env.DEBUG_KEYSTORE != ''
+        run: mkdir -p ~/.android && printf '%s' "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
+      # the Android SDK comes with the runner (ANDROID_HOME); Gradle fetches the platform it needs
+      - run: npm ci
+        working-directory: android
+      - run: node android/build.js --apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlokamPlayer-android
+          path: android/dist/SlokamPlayer-debug.apk
+          compression-level: 0   # the APK is mostly MP3s already: zipping again saves nothing
