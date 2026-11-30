@@ -106,6 +106,40 @@ npm start          :: run the widget
 npm run dist       :: build the .exe files into dist\
 ```
 
+### Android
+
+**Download:** open the *Actions* tab, choose the latest **Build Slokam Player (Android)** run, and download
+the `SlokamPlayer-android` artifact (a zip holding `SlokamPlayer-debug.apk`). It's large (~560 MB) because
+every recording is inside it, so the app works offline. To install it on a phone:
+
+1. Copy or download the zip to the phone and open it in the *Files* app to extract `SlokamPlayer-debug.apk`.
+2. Tap the APK. Android asks to allow installs from this source (*Settings → Install unknown apps* for
+   Files or your browser): allow it, go back, and tap *Install*. Play Protect may warn that the app is
+   unknown: choose *Install anyway*.
+3. Each build is signed with a new debug key, so to update, uninstall the old app first (this clears its
+   settings) — unless a debug key is saved as the `ANDROID_DEBUG_KEYSTORE_BASE64` repository secret
+   (base64 of a `debug.keystore` made with `keytool`), which `build-android.yml` then uses for every build.
+   Keep keystores and passwords out of the repository.
+
+On the phone the full-screen lyrics view is the main screen; ☰ opens the Library, ⚙ Settings. Playback
+goes on with the screen off or in the background, with play / pause, previous / next and seeking on the
+lock screen, in the notification and from headset or Bluetooth buttons. Back closes the Library or
+Settings, and otherwise leaves the app playing in the background; ⚙ → *Exit* stops it. The phone
+doesn't sync timings (yet): it plays with each text's estimated timings.
+
+**Build it yourself** (Node.js 20+, JDK 21 and the Android SDK):
+
+```sh
+cd android && npm ci && cd ..
+node android/build.js          # stage android/www from src/ plus android/ (android.js, android.css)
+node android/build.js --apk    # … and build android/dist/SlokamPlayer-debug.apk
+```
+
+It's a [Capacitor](https://capacitorjs.com) app: the same `src/` page in an Android WebView with the
+recordings as local assets. `android/android.js` stands in for the Electron bridge and drives the media
+session (`@capgo/capacitor-media-session`, a foreground media-playback service); `android/native/` is
+the Android Studio project (`npx cap open android` opens it).
+
 ## Timing: sync each slokam once
 
 The texts are complete, but the **start time of each line is estimated**: the app spreads the lines
