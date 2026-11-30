@@ -228,7 +228,9 @@ window.SLOKAM_AUDIO_STREAM = true;
     // no sync messages on the TV (it keeps no synced timings, but a toast could still mention them)
     var toastEl = $('toast');
     new MutationObserver(function () {
-      if (/sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
+      // only when it's showing: adding the class again still counts as a change, which would set this
+      // observer off again, forever
+      if (!toastEl.classList.contains('hidden') && /sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
     }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     // a video that can't play here: the shared code falls back to a stopwatch; say so plainly
     var notice = document.createElement('div');
