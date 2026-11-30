@@ -508,13 +508,14 @@
   // Settings → recordings on this computer (Windows app): how many are saved, and "Download all"
   const audioFiles = () => [...new Set(Object.values(ITEMS).filter((it) => it.available)
     .flatMap((it) => [].concat(it.audio || [])).filter((u) => /^audio\//.test(u)).map((u) => u.slice(6)))];
+  const audioWhere = () => (window.widget && window.widget.audio && window.widget.audio.where) || 'on this computer';
   async function updateAudioRow() {
     const api = window.widget && window.widget.audio;
     $('audioRow').classList.toggle('hidden', !api);
     if (!api) return;
     const st = await api.status(audioFiles());
-    $('audioState').textContent = st.saved >= st.total ? `All ${st.total} recordings are on this computer.`
-      : `${st.saved} of ${st.total} recordings are on this computer; the others stream the first time they play.`;
+    $('audioState').textContent = st.saved >= st.total ? `All ${st.total} recordings are ${audioWhere()}.`
+      : `${st.saved} of ${st.total} recordings are ${audioWhere()}; the others stream the first time they play.`;
     $('btnDownloadAll').classList.toggle('hidden', st.saved >= st.total);
   }
   function updateTimingNote() {
@@ -648,7 +649,7 @@
     $('optLoop').onchange = (e) => { save({ loop: e.target.checked }); applyLook(); };
     if (window.widget && window.widget.audio) {
       window.widget.audio.onProgress((p) => {
-        $('audioState').textContent = `Downloading… ${p.saved} of ${p.total} recordings are on this computer.`;
+        $('audioState').textContent = `Downloading… ${p.saved} of ${p.total} recordings are ${audioWhere()}.`;
       });
       $('btnDownloadAll').onclick = async () => {
         $('btnDownloadAll').disabled = true;
@@ -656,7 +657,7 @@
         $('btnDownloadAll').disabled = false;
         await updateAudioRow();
         if (r.failed) toast(`${r.failed} recording${r.failed > 1 ? 's' : ''} couldn’t be downloaded — check the internet connection and try again.`, 6000);
-        else toast('Every recording is on this computer now: the app plays without internet.', 4000);
+        else toast(`Every recording is ${audioWhere()} now: the app plays without internet.`, 4000);
       };
     }
     function modeChanged(msg) {
@@ -795,7 +796,10 @@
     dropPlayer();
     if (item.audio) {
       // a front end with no local server (the TV) plays the recordings straight from GitHub
-      const url = (u) => (window.SLOKAM_AUDIO_STREAM && window.SLOKAM_AUDIO_REMOTE && /^audio\//.test(u) ? window.SLOKAM_AUDIO_REMOTE + u.slice(6) : u);
+      // (a front end can also pick each recording's address itself: the Android app plays its saved copy,
+      // or streams it while saving one — window.SLOKAM_AUDIO_URL)
+      const url = (u) => (window.SLOKAM_AUDIO_URL && /^audio\//.test(u) ? window.SLOKAM_AUDIO_URL(u.slice(6))
+        : window.SLOKAM_AUDIO_STREAM && window.SLOKAM_AUDIO_REMOTE && /^audio\//.test(u) ? window.SLOKAM_AUDIO_REMOTE + u.slice(6) : u);
       const src = Array.isArray(item.audio) ? item.audio.map(url) : url(item.audio);
       // an MP3 recording (prapatti.com) instead of a YouTube video
       // a list of MP3s plays back to back as one track (the Periya Tirumoḻi taniyans, then the decade)
