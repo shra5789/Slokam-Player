@@ -7,6 +7,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to publish the APK as the android-latest release (a direct download link)
     env:
       # Optional: the owner's own debug key, saved as a repository secret (base64 of a debug.keystore).
       # With it every build is signed with the same key, so a new APK installs over the old one and keeps
@@ -41,3 +43,14 @@ jobs:
           name: SlokamPlayer-android
           path: android/dist/SlokamPlayer-debug.apk
           compression-level: 0   # the APK is mostly MP3s already: zipping again saves nothing
+      # A direct link for phones (no GitHub sign-in, no zip), always the newest build:
+      # https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk
+      - name: Publish the APK as the android-latest pre-release
+        if: github.ref == 'refs/heads/claude/android' || github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --cleanup-tag --yes || true
+          gh release create android-latest android/dist/SlokamPlayer-debug.apk \
+            --prerelease --target "$GITHUB_SHA" --title "Slokam Player for Android (latest build)" \
+            --notes "Debug build of ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}. Open the APK on the phone to install it (allow installs from unknown sources when asked). Recordings stream the first time they play and are saved on the phone."
