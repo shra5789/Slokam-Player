@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com data:; media-src 'self' https://www.prapatti.com https://prapatti.com; style-src 'self' 'unsafe-inline'">
+        content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com data:; media-src 'self' https://raw.githubusercontent.com https://www.prapatti.com https://prapatti.com; style-src 'self' 'unsafe-inline'">
   <title>Slokam Player</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -79,6 +79,10 @@
         <button id="btnQuit" class="pill-btn">Quit</button>
       </div>
       <p id="timingNote" class="note"></p>
+      <div id="audioRow" class="audio-row hidden">
+        <span id="audioState" class="note"></span>
+        <button id="btnDownloadAll" class="pill-btn hidden" title="Save every recording on this computer, so all of them play without internet">Download all for offline</button>
+      </div>
       <!-- what may be recited now: a separate group from the playback options above -->
       <div class="sheet-group">
         <div class="group-title">Observances</div>

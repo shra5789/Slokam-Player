@@ -17,7 +17,7 @@
   "build": {
     "appId": "com.slokamplayer.app",
     "productName": "Slokam Player",
-    "files": ["main.js", "preload.js", "src/**/*", "assets/**/*"],
+    "files": ["main.js", "preload.js", "src/**/*", "!src/audio/**", "assets/**/*"],
     "win": {
       "icon": "assets/icon.ico",
       "target": ["portable", "nsis"]

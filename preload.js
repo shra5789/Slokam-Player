@@ -10,6 +10,12 @@ contextBridge.exposeInMainWorld('widget', {
   onCompactChanged: (fn) => ipcRenderer.on('compact-changed', (_e, on) => fn(on)),
   onFullscreenChanged: (fn) => ipcRenderer.on('fullscreen-changed', (_e, on) => fn(on)),
   onCommand: (fn) => ipcRenderer.on('command', (_e, cmd) => fn(cmd)),
+  // recordings on this computer (see main.js)
+  audio: {
+    status: (names) => ipcRenderer.invoke('audio:status', names),
+    downloadAll: (names) => ipcRenderer.invoke('audio:downloadAll', names),
+    onProgress: (fn) => ipcRenderer.on('audio:progress', (_e, p) => fn(p)),
+  },
   // YouTube page player, for videos that can't be embedded (see main.js)
   ytPage: {
     open: (videoId, show) => ipcRenderer.send('ytpage:open', videoId, show),

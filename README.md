@@ -206,9 +206,13 @@ The text generators in `tools/` apply these rules when they build each slokam's 
 - `main.js` (Electron) creates the frameless, transparent, always-on-top window plus the tray icon, and stores
   settings in `%APPDATA%\Slokam Player\settings.json`. It serves `src/` from `127.0.0.1` because
   YouTube's embedded player won't run from a `file://` page.
-- **Every recording is a bundled MP3** (`src/audio/`), so the app plays offline with no ads: the owner's
-  Maalola Kannan recordings (taken from the YouTube videos the Library used before, trimmed to the part
-  that's recited) and prapatti.com's MP3s.
+- **Recordings** are MP3s in `src/audio/` (the owner's Maalola Kannan recordings, trimmed to the part
+  that's recited, and prapatti.com's), but they aren't packaged with the apps: `SLOKAM_AUDIO_REMOTE` in
+  `src/library.js` points at them in this (public) repository on GitHub, pinned to a commit.
+  - Windows: the local server streams a recording the first time it plays and saves it in the app's data
+    folder, so after that it plays offline; ⚙ → "Download all for offline" saves them all at once.
+  - TV: streams them straight from GitHub (so it needs internet).
+  - Adding a recording: put it in `src/audio/`, commit, and move `SLOKAM_AUDIO_REMOTE` to that commit.
 - `src/player.js` plays the recording and reports the exact playback position:
   - **MP3 recordings** (prapatti.com's) play directly in the widget.
   - Recordings bundled with the app live in `src/audio/`. An entry can list several (`audio: [a, b]`), which play

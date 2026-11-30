@@ -26,9 +26,10 @@ const argVal = (name) => { const k = args.indexOf(name); return k >= 0 ? args[k 
 const stageOnly = args.includes('--stage-only');
 const profile = argVal('--profile') || process.env.TIZEN_PROFILE;
 
-function copyDir(from, to) {
+function copyDir(from, to, skip = []) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    if (skip.includes(e.name)) continue;
     const a = path.join(from, e.name), b = path.join(to, e.name);
     if (e.isDirectory()) copyDir(a, b);
     else fs.copyFileSync(a, b);
@@ -53,7 +54,7 @@ function tvPage(html) {
 
 function stage() {
   fs.rmSync(APP, { recursive: true, force: true });
-  copyDir(SRC, APP);
+  copyDir(SRC, APP, ['audio']);   // the recordings stream from GitHub (SLOKAM_AUDIO_REMOTE)
   fs.writeFileSync(path.join(APP, 'index.html'), tvPage(fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')));
   fs.mkdirSync(path.join(APP, 'tv'), { recursive: true });
   for (const f of ['tv.js', 'tv.css']) fs.copyFileSync(path.join(TV, f), path.join(APP, 'tv', f));
