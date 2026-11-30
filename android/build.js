@@ -49,7 +49,7 @@ function androidPage(html) {
     ['<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">'],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="android/android.css">'],
     ['<body>', '<body class="android fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/synced.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
   ];
   for (const [from, to] of edits) {
     if (html.split(from).length !== 2) throw new Error(`src/index.html: expected exactly one ${from} — update android/build.js`);
@@ -66,6 +66,12 @@ function stage() {
   fs.writeFileSync(path.join(WWW, 'index.html'), androidPage(fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')));
   fs.mkdirSync(path.join(WWW, 'android'), { recursive: true });
   for (const f of ['android.js', 'android.css']) fs.copyFileSync(path.join(AND, f), path.join(WWW, 'android', f));
+  // the owner's synced timings, exported from the Windows app's settings and committed (the first of
+  // these that exists); without one, every slokam uses its estimated timings
+  const synced = ['src/synced.js', 'tv/synced.js'].map((f) => path.join(ROOT, f)).find((f) => fs.existsSync(f));
+  if (synced) fs.copyFileSync(synced, path.join(WWW, 'android', 'synced.js'));
+  else fs.writeFileSync(path.join(WWW, 'android', 'synced.js'), '// no synced timings committed yet: estimates are used\n');
+  console.log(synced ? `Synced timings from ${path.relative(ROOT, synced)}` : 'No synced timings committed (src/synced.js or tv/synced.js): using estimates');
   fs.writeFileSync(path.join(WWW, 'android', 'config.js'),
     `// written by android/build.js\nwindow.SLOKAM_ANDROID = ${JSON.stringify({ bundledAudio: bundleAudio })};\n`);
   // Capacitor's runtime as a plain script (the web app has no bundler): window.Capacitor.registerPlugin

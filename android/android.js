@@ -101,10 +101,26 @@
   const ready = !bundled && Filesystem ? audio.init() : Promise.resolve();
 
   // ---------- the bridge app.js would get from Electron ----------
+  // The owner's synced timings, made in the Windows app and bundled into the APK by android/build.js
+  // (window.SLOKAM_SYNCED, from the committed export). The phone never syncs, so they always win over
+  // anything stored here; the phone's own offset for a slokam is kept.
+  function withSynced(s) {
+    const src = window.SLOKAM_SYNCED;
+    const bundled = src && (src.slokams || src);
+    if (!bundled || typeof bundled !== 'object') return s;
+    s.slokams = s.slokams || {};
+    Object.keys(bundled).forEach((id) => {
+      const b = bundled[id];
+      if (!b || !Array.isArray(b.timings) || !Array.isArray(b.seq)) return;
+      const own = s.slokams[id] || {};
+      s.slokams[id] = Object.assign({}, b, own.offset != null ? { offset: own.offset } : {});
+    });
+    return s;
+  }
   function loadSettings() { try { return JSON.parse(localStorage.getItem('mmk') || '{}'); } catch (e) { return {}; } }
   window.widget = {
     // (after the list of saved recordings is read, so the first slokam plays its saved copy)
-    getSettings: () => ready.then(() => loadSettings()),
+    getSettings: () => ready.then(() => withSynced(loadSettings())),
     setSettings: (patch) => {
       try { localStorage.setItem('mmk', JSON.stringify(Object.assign(loadSettings(), patch))); }
       catch (e) { /* storage full or blocked: settings last until the app closes */ }
@@ -266,7 +282,8 @@
     // no sync messages either (a toast could still mention syncing)
     const toastEl = $('toast');
     new MutationObserver(() => {
-      if (/sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
+      // (only when it's showing: adding the class again is itself a change, and would loop forever)
+      if (!toastEl.classList.contains('hidden') && /sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
     }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     wireSession();
   }
