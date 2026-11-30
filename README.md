@@ -134,7 +134,7 @@ doesn't sync timings, like the TV: it plays with each text's estimated timings.
 ```sh
 cd android && npm ci && cd ..
 node android/build.js          # stage android/www from src/ plus android/ (android.js, android.css)
-node android/build.js --apk    # … and build android/dist/SlokamPlayer-debug.apk
+node android/build.js --apk    # … and build android/dist/SlokamPlayer-debug.apk (the phone flavor)
 node android/build.js --apk --bundle-audio   # … with every recording inside (~560 MB, offline from the start)
 ```
 
@@ -143,6 +143,50 @@ recordings as local assets. `android/android.js` stands in for the Electron brid
 session (`@capgo/capacitor-media-session`, a foreground media-playback service) and the saved recordings
 (`@capacitor/filesystem`, in the app's own storage); `android/native/` is
 the Android Studio project (`npx cap open android` opens it).
+
+### Google TV (Android TV)
+
+The Google TV app is a second build of the Android app (the `tv` flavor of the same project): the same
+player, recordings saved on the TV, and the Samsung TV's remote-control layer (`tv/tv.js`, `tv/tv.css`)
+for a full-screen 1920 × 1080 view driven by the D-pad. It shows up in the TV's app row with its own
+banner, and installs beside the phone app (package `com.slokamplayer.app.tv`).
+
+**Download:** the latest **Build Slokam Player (Android)** run on *Actions* has a `SlokamPlayer-googletv`
+artifact (a zip holding `SlokamPlayer-tv-debug.apk`), and the newest build is also at
+`https://github.com/shra5789/Slokam-Player/releases/download/googletv-latest/SlokamPlayer-tv-debug.apk`.
+
+**Install it on the TV** (sideloading; it isn't on the Play Store):
+
+1. **Developer options:** on the TV open *Settings → System → About* (older Android TV: *Settings →
+   Device Preferences → About*), scroll to *Android TV OS build* (or *Build*) and press OK on it seven
+   times, until it says you're a developer.
+2. **Choose how to get the APK there**, then allow that app to install apps: *Settings → Apps →
+   Security & restrictions → Unknown sources* (on some TVs *Settings → Privacy → Security & restrictions*),
+   and switch on the app you'll use.
+   - **Downloader** (by AFTVnews, free on the TV's Play Store): open it, type the `googletv-latest`
+     address above, let it download, and choose *Install*.
+   - **Send Files to TV** (on the TV's Play Store and the phone's): download the APK on the phone, send it
+     to the TV, then open it from Send Files to TV's list of received files (or a file manager such as
+     *X-plore*) and choose *Install*. Allow whichever of the two opens it in step 2.
+   - **adb over the network** from a computer: on the TV, *Developer options → USB debugging* (and
+     *Wireless debugging* on newer Google TV), note the TV's IP address (*Settings → Network*), then
+     `adb connect <TV-IP>` (`adb pair` first, with the code the TV shows, if it uses wireless debugging),
+     accept the prompt on the TV, and `adb install -r SlokamPlayer-tv-debug.apk`.
+3. Open **Slokam Player** from *Apps* (add it to your favourites to keep it on the home screen).
+4. Updating: each build is signed with a new debug key unless `ANDROID_DEBUG_KEYSTORE_BASE64` is set
+   (see Android above), so uninstall the old one first (*Settings → Apps → Slokam Player → Uninstall*).
+
+**On the TV:** ↑ ↓ ← → move the gold focus ring, OK presses; the seek line takes ← / → (10 s) when it has
+the focus. ☰ opens the Library and ⚙ Settings (text size, Script, Loop, *Download all for offline*,
+Anadhyayanam / Mārgaḻi). Back closes them, and on the main screen leaves the app. The remote's play /
+pause, rewind / fast-forward and previous / next keys work, also from the Google TV phone app's remote.
+Playback carries on when the screen saver starts. Like the phone and the Samsung TV it never syncs
+timings, and uses the owner's synced ones when `src/synced.js` is committed.
+
+**Build it yourself:** `node android/build.js --apk --tv` → `android/dist/SlokamPlayer-tv-debug.apk`
+(`--tv` alone stages the TV page in `android/www/`). The TV-only parts of the native project are in
+`android/native/app/src/tv/` (launcher entry, banner) and `MainActivity` (a 1920-wide page); the banner
+is made by `android/make-icons.sh`.
 
 ## Timing: sync each slokam once
 

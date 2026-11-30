@@ -8,7 +8,30 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # to publish the APK as the android-latest release (a direct download link)
+      contents: write   # to publish the APK as a pre-release (a direct download link)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the phone (and tablet) app
+          - flavor: phone
+            args: ''
+            apk: SlokamPlayer-debug.apk
+            artifact: SlokamPlayer-android
+            release: android-latest
+            branch: claude/android
+            title: Slokam Player for Android (latest build)
+            notes: Open the APK on the phone to install it (allow installs from unknown sources when asked). Recordings stream the first time they play and are saved on the phone.
+          # the Google TV / Android TV app (the "tv" flavor: TV launcher, banner, remote-control layout)
+          - flavor: tv
+            args: --tv
+            apk: SlokamPlayer-tv-debug.apk
+            artifact: SlokamPlayer-googletv
+            release: googletv-latest
+            branch: claude/google-tv
+            title: Slokam Player for Google TV (latest build)
+            notes: Sideload it on a Google TV / Android TV (see README, "Google TV"). Recordings stream the first time they play and are saved on the TV.
+    name: apk (${{ matrix.flavor }})
     env:
       # Optional: the owner's own debug key, saved as a repository secret (base64 of a debug.keystore).
       # With it every build is signed with the same key, so a new APK installs over the old one and keeps
@@ -34,23 +57,29 @@ jobs:
         if: env.DEBUG_KEYSTORE != ''
         run: mkdir -p ~/.android && printf '%s' "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
       # the Android SDK comes with the runner (ANDROID_HOME); Gradle fetches the platform it needs.
-      # The recordings are left out (they stream and are saved on the phone): add --bundle-audio to put them in.
+      # The recordings are left out (they stream and are saved on the device): add --bundle-audio to put them in.
       - run: npm ci
         working-directory: android
-      - run: node android/build.js --apk
+      - run: node android/build.js --apk ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
         with:
-          name: SlokamPlayer-android
-          path: android/dist/SlokamPlayer-debug.apk
-          compression-level: 0   # the APK is mostly MP3s already: zipping again saves nothing
-      # A direct link for phones (no GitHub sign-in, no zip), always the newest build:
+          name: ${{ matrix.artifact }}
+          path: android/dist/${{ matrix.apk }}
+          compression-level: 0
+      # A direct link (no GitHub sign-in, no zip), always the newest build — for a phone's browser, or a
+      # TV's Downloader app:
       # https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk
-      - name: Publish the APK as the android-latest pre-release
-        if: github.ref == 'refs/heads/claude/android' || github.ref_name == github.event.repository.default_branch
+      # https://github.com/shra5789/Slokam-Player/releases/download/googletv-latest/SlokamPlayer-tv-debug.apk
+      - name: Publish the APK as the ${{ matrix.release }} pre-release
+        if: github.ref_name == matrix.branch || github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ matrix.release }}
+          APK: android/dist/${{ matrix.apk }}
+          TITLE: ${{ matrix.title }}
+          NOTES: ${{ matrix.notes }}
         run: |
-          gh release delete android-latest --cleanup-tag --yes || true
-          gh release create android-latest android/dist/SlokamPlayer-debug.apk \
-            --prerelease --target "$GITHUB_SHA" --title "Slokam Player for Android (latest build)" \
-            --notes "Debug build of ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}. Open the APK on the phone to install it (allow installs from unknown sources when asked). Recordings stream the first time they play and are saved on the phone."
+          gh release delete "$RELEASE" --cleanup-tag --yes || true
+          gh release create "$RELEASE" "$APK" \
+            --prerelease --target "$GITHUB_SHA" --title "$TITLE" \
+            --notes "Debug build of ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}. $NOTES"
