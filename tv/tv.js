@@ -1,9 +1,12 @@
 // The TV has no local server: recordings stream straight from GitHub (see SLOKAM_AUDIO_REMOTE in
 // src/library.js), and the package leaves them out.
 window.SLOKAM_AUDIO_STREAM = true;
-/* Slokam Player — Samsung Smart TV (Tizen) layer.
+/* Slokam Player — the TV layer: Samsung Smart TV (Tizen), and Google TV / Android TV.
  *
- * Loaded before the shared src/app.js on the TV page that tv/build.js makes from src/index.html. It
+ * Loaded before the shared src/app.js on the TV page that tv/build.js makes from src/index.html (Samsung),
+ * or that `node android/build.js --tv` makes (Google TV: after android/android.js, which there provides the
+ * bridge, the saved recordings and the media session; Back reaches this file through window.SlokamTV.back,
+ * as Capacitor's backButton event rather than a key). It
  *  - stands in for the Electron bridge (window.widget): settings in the TV's localStorage, always full
  *    screen, "Quit" exits the Tizen app — and it offers no YouTube page player (that needs Electron), so
  *    videos that can't be embedded fall back to the shared stopwatch, with a notice;
@@ -22,12 +25,17 @@ window.SLOKAM_AUDIO_STREAM = true;
   var noop = function () {};
 
   // ---------- the bridge app.js would get from Electron ----------
+  // On Google TV android.js has already set one up (it saves recordings and exits through Capacitor): keep it.
+  var hostBridge = window.widget || null;
   function loadSettings() { try { return JSON.parse(localStorage.getItem('mmk') || '{}'); } catch (e) { return {}; } }
   function exitApp() {
-    try { window.tizen.application.getCurrentApplication().exit(); }
-    catch (e) { window.tvExitRequested = true; }   // in a browser there's nothing to exit
+    if (window.tizen && window.tizen.application) {
+      try { window.tizen.application.getCurrentApplication().exit(); return; } catch (e) { /* fall through */ }
+    }
+    if (hostBridge && hostBridge.quit) { hostBridge.quit(); return; }
+    window.tvExitRequested = true;   // in a browser there's nothing to exit
   }
-  window.widget = {
+  if (!hostBridge) window.widget = {
     getSettings: function () { return Promise.resolve(loadSettings()); },
     setSettings: function (patch) {
       try {
@@ -168,10 +176,21 @@ window.SLOKAM_AUDIO_STREAM = true;
     el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  // Back: close the open sheet, or leave the app from the main screen
+  function back() {
+    wake();
+    var sheet = openSheet();
+    if (sheet) { (sheet.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click(); settle(); }
+    else exitApp();
+  }
+  // for android.js: Back arrives there (Capacitor's backButton), and a play / pause the page already
+  // handled as a key mustn't be handled again by the media session
+  window.SlokamTV = { back: back, mediaKeyAt: 0 };
+
   window.addEventListener('keydown', function (e) {
     // every key stops here: app.js's desktop keys (sync marks, R, F, M, Q, arrows for lines/tracks) don't apply
     e.stopPropagation();
-    var k = keyName(e), A = app(), el = document.activeElement, sheet = openSheet();
+    var k = keyName(e), A = app(), el = document.activeElement;
     var media = {
       MediaPlayPause: function () { A.togglePlay(); }, MediaPlay: function () { A.play(); },
       MediaPause: function () { A.pause(); }, MediaStop: function () { A.stop(); },
@@ -179,13 +198,13 @@ window.SLOKAM_AUDIO_STREAM = true;
       MediaTrackNext: function () { A.nextTrack(); }, MediaTrackPrevious: function () { A.prevTrack(); },
       ChannelUp: function () { A.jumpLine(-1); }, ChannelDown: function () { A.jumpLine(1); },
     };
-    if (media[k]) { e.preventDefault(); if (A) media[k](); wake(); return; }
-    if (k === 'Back') {
-      e.preventDefault(); wake();
-      if (sheet) { (sheet.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click(); settle(); }
-      else exitApp();
-      return;
+    if (media[k]) {
+      e.preventDefault();
+      window.SlokamTV.mediaKeyAt = Date.now();
+      if (A && !(e.repeat && k === 'MediaPlayPause')) media[k]();   // (holding play / pause doesn't flicker)
+      wake(); return;
     }
+    if (k === 'Back') { e.preventDefault(); back(); return; }
     var nav = k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight';
     if (!nav && k !== 'Enter') { if (k === ' ' || k === 'Backspace') e.preventDefault(); return; }
     e.preventDefault();
@@ -199,8 +218,24 @@ window.SLOKAM_AUDIO_STREAM = true;
     move(k);
   }, true);
 
+  // ---------- 1920 × 1080 on any screen ----------
+  // The page is laid out for 1920 × 1080 CSS pixels. Samsung's viewport meta gives that; on Google TV the
+  // app turns on the WebView's wide viewport for it (MainActivity). Should a TV still give the page another
+  // width (a 2× screen without it: 960 × 540), scale the whole layout to fit instead.
+  function fitScreen() {
+    if (window.tizen) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    var z = Math.min(w / 1920, h / 1080);
+    var root = document.documentElement;
+    if (Math.abs(z - 1) < 0.02) { root.style.zoom = ''; root.style.height = ''; return; }
+    root.style.zoom = z;
+    root.style.height = (h / z) + 'px';   // the full height, in the scaled layout's own pixels
+  }
+
   // ---------- the page ----------
   function setUp() {
+    fitScreen();
+    window.addEventListener('resize', fitScreen);
     // the seek line on a row of its own above the buttons: ↑ ↓ move between header, seek line and buttons
     var controls = document.querySelector('.controls');
     var row = document.createElement('div');

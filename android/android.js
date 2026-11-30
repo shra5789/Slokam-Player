@@ -16,6 +16,12 @@
  *    `node android/build.js --apk --bundle-audio` carries them all instead (android/config.js says so).
  *
  * Opened in a plain browser (for testing) it uses the browser's own Media Session API instead.
+ *
+ * The Google TV / Android TV build (`node android/build.js --tv`, android/config.js says `tv: true`) loads
+ * this too, followed by the Samsung TV's remote-control layer (tv/tv.js): this file still stands in for
+ * Electron, saves the recordings and drives the media session (the remote's play / pause and the TV's
+ * "now playing"), while tv.js lays the page out for 1920 × 1080 and moves the focus with the D-pad.
+ * Back goes to tv.js (close a sheet, or exit on the main screen).
  */
 (function () {
   'use strict';
@@ -33,6 +39,8 @@
   const NativeSession = plugin('MediaSession');
   const Filesystem = plugin('Filesystem');
   const CONFIG = window.SLOKAM_ANDROID || {};   // android/config.js, written by android/build.js
+  const TV = !!CONFIG.tv;                        // the Google TV build
+  const device = TV ? 'TV' : 'phone';
 
   // ---------- the recordings: saved on the phone, or streamed while a copy is saved ----------
   const audio = {
@@ -80,7 +88,7 @@
     // what Settings asks for (the same calls as the Windows app's window.widget.audio)
     api() {
       return {
-        where: 'on this phone',
+        where: `on this ${device}`,
         status: (names) => Promise.resolve({ saved: names.filter((n) => this.saved.has(n)).length, total: names.length }),
         downloadAll: async (names) => {
           let failed = 0;
@@ -157,7 +165,13 @@
       else if (web && web.setPositionState) { try { web.setPositionState(p); } catch (e) { /* out of range */ } }
     },
     handler(action, fn) {
-      const wrapped = (d) => { fn(d || {}); setTimeout(() => session.update(true), 150); };
+      const wrapped = (d) => {
+        // a remote's play / pause key can reach the page (tv.js) and the media session both: act once
+        const tvKeys = window.SlokamTV;
+        if (tvKeys && Date.now() - tvKeys.mediaKeyAt < 600) return;
+        fn(d || {});
+        setTimeout(() => session.update(true), 150);
+      };
       if (NativeSession) NativeSession.setActionHandler({ action }, wrapped).catch(noop);
       else if (web) { try { web.setActionHandler(action, wrapped); } catch (e) { /* not supported here */ } }
     },
@@ -224,6 +238,12 @@
     ms.handler('previoustrack', () => A.prevTrack());
     ms.handler('nexttrack', () => A.nextTrack());
     ms.handler('seekto', (d) => { if (d.seekTime != null) A.seekTo(d.seekTime); });
+    if (TV) {
+      // the TV remote's (or Google TV app's) rewind / fast-forward / stop, as tv.js does with the keys
+      ms.handler('seekbackward', () => A.seekBy(-10));
+      ms.handler('seekforward', () => A.seekBy(10));
+      ms.handler('stop', () => A.pause());
+    }
     makeArtwork();
   }
 
@@ -232,6 +252,8 @@
     : !$('sheet').classList.contains('hidden') ? $('sheet') : null);
   if (App) {
     App.addListener('backButton', () => {
+      // on the TV, tv.js decides: close the open sheet, or exit from the main screen
+      if (TV && window.SlokamTV) { window.SlokamTV.back(); return; }
       const s = openSheet();
       if (s) (s.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click();
       else App.minimizeApp();   // like a music app: Back leaves it playing in the background
@@ -243,6 +265,8 @@
 
   // ---------- the page ----------
   function setUp() {
+    // the TV's layout, hidden controls and keys are tv.js's
+    if (TV) { wireSession(); return; }
     // the seek line on a row of its own above the buttons
     const controls = document.querySelector('.controls');
     const row = document.createElement('div');

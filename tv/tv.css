@@ -80,6 +80,9 @@ body.tv .sheet-group { gap: 18px; padding: 24px; border-radius: 16px; }
 body.tv .group-title { font-size: 22px; }
 body.tv .check.sub-option { padding-left: 48px; }
 body.tv .row { gap: 18px; }
+/* Google TV: how many recordings are saved on the TV, and "Download all for offline" */
+body.tv .audio-row { gap: 14px 24px; }
+body.tv .audio-row .note { font-size: 24px; line-height: 1.4; opacity: .8; }
 
 body.tv .lib-list { margin: 0 -14px; padding: 0 14px 20px; }
 body.tv .lib-cat { padding: 22px 12px 10px; background: rgb(24, 22, 30); }
