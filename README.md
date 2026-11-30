@@ -182,7 +182,7 @@ artifact (a zip holding `SlokamPlayer-tv-debug.apk`), and the newest build is al
 the focus. ☰ opens the Library and ⚙ Settings (text size, Script, Loop, *Download all for offline*,
 Anadhyayanam / Mārgaḻi). Back closes them, and on the main screen leaves the app. The remote's play /
 pause, rewind / fast-forward and previous / next keys work, also from the Google TV phone app's remote.
-Playback carries on when the screen saver starts. Like the phone and the Samsung TV it never syncs
+While a recitation plays the screen stays on (no screen saver); once it's paused or stopped, the TV's own screen-saver timer applies again. Like the phone and the Samsung TV it never syncs
 timings, and plays with the owner's synced ones from `src/synced.js`, like the phone.
 
 **Build it yourself:** `node android/build.js --apk --tv` → `android/dist/SlokamPlayer-tv-debug.apk`

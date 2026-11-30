@@ -38,6 +38,7 @@
   const App = plugin('App');
   const NativeSession = plugin('MediaSession');
   const Filesystem = plugin('Filesystem');
+  const KeepScreen = plugin('KeepScreen');   // the app's own (KeepScreenPlugin.java)
   const CONFIG = window.SLOKAM_ANDROID || {};   // android/config.js, written by android/build.js
   const TV = !!CONFIG.tv;                        // the Google TV build
   const device = TV ? 'TV' : 'phone';
@@ -226,10 +227,39 @@
     end() { if (this.started) ms.state('none'); this.started = false; this.shown = {}; },
   };
 
+  // ---------- TV: no screen saver while a recitation plays ----------
+  // The screen stays on while playing; once paused or stopped (for a few seconds, so the gap between
+  // two slokams doesn't count) the TV's own screen-saver timer applies again. Phones aren't affected:
+  // there, playing on with the screen off is the point.
+  const awake = {
+    on: false, timer: null, lock: null,
+    apply(on) {
+      if (this.on === on) return;
+      this.on = on;
+      if (KeepScreen) { KeepScreen.set({ on }).catch(noop); return; }
+      // in a browser (testing): the Screen Wake Lock API
+      if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { if (this.on) this.lock = l; else l.release(); }, noop);
+      else if (!on && this.lock) { this.lock.release().catch(noop); this.lock = null; }
+    },
+    update() {
+      const A = app();
+      const playing = !!(A && A.playing());
+      clearTimeout(this.timer);
+      if (playing) this.apply(true);
+      else if (this.on) this.timer = setTimeout(() => { if (!(app() && app().playing())) this.apply(false); }, 4000);
+    },
+  };
+  window.SlokamKeepAwake = awake;   // (read by tests)
+
   function wireSession() {
     const A = app();
     if (!A || !A.onChange) return;
     A.onChange(() => session.update());
+    if (TV) {
+      A.onChange(() => awake.update());
+      // a browser drops its wake lock when the page is hidden: ask again when it's back
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && awake.on && !KeepScreen) { awake.on = false; awake.update(); } });
+    }
     // the page can't see a seek's effect on the clock right away; check once a second (timers keep
     // running, more slowly, in the background)
     setInterval(() => session.update(), 1000);
