@@ -127,7 +127,7 @@ On the phone the full-screen lyrics view is the main screen; ☰ opens the Libra
 goes on with the screen off or in the background, with play / pause, previous / next and seeking on the
 lock screen, in the notification and from headset or Bluetooth buttons. Back closes the Library or
 Settings, and otherwise leaves the app playing in the background; ⚙ → *Exit* stops it. The phone
-doesn't sync timings (yet): it plays with each text's estimated timings.
+doesn't sync timings, like the TV: it plays with each text's estimated timings.
 
 **Build it yourself** (Node.js 20+, JDK 21 and the Android SDK):
 

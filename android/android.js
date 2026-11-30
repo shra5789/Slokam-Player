@@ -23,10 +23,8 @@
   const app = () => window.SlokamApp;   // set by app.js
   const noop = () => {};
 
-  // Syncing timings (tap to mark each line) on the phone. Off until the owner decides whether the phone
-  // should sync or only play, like the TV: while off, every sync and timing control is hidden. Turning it
-  // on shows the shared controls (⚙ → Sync timings…, the Mark / Skip banner), which work by touch.
-  const SYNC = false;
+  // The phone never syncs timings (the owner's decision): like the TV it only plays, with each text's
+  // estimated timings. Every sync and timing control is hidden, and the sync key (R) does nothing.
 
   const Cap = window.Capacitor;
   const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
@@ -220,15 +218,15 @@
     App.addListener('backButton', () => {
       const s = openSheet();
       if (s) (s.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click();
-      else if (document.body.classList.contains('syncing')) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
       else App.minimizeApp();   // like a music app: Back leaves it playing in the background
     });
   }
   // in a browser, Escape stands in for Back (app.js already closes the sheets with it)
+  // a keyboard plugged into the phone: R would resume a sync in app.js
+  window.addEventListener('keydown', (e) => { if (e.code === 'KeyR') e.stopImmediatePropagation(); }, true);
 
   // ---------- the page ----------
   function setUp() {
-    const body = document.body;
     // the seek line on a row of its own above the buttons
     const controls = document.querySelector('.controls');
     const row = document.createElement('div');
@@ -262,15 +260,14 @@
     hide(document.querySelector('.pill'));
     hide($('optOpacity').closest('label'));
     $('btnQuit').textContent = 'Exit';
-    if (!SYNC) {
-      ['syncBanner', 'btnResume', 'btnSync', 'btnReset', 'timingNote'].forEach((id) => hide($(id)));
-      hide($('offMinus').closest('label'));   // timing offset
-      // no sync messages either (the texts' estimated timings are used; a toast could still mention syncing)
-      const toastEl = $('toast');
-      new MutationObserver(() => {
-        if (/sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
-      }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-    } else body.classList.add('and-sync');
+    // no syncing: every sync and timing control goes
+    ['syncBanner', 'btnResume', 'btnSync', 'btnReset', 'timingNote'].forEach((id) => hide($(id)));
+    hide($('offMinus').closest('label'));   // timing offset
+    // no sync messages either (a toast could still mention syncing)
+    const toastEl = $('toast');
+    new MutationObserver(() => {
+      if (/sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
+    }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     wireSession();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();

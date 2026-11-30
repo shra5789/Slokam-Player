@@ -100,12 +100,6 @@ body.android .toast, body.android.fullscreen .toast {
   bottom: calc(var(--and-bottom) + 150px); padding: 11px 14px; border-radius: 14px; font-size: 14px; text-align: center;
 }
 
-/* sync, if it's turned on for the phone (SYNC in android.js): a banner with big Mark / Skip buttons */
-body.android.and-sync .sync-banner { margin: 4px 14px 0; font-size: 13px; }
-body.android.and-sync .sync-banner kbd { display: none; }
-body.android.and-sync .sync-banner .pill-btn { font-size: 17px; padding: 12px 20px; }
-body.android.and-sync #btnMark { background: rgba(240, 179, 90, .3); border-color: var(--accent); }
-
 /* ---------- landscape on a phone: little height, so the seek line and buttons share one row ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
   body.android .bar { padding-top: calc(var(--and-top) + 6px); }
