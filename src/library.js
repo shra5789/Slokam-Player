@@ -1,11 +1,17 @@
 // The slokam library shown in the ☰ menu.
 // Numbers follow the user's key. Each work is shown in its original script (Tamil or
 // Devanagari) with IAST underneath. An entry with `text` (a key into window.SLOKAM_TEXTS, from src/texts/)
-// and a recording is playable; the others are reserved places for later. Every recording is an MP3
-// bundled in src/audio/ (`audio`: a file, or a list played back to back), so the app works offline.
+// and a recording is playable; the others are reserved places for later. Every recording is an MP3 in
+// src/audio/ (`audio`: a file, or a list played back to back), fetched from SLOKAM_AUDIO_REMOTE below.
 // (`youtube` and `segments` are still understood, for a YouTube video or parts of one.)
 // `tamil`: a Dēśika stōtra's name in Tamil script (from its prapatti.com Tamil edition), for the
 // "Dēśika stōtras in Tamil script" setting.
+// Where the recordings live online: this repository on GitHub, pinned to a commit so the links never
+// move. The Windows app streams from here and keeps each one on the computer (main.js); the TV app
+// streams from here (window.SLOKAM_AUDIO_STREAM). Add new recordings to src/audio/, commit, and move
+// this to that commit.
+window.SLOKAM_AUDIO_REMOTE = 'https://raw.githubusercontent.com/shra5789/Slokam-Player/b1fc0aeca6f52eabe9befada105be25c1d3a0eff/src/audio/';
+
 window.SLOKAM_LIBRARY = [
   {
     id: 'divya', iast: 'divya prabandaṅgaḷ', native: 'திவ்ய ப்ரபந்தங்கள்', lang: 'ta',

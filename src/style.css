@@ -249,6 +249,7 @@ body.fullscreen .toast { left: 50%; right: auto; transform: translateX(-50%); wi
 .lib-item.current { background: rgba(240, 179, 90, .16); }
 .lib-item.soon { opacity: .38; cursor: default; }
 .check.sub-option { padding-left: 22px; }
+.audio-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
 .sheet-group { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; flex-shrink: 0; padding: 10px 10px 10px; border-radius: 8px;
                background: rgba(var(--fg), .05); border: 1px solid rgba(var(--fg), .1); }
 .group-title { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }

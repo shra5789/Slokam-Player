@@ -1,6 +1,7 @@
 // Slokam Player — Electron main process.
 // A small, frameless, transparent, always-on-top window that plays a slokam recording
-// from YouTube and shows the lyrics in sync. Most videos play in YouTube's embedded player
+// and shows the lyrics in sync. Recordings stream from GitHub and are kept on this computer (see
+// "recordings" below). YouTube is still supported for an entry that names a video: Most videos play in YouTube's embedded player
 // inside the widget; for videos whose uploader has turned embedding off, the normal YouTube
 // page is played in a separate (normally hidden) window and controlled from here.
 
@@ -39,32 +40,109 @@ function saveSettings() {
   }, 250);
 }
 
-// ---------- tiny static server (YouTube embeds need a real http origin, not file://) ----------
+// ---------- tiny static server (the page needs a real http origin, not file://) ----------
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+
+// Serve a file from disk, with byte ranges (so recordings can be seeked), streamed rather than
+// read whole into memory (a recording can be 70 MB).
+function sendFile(req, res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
+    const type = MIME[path.extname(file)] || 'application/octet-stream';
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? +m[1] : Math.max(0, st.size - +m[2]);
+      const end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+      if (start > end || start >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1,
+                           'Content-Range': `bytes ${start}-${end}/${st.size}` });
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': st.size });
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+// ---------- recordings: streamed from GitHub, kept on this computer ----------
+// The MP3s aren't packaged with the app (they'd make it ~700 MB). /audio/<file> is served from the
+// copy on this computer if there is one; otherwise it's streamed from the repository on GitHub (as
+// the player asks, byte range by byte range) while the whole file is saved in the background, so the
+// next time it plays offline. "Download all" in Settings saves every recording at once.
+// AUDIO_REMOTE is set in src/library.js (SLOKAM_AUDIO_REMOTE), pinned to a commit so it never moves.
+const https = require('https');
+const AUDIO_REMOTE = (() => {
+  try { return /SLOKAM_AUDIO_REMOTE\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(SRC_DIR, 'library.js'), 'utf8'))[1]; }
+  catch { return null; }
+})();
+let audioDir = '';
+const audioName = (n) => /^[\w.-]+\.mp3$/.test(n);
+const cachedFile = (n) => path.join(audioDir, n);
+const isCached = (n) => fs.existsSync(cachedFile(n));
+const downloads = new Map();   // name → Promise of a finished download
+
+function fetchRemote(name, headers, cb) {
+  const req = https.get(AUDIO_REMOTE + name, { headers: { 'User-Agent': 'SlokamPlayer', ...headers } }, (res) => {
+    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      res.resume();
+      return https.get(res.headers.location, { headers }, cb).on('error', (e) => cb(null, e));
+    }
+    cb(res);
+  });
+  req.on('error', (e) => cb(null, e));
+  return req;
+}
+
+function downloadAudio(name) {
+  if (isCached(name)) return Promise.resolve(true);
+  if (downloads.has(name)) return downloads.get(name);
+  const p = new Promise((resolve) => {
+    if (!AUDIO_REMOTE) return resolve(false);
+    fs.mkdirSync(audioDir, { recursive: true });
+    const part = cachedFile(name) + '.part';
+    fetchRemote(name, {}, (res, err) => {
+      if (err || !res || res.statusCode !== 200) { if (res) res.resume(); return resolve(false); }
+      const out = fs.createWriteStream(part);
+      res.pipe(out);
+      out.on('finish', () => fs.rename(part, cachedFile(name), (e) => resolve(!e)));
+      const fail = () => { out.destroy(); fs.rm(part, { force: true }, () => resolve(false)); };
+      res.on('error', fail); out.on('error', fail);
+    });
+  }).finally(() => downloads.delete(name));
+  downloads.set(name, p);
+  return p;
+}
+
+function serveAudio(req, res, name) {
+  if (isCached(name)) return sendFile(req, res, cachedFile(name));
+  const bundled = path.join(SRC_DIR, 'audio', name);   // running from the source folder
+  if (fs.existsSync(bundled)) return sendFile(req, res, bundled);
+  if (!AUDIO_REMOTE) { res.writeHead(404); return res.end(); }
+  downloadAudio(name);   // keep a copy for next time
+  const headers = req.headers.range ? { Range: req.headers.range } : {};
+  const up = fetchRemote(name, headers, (r, err) => {
+    if (err || !r || (r.statusCode !== 200 && r.statusCode !== 206)) {
+      if (r) r.resume();
+      res.writeHead(502); return res.end();
+    }
+    const h = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
+    if (r.headers['content-length']) h['Content-Length'] = r.headers['content-length'];
+    if (r.headers['content-range']) h['Content-Range'] = r.headers['content-range'];
+    res.writeHead(r.statusCode, h);
+    r.pipe(res);
+  });
+  req.on('close', () => up.destroy());
+}
+
 function startServer() {
+  audioDir = path.join(app.getPath('userData'), 'audio');
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent((req.url || '/').split('?')[0]);
+    const a = /^\/audio\/([^/]+)$/.exec(url);
+    if (a && audioName(a[1])) return serveAudio(req, res, a[1]);
     const rel = url === '/' ? 'index.html' : url.replace(/^\/+/, '');
     const file = path.normalize(path.join(SRC_DIR, rel));
     if (!file.startsWith(SRC_DIR)) { res.writeHead(403); return res.end(); }
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404); return res.end('Not found'); }
-      const type = MIME[path.extname(file)] || 'application/octet-stream';
-      // byte ranges, so the bundled MP3 recordings can be seeked
-      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-      if (m && (m[1] || m[2])) {
-        let start = m[1] ? +m[1] : Math.max(0, data.length - +m[2]);
-        let end = m[1] && m[2] ? Math.min(+m[2], data.length - 1) : data.length - 1;
-        if (start > end || start >= data.length) {
-          res.writeHead(416, { 'Content-Range': `bytes */${data.length}` }); return res.end();
-        }
-        res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1,
-                             'Content-Range': `bytes ${start}-${end}/${data.length}` });
-        return res.end(data.subarray(start, end + 1));
-      }
-      res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': data.length });
-      res.end(data);
-    });
+    sendFile(req, res, file);
   });
   return new Promise((resolve) => {
     server.once('error', () => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
@@ -301,6 +379,20 @@ function ytCommand(cmd, arg) {
 
 // ---------- IPC ----------
 ipcMain.handle('settings:get', () => settings);
+// recordings on this computer: how many of these files are saved, and saving the rest
+ipcMain.handle('audio:status', (_e, names) => {
+  const list = (names || []).filter(audioName);
+  return { total: list.length, saved: list.filter(isCached).length };
+});
+ipcMain.handle('audio:downloadAll', async (e, names) => {
+  const list = (names || []).filter(audioName);
+  let failed = 0;
+  for (const n of list) {
+    if (!(await downloadAudio(n))) failed++;
+    if (!e.sender.isDestroyed()) e.sender.send('audio:progress', { total: list.length, saved: list.filter(isCached).length });
+  }
+  return { total: list.length, saved: list.filter(isCached).length, failed };
+});
 ipcMain.on('settings:set', (_e, patch) => { Object.assign(settings, patch); saveSettings(); });
 ipcMain.on('win:compact', (_e, on) => setCompact(!!on));
 ipcMain.on('win:fullscreen', (_e, on) => setFullscreen(!!on));

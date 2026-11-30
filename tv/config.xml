@@ -14,6 +14,7 @@
   <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
 
   <!-- the YouTube embedded player (and the hosts it loads from) and the prapatti.com MP3s -->
+  <access origin="https://raw.githubusercontent.com" subdomains="false"/>
   <access origin="https://www.youtube.com" subdomains="true"/>
   <access origin="https://youtube.com" subdomains="true"/>
   <access origin="https://www.youtube-nocookie.com" subdomains="true"/>
