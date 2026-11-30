@@ -8,7 +8,12 @@
  *    "media playback" service on Android). The recordings themselves still play in the page (player.js);
  *  - makes Android's Back button close the Library or Settings, and otherwise send the app to the
  *    background (still playing) rather than closing it;
- *  - lays the page out for a phone: the seek line on a row of its own, big touch targets (android.css).
+ *  - lays the page out for a phone: the seek line on a row of its own, big touch targets (android.css);
+ *  - gets the recordings: they aren't in the APK (see SLOKAM_AUDIO_REMOTE in src/library.js). One plays
+ *    from the copy saved on the phone if there is one; otherwise it streams from GitHub while a copy is
+ *    saved in the background (@capacitor/filesystem, in the app's own storage), so it plays offline the
+ *    next time. Settings shows how many are saved, with "Download all for offline". An APK built with
+ *    `node android/build.js --apk --bundle-audio` carries them all instead (android/config.js says so).
  *
  * Opened in a plain browser (for testing) it uses the browser's own Media Session API instead.
  */
@@ -28,11 +33,80 @@
   const plugin = (name) => (native && Cap.registerPlugin ? Cap.registerPlugin(name) : null);
   const App = plugin('App');
   const NativeSession = plugin('MediaSession');
+  const Filesystem = plugin('Filesystem');
+  const CONFIG = window.SLOKAM_ANDROID || {};   // android/config.js, written by android/build.js
+
+  // ---------- the recordings: saved on the phone, or streamed while a copy is saved ----------
+  const audio = {
+    saved: new Set(),     // file names with a finished copy in the app's storage (DATA/audio/)
+    base: null,           // that folder, as an address the page can load
+    pending: new Map(),   // name → Promise of a download under way
+    progress: [],
+    async init() {
+      if (!Filesystem) return;
+      try {
+        const d = await Filesystem.getUri({ path: 'audio', directory: 'DATA' });
+        this.base = Cap.convertFileSrc(d.uri);
+        const r = await Filesystem.readdir({ path: 'audio', directory: 'DATA' });
+        r.files.forEach((f) => { if (/\.mp3$/.test(f.name)) this.saved.add(f.name); });
+      } catch (e) { /* no folder yet: nothing saved */ }
+    },
+    url(name) {
+      if (this.saved.has(name) && this.base) return `${this.base}/${encodeURIComponent(name)}`;
+      this.download(name);   // keep a copy for next time
+      return window.SLOKAM_AUDIO_REMOTE + name;
+    },
+    // one download at a time, into a .part file that's renamed when it's complete
+    queue: Promise.resolve(),
+    download(name) {
+      if (!Filesystem || this.saved.has(name)) return Promise.resolve(true);
+      if (this.pending.has(name)) return this.pending.get(name);
+      const part = `audio/${name}.part`;
+      const p = this.queue.then(async () => {
+        if (this.saved.has(name)) return true;
+        try {
+          await Filesystem.downloadFile({ url: window.SLOKAM_AUDIO_REMOTE + name, path: part, directory: 'DATA', recursive: true });
+          await Filesystem.rename({ from: part, to: `audio/${name}`, directory: 'DATA' });
+          this.saved.add(name);
+          return true;
+        } catch (e) {
+          try { await Filesystem.deleteFile({ path: part, directory: 'DATA' }); } catch (e2) { /* nothing written */ }
+          return false;
+        }
+      });
+      this.queue = p.then(noop, noop);
+      this.pending.set(name, p);
+      p.then(() => this.pending.delete(name));
+      return p;
+    },
+    // what Settings asks for (the same calls as the Windows app's window.widget.audio)
+    api() {
+      return {
+        where: 'on this phone',
+        status: (names) => Promise.resolve({ saved: names.filter((n) => this.saved.has(n)).length, total: names.length }),
+        downloadAll: async (names) => {
+          let failed = 0;
+          const tell = () => this.progress.forEach((fn) => fn({ saved: names.filter((n) => this.saved.has(n)).length, total: names.length }));
+          tell();
+          for (const n of names) { if (!(await this.download(n))) failed++; tell(); }
+          return { failed };
+        },
+        onProgress: (fn) => { this.progress.push(fn); },
+      };
+    },
+  };
+  const bundled = !!CONFIG.bundledAudio;
+  if (!bundled && window.SLOKAM_AUDIO_REMOTE) {
+    // on a phone: the saved copy or GitHub; in a browser (testing): straight from GitHub
+    window.SLOKAM_AUDIO_URL = Filesystem ? (name) => audio.url(name) : (name) => window.SLOKAM_AUDIO_REMOTE + name;
+  }
+  const ready = !bundled && Filesystem ? audio.init() : Promise.resolve();
 
   // ---------- the bridge app.js would get from Electron ----------
   function loadSettings() { try { return JSON.parse(localStorage.getItem('mmk') || '{}'); } catch (e) { return {}; } }
   window.widget = {
-    getSettings: () => Promise.resolve(loadSettings()),
+    // (after the list of saved recordings is read, so the first slokam plays its saved copy)
+    getSettings: () => ready.then(() => loadSettings()),
     setSettings: (patch) => {
       try { localStorage.setItem('mmk', JSON.stringify(Object.assign(loadSettings(), patch))); }
       catch (e) { /* storage full or blocked: settings last until the app closes */ }
@@ -48,8 +122,9 @@
     setFullscreen: noop,                                   // always the full-screen lyrics view
     onFullscreenChanged: (fn) => fn(true),
     onCompactChanged: noop, onCommand: noop,
-    // no ytPage: every recording is a bundled MP3
+    // no ytPage: every recording is an MP3
   };
+  if (!bundled && Filesystem) window.widget.audio = audio.api();
 
   // ---------- media session: lock screen, notification, headset and Bluetooth buttons ----------
   // The same calls go to the native plugin on a phone, or to navigator.mediaSession in a browser.

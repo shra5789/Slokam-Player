@@ -6,6 +6,9 @@
 //   node android/build.js --apk      … then build a debug APK: android/dist/SlokamPlayer-debug.apk
 //                                     (needs JDK 21 and the Android SDK: ANDROID_HOME, or sdk.dir in
 //                                     android/native/local.properties)
+//   --bundle-audio                    put every recording (src/audio/, ~560 MB) in the APK as well, so it
+//                                     plays offline from the start. Without it (the default) the APK is a
+//                                     few MB: recordings stream from GitHub and are saved on the phone.
 //
 // Run `npm ci` in android/ first. android/www/, android/dist/ and the web assets copied into
 // android/native/ are build outputs (git-ignored): never edit them, edit src/ or android/ and build again.
@@ -26,10 +29,12 @@ const APK_NAME = 'SlokamPlayer-debug.apk';
 const args = process.argv.slice(2);
 const wantApk = args.includes('--apk');
 const wantSync = wantApk || args.includes('--sync');
+const bundleAudio = args.includes('--bundle-audio');
 
-function copyDir(from, to) {
+function copyDir(from, to, skip = []) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    if (skip.includes(e.name)) continue;
     const a = path.join(from, e.name), b = path.join(to, e.name);
     if (e.isDirectory()) copyDir(a, b);
     else fs.copyFileSync(a, b);
@@ -44,7 +49,7 @@ function androidPage(html) {
     ['<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">'],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="android/android.css">'],
     ['<body>', '<body class="android fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
   ];
   for (const [from, to] of edits) {
     if (html.split(from).length !== 2) throw new Error(`src/index.html: expected exactly one ${from} — update android/build.js`);
@@ -57,13 +62,15 @@ function stage() {
   const core = path.join(AND, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js');
   if (!fs.existsSync(core)) throw new Error('android/node_modules is missing: run `npm ci` in android/ first');
   fs.rmSync(WWW, { recursive: true, force: true });
-  copyDir(SRC, WWW);
+  copyDir(SRC, WWW, bundleAudio ? [] : ['audio']);   // the recordings stream from GitHub (SLOKAM_AUDIO_REMOTE)
   fs.writeFileSync(path.join(WWW, 'index.html'), androidPage(fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')));
   fs.mkdirSync(path.join(WWW, 'android'), { recursive: true });
   for (const f of ['android.js', 'android.css']) fs.copyFileSync(path.join(AND, f), path.join(WWW, 'android', f));
+  fs.writeFileSync(path.join(WWW, 'android', 'config.js'),
+    `// written by android/build.js\nwindow.SLOKAM_ANDROID = ${JSON.stringify({ bundledAudio: bundleAudio })};\n`);
   // Capacitor's runtime as a plain script (the web app has no bundler): window.Capacitor.registerPlugin
   fs.copyFileSync(core, path.join(WWW, 'android', 'capacitor.js'));
-  console.log(`Staged the Android web app in ${path.relative(ROOT, WWW)}${path.sep}`);
+  console.log(`Staged the Android web app in ${path.relative(ROOT, WWW)}${path.sep} (recordings ${bundleAudio ? 'included' : 'streamed and saved on the phone'})`);
 }
 
 const run = (cmd, cmdArgs, cwd) => {

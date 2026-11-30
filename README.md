@@ -109,8 +109,10 @@ npm run dist       :: build the .exe files into dist\
 ### Android
 
 **Download:** open the *Actions* tab, choose the latest **Build Slokam Player (Android)** run, and download
-the `SlokamPlayer-android` artifact (a zip holding `SlokamPlayer-debug.apk`). It's large (~560 MB) because
-every recording is inside it, so the app works offline. To install it on a phone:
+the `SlokamPlayer-android` artifact (a zip holding `SlokamPlayer-debug.apk`, a few MB: the recordings
+aren't in it). A recording streams from GitHub the first time it plays and a copy is kept on the phone, so
+it plays offline after that; ⚙ → *Download all for offline* saves every one (~560 MB) at once. To install it
+on a phone:
 
 1. Copy or download the zip to the phone and open it in the *Files* app to extract `SlokamPlayer-debug.apk`.
 2. Tap the APK. Android asks to allow installs from this source (*Settings → Install unknown apps* for
@@ -133,11 +135,13 @@ doesn't sync timings (yet): it plays with each text's estimated timings.
 cd android && npm ci && cd ..
 node android/build.js          # stage android/www from src/ plus android/ (android.js, android.css)
 node android/build.js --apk    # … and build android/dist/SlokamPlayer-debug.apk
+node android/build.js --apk --bundle-audio   # … with every recording inside (~560 MB, offline from the start)
 ```
 
 It's a [Capacitor](https://capacitorjs.com) app: the same `src/` page in an Android WebView with the
 recordings as local assets. `android/android.js` stands in for the Electron bridge and drives the media
-session (`@capgo/capacitor-media-session`, a foreground media-playback service); `android/native/` is
+session (`@capgo/capacitor-media-session`, a foreground media-playback service) and the saved recordings
+(`@capacitor/filesystem`, in the app's own storage); `android/native/` is
 the Android Studio project (`npx cap open android` opens it).
 
 ## Timing: sync each slokam once

@@ -31,7 +31,8 @@ jobs:
       - name: Use the saved debug key
         if: env.DEBUG_KEYSTORE != ''
         run: mkdir -p ~/.android && printf '%s' "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
-      # the Android SDK comes with the runner (ANDROID_HOME); Gradle fetches the platform it needs
+      # the Android SDK comes with the runner (ANDROID_HOME); Gradle fetches the platform it needs.
+      # The recordings are left out (they stream and are saved on the phone): add --bundle-audio to put them in.
       - run: npm ci
         working-directory: android
       - run: node android/build.js --apk
