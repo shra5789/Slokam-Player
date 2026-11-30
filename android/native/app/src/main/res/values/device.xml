@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- true in the Google TV build (app/src/tv/res/values/device.xml) -->
+    <bool name="slokam_tv">false</bool>
+</resources>

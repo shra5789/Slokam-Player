@@ -16,6 +16,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Two builds of the same app: the phone (and tablet) app, and the Google TV / Android TV app, which
+    // adds the TV launcher entry and banner (app/src/tv/) and installs beside the phone app.
+    // node android/build.js --apk builds phone, --apk --tv builds tv (each stages its own web page first).
+    flavorDimensions "device"
+    productFlavors {
+        phone {
+            dimension "device"
+        }
+        tv {
+            dimension "device"
+            applicationIdSuffix ".tv"
+            versionNameSuffix "-tv"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

@@ -26,3 +26,9 @@ for d in mdpi:320x480:160x160 hdpi:480x800:240x240 xhdpi:720x1280:320x320 xxhdpi
   w=${size%x*}; h=${size#*x}
   splash drawable-land-$name "${h}x${w}" "$logo"
 done
+# Google TV / Android TV launcher banner (the "tv" flavor): 320×180, the logo tile and the app's name
+# in lamp gold on the dark background
+convert -size 320x180 xc:"$BG" \( "$LOGO" -resize 128x128 \) -gravity west -geometry +22+0 -composite \
+  -fill '#f0b35a' -font DejaVu-Sans-Bold -pointsize 30 -gravity west -annotate +166-18 'Slokam' \
+  -fill '#e8e2d6' -font DejaVu-Sans -pointsize 26 -annotate +166+20 'Player' \
+  -depth 8 android/native/app/src/tv/res/drawable-xhdpi/banner.png
