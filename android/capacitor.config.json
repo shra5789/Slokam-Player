@@ -1,0 +1,16 @@
+{
+  "appId": "com.slokamplayer.app",
+  "appName": "Slokam Player",
+  "webDir": "www",
+  "android": {
+    "path": "native",
+    "backgroundColor": "#0e0c12"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

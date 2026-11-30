@@ -4,3 +4,4 @@ tv/dist/
 # Tizen signing material never goes in the repository
 *.p12
 *.wgt
+android/www/

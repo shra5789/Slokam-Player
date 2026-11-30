@@ -1,0 +1,21 @@
+{
+  "name": "slokam-player-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Slokam Player for Android: the shared web app (src/) in a Capacitor WebView, with background playback and media controls.",
+  "license": "MIT",
+  "scripts": {
+    "stage": "node build.js",
+    "sync": "node build.js --sync",
+    "apk": "node build.js --apk"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capgo/capacitor-media-session": "8.1.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

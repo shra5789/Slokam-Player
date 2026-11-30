@@ -1,0 +1,202 @@
+/* Slokam Player — Android layer (Capacitor).
+ *
+ * Loaded before the shared src/app.js on the phone page that android/build.js makes from src/index.html. It
+ *  - stands in for the Electron bridge (window.widget): settings in the WebView's localStorage, always the
+ *    full-screen lyrics view, "Exit" closes the app;
+ *  - keeps playing with the screen off or the app in the background, with lock-screen, notification,
+ *    headset and Bluetooth controls: the media session from @capgo/capacitor-media-session (a foreground
+ *    "media playback" service on Android). The recordings themselves still play in the page (player.js);
+ *  - makes Android's Back button close the Library or Settings, and otherwise send the app to the
+ *    background (still playing) rather than closing it;
+ *  - lays the page out for a phone: the seek line on a row of its own, big touch targets (android.css).
+ *
+ * Opened in a plain browser (for testing) it uses the browser's own Media Session API instead.
+ */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const app = () => window.SlokamApp;   // set by app.js
+  const noop = () => {};
+
+  // Syncing timings (tap to mark each line) on the phone. Off until the owner decides whether the phone
+  // should sync or only play, like the TV: while off, every sync and timing control is hidden. Turning it
+  // on shows the shared controls (⚙ → Sync timings…, the Mark / Skip banner), which work by touch.
+  const SYNC = false;
+
+  const Cap = window.Capacitor;
+  const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  const plugin = (name) => (native && Cap.registerPlugin ? Cap.registerPlugin(name) : null);
+  const App = plugin('App');
+  const NativeSession = plugin('MediaSession');
+
+  // ---------- the bridge app.js would get from Electron ----------
+  function loadSettings() { try { return JSON.parse(localStorage.getItem('mmk') || '{}'); } catch (e) { return {}; } }
+  window.widget = {
+    getSettings: () => Promise.resolve(loadSettings()),
+    setSettings: (patch) => {
+      try { localStorage.setItem('mmk', JSON.stringify(Object.assign(loadSettings(), patch))); }
+      catch (e) { /* storage full or blocked: settings last until the app closes */ }
+    },
+    setCompact: noop,
+    hide: () => { if (App) App.minimizeApp(); },
+    quit: () => {
+      const A = app();
+      if (A) A.pause();
+      session.end();
+      if (App) App.exitApp(); else window.close();
+    },
+    setFullscreen: noop,                                   // always the full-screen lyrics view
+    onFullscreenChanged: (fn) => fn(true),
+    onCompactChanged: noop, onCommand: noop,
+    // no ytPage: every recording is a bundled MP3
+  };
+
+  // ---------- media session: lock screen, notification, headset and Bluetooth buttons ----------
+  // The same calls go to the native plugin on a phone, or to navigator.mediaSession in a browser.
+  const web = !native && navigator.mediaSession ? navigator.mediaSession : null;
+  const ms = {
+    metadata(m) {
+      if (NativeSession) NativeSession.setMetadata(m).catch(noop);
+      else if (web && window.MediaMetadata) web.metadata = new MediaMetadata(m);
+    },
+    state(s) {
+      if (NativeSession) NativeSession.setPlaybackState({ playbackState: s }).catch(noop);
+      else if (web) web.playbackState = s;
+    },
+    position(p) {
+      if (NativeSession) NativeSession.setPositionState(p).catch(noop);
+      else if (web && web.setPositionState) { try { web.setPositionState(p); } catch (e) { /* out of range */ } }
+    },
+    handler(action, fn) {
+      const wrapped = (d) => { fn(d || {}); setTimeout(() => session.update(true), 150); };
+      if (NativeSession) NativeSession.setActionHandler({ action }, wrapped).catch(noop);
+      else if (web) { try { web.setActionHandler(action, wrapped); } catch (e) { /* not supported here */ } }
+    },
+  };
+
+  // the lamp logo on the app's background, as the artwork the lock screen and notification show
+  let artwork = null;
+  function makeArtwork() {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = 'rgb(14, 12, 18)'; g.fillRect(0, 0, 512, 512);
+        g.drawImage(img, 76, 76, 360, 360);
+        artwork = [{ src: c.toDataURL('image/png'), sizes: '512x512', type: 'image/png' }];
+        session.update(true, true);
+      } catch (e) { /* no artwork then */ }
+    };
+    img.src = 'logo.svg';
+  }
+
+  const session = {
+    started: false,    // no notification until something has been played
+    shown: {},         // what the media session was last told
+    update(forcePosition, forceMeta) {
+      const A = app(), now = A && A.now();
+      if (!now) return;
+      if (!this.started) { if (!now.playing) return; this.started = true; forceMeta = true; }
+      const s = this.shown;
+      if (forceMeta || s.id !== now.id || s.name !== now.name) {
+        s.id = now.id; s.name = now.name;
+        ms.metadata({ title: now.name, artist: 'Maalola Kannan', album: now.category || '', artwork: artwork || [] });
+        forcePosition = true;
+      }
+      // between two slokams there's briefly no player: that isn't "paused"
+      if (s.playing !== now.playing && !(now.duration <= 1 && !now.playing)) {
+        s.playing = now.playing;
+        ms.state(now.playing ? 'playing' : 'paused');
+        forcePosition = true;
+      }
+      const dur = now.duration;
+      if (!(dur > 1)) return;
+      // the system moves the position on by itself while playing: tell it again only when it's off
+      // (a seek, a line tapped, a repeat) or the length changed
+      const expected = s.pos == null ? null : s.pos + (s.playing ? (Date.now() - s.posAt) / 1000 : 0);
+      if (forcePosition || expected == null || Math.abs(expected - now.time) > 1.5 || Math.abs((s.dur || 0) - dur) > 0.5) {
+        s.pos = Math.min(Math.max(0, now.time), dur); s.posAt = Date.now(); s.dur = dur;
+        ms.position({ duration: dur, position: s.pos, playbackRate: 1 });
+      }
+    },
+    end() { if (this.started) ms.state('none'); this.started = false; this.shown = {}; },
+  };
+
+  function wireSession() {
+    const A = app();
+    if (!A || !A.onChange) return;
+    A.onChange(() => session.update());
+    // the page can't see a seek's effect on the clock right away; check once a second (timers keep
+    // running, more slowly, in the background)
+    setInterval(() => session.update(), 1000);
+    ms.handler('play', () => A.play());
+    ms.handler('pause', () => A.pause());
+    ms.handler('previoustrack', () => A.prevTrack());
+    ms.handler('nexttrack', () => A.nextTrack());
+    ms.handler('seekto', (d) => { if (d.seekTime != null) A.seekTo(d.seekTime); });
+    makeArtwork();
+  }
+
+  // ---------- Android's Back button ----------
+  const openSheet = () => (!$('library').classList.contains('hidden') ? $('library')
+    : !$('sheet').classList.contains('hidden') ? $('sheet') : null);
+  if (App) {
+    App.addListener('backButton', () => {
+      const s = openSheet();
+      if (s) (s.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click();
+      else if (document.body.classList.contains('syncing')) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
+      else App.minimizeApp();   // like a music app: Back leaves it playing in the background
+    });
+  }
+  // in a browser, Escape stands in for Back (app.js already closes the sheets with it)
+
+  // ---------- the page ----------
+  function setUp() {
+    const body = document.body;
+    // the seek line on a row of its own above the buttons
+    const controls = document.querySelector('.controls');
+    const row = document.createElement('div');
+    row.className = 'and-seekrow';
+    ['time', 'progress', 'duration'].forEach((id) => row.appendChild($(id)));
+    controls.parentNode.insertBefore(row, controls);
+    // shuffle on the left of ⏮ ▶ ⏭, and a repeat button (the "Loop the recitation" setting) on the right
+    controls.insertBefore($('btnShuffle'), controls.firstChild);
+    const loopBtn = document.createElement('button');
+    loopBtn.id = 'andLoop'; loopBtn.className = 'icon'; loopBtn.textContent = '↻';
+    const showLoop = () => {
+      const on = loadSettings().loop !== false;
+      loopBtn.classList.toggle('on', on);
+      loopBtn.title = on ? 'Repeat: on (this slokam plays again)' : 'Repeat: off (the next slokam plays)';
+    };
+    loopBtn.onclick = () => {
+      const box = $('optLoop');
+      box.checked = loadSettings().loop === false;
+      box.dispatchEvent(new Event('change'));
+      showLoop();
+      const t = $('toast'); t.textContent = box.checked ? 'Repeat on: this slokam plays again when it ends.' : 'Repeat off: the next slokam plays when this one ends.';
+      t.classList.remove('hidden'); clearTimeout(loopBtn._t); loopBtn._t = setTimeout(() => t.classList.add('hidden'), 2500);
+    };
+    $('optLoop').addEventListener('change', () => setTimeout(showLoop, 0));
+    controls.appendChild(loopBtn);
+    showLoop();
+
+    // what isn't for the phone: the window buttons, the minimized pill, the transparency setting
+    const hide = (el) => { if (el) el.classList.add('and-hidden'); };
+    ['btnFull', 'btnMin', 'btnClose'].forEach((id) => hide($(id)));
+    hide(document.querySelector('.pill'));
+    hide($('optOpacity').closest('label'));
+    $('btnQuit').textContent = 'Exit';
+    if (!SYNC) {
+      ['syncBanner', 'btnResume', 'btnSync', 'btnReset', 'timingNote'].forEach((id) => hide($(id)));
+      hide($('offMinus').closest('label'));   // timing offset
+      // no sync messages either (the texts' estimated timings are used; a toast could still mention syncing)
+      const toastEl = $('toast');
+      new MutationObserver(() => {
+        if (/sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
+      }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    } else body.classList.add('and-sync');
+    wireSession();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
+})();
