@@ -4,10 +4,11 @@
   const LIB = window.SLOKAM_LIBRARY;
   const TEXTS = window.SLOKAM_TEXTS || {};
   const REPEAT_WORD = { ta: 'மீண்டும்', sa: 'पुनः' };
-  // Script setting: any combination of Tamil script (அ), Latin (A) and Devanagari (अ). A work shows each
-  // selected script it has: its own script first, full size, the others smaller underneath. If it has
-  // none of them, it shows its own script. Latin is each line's "lat" (prapatti.com's romanised edition);
-  // the Dēśika stōtras also have Tamil script ("tam", from prapatti.com's Tamil editions).
+  // Script setting: any combination of Tamil script (அ), Latin (A), Devanagari (अ) and Telugu (అ). A work
+  // shows each selected script it has: its own script first, full size, the others smaller underneath. If
+  // it has none of them, it shows its own script. Latin is each line's "lat" (prapatti.com's romanised
+  // edition); the Dēśika stōtras also have Tamil script ("tam") and Telugu script ("tel"), from
+  // prapatti.com's Tamil and Telugu editions.
   // Labels and verse words in Latin:
   const LATIN = {
     'தனியன்': 'taniyan', 'तनियन्': 'taniyan', 'பாசுரம்': 'pāsuram', 'श्लोकः': 'ślōkaḥ', 'गायत्री': 'gāyatrī',
@@ -22,12 +23,18 @@
     'आरण्यकाण्डम्': 'ஆரண்யகாண்ட₃ம்', 'किष्किन्धाकाण्डम्': 'கிஷ்கிந்தா₄காண்ட₃ம்', 'सुन्दरकाण्डम्': 'ஸுந்த₃ரகாண்ட₃ம்',
     'युद्धकाण्डम्': 'யுத்₃த₄காண்ட₃ம்', 'उत्तरकाण्डम्': 'உத்தரகாண்ட₃ம்',
   };
-  const SCRIPTS = ['ta', 'lat', 'sa'];   // அ A अ
+  // … and in Telugu script (the kāṇḍas as prapatti.com's Telugu edition heads them):
+  const TELUGU = {
+    'तनियन्': 'తనియన్', 'श्लोकः': 'శ్లోకః', 'पुनः': 'పునః', 'बालकाण्डम्': 'బాలకాండం', 'अयोध्याकाण्डम्': 'అయోధ్యాకాండం',
+    'आरण्यकाण्डम्': 'ఆరణ్యకాండం', 'किष्किन्धाकाण्डम्': 'కిష్కింధాకాండం', 'सुन्दरकाण्डम्': 'సుందరకాండం',
+    'युद्धकाण्डम्': 'యుద్ధకాండం', 'उत्तरकाण्डम्': 'ఉత్తరకాండం',
+  };
+  const SCRIPTS = ['ta', 'te', 'lat', 'sa'];   // அ అ A अ
   const hasTamilScript = (it) => !!it && it.cat.id === 'desika-stotramala';
   // Each kind of work keeps its own choice, and offers only its scripts: the Tamil prabandhams அ A
-  // (no Devanagari), the Dēśika stōtras अ அ A, the Vēdam अ A (no Tamil script).
+  // (no Devanagari), the Dēśika stōtras अ அ అ A, the Vēdam अ A (no Tamil or Telugu script).
   const kindOf = (it) => (!it ? 'prabandham' : it.cat.id === 'desika-stotramala' ? 'stotra' : it.cat.id === 'vedam' ? 'vedam' : 'prabandham');
-  const OFFERS = { prabandham: ['ta', 'lat'], stotra: ['sa', 'ta', 'lat'], vedam: ['sa', 'lat'] };
+  const OFFERS = { prabandham: ['ta', 'lat'], stotra: ['sa', 'ta', 'te', 'lat'], vedam: ['sa', 'lat'] };
   const DEFAULTS = { prabandham: ['ta'], stotra: ['sa'], vedam: ['sa'] };
   const chosen = (kind) => {
     const c = ((S.scriptsBy || {})[kind] || []).filter((x) => OFFERS[kind].includes(x));
@@ -41,13 +48,16 @@
   const primary = (it) => shownScripts(it)[0];
   const latinOnly = () => primary(item) === 'lat';
   const inTamil = (it) => hasTamilScript(it) && primary(it) === 'ta';
-  // a work's (or category's) name in the script it's shown in
-  const nativeName = (it) => (primary(it) === 'lat' ? it.iast : (inTamil(it) && it.tamil) || it.native);
-  const nativeLang = (it) => (primary(it) === 'lat' ? it.lang + '-Latn' : inTamil(it) && it.tamil ? 'sa-Taml' : it.lang);
-  // a line in a given script ('ta' on a Sanskrit text is its Tamil-script form)
-  const lineIn = (ln, x) => (x === 'lat' ? ln.lat : x === 'ta' && item.lang === 'sa' ? ln.tam : ln.text) || ln.text;
-  const langOf = (x) => (x === 'lat' ? item.lang + '-Latn' : x === 'ta' && item.lang === 'sa' ? 'sa-Taml' : item.lang);
-  const L = (w) => (!w ? w : latinOnly() ? LATIN[w] || w : inTamil(item) ? TAMIL[w] || w : w);
+  const inTelugu = (it) => hasTamilScript(it) && primary(it) === 'te';
+  // the name of a work (or of a category, through its first work `it`) in the script it's shown in
+  const nameIn = (o, it) => (primary(it) === 'lat' ? o.iast : (inTamil(it) && o.tamil) || (inTelugu(it) && o.telugu) || o.native);
+  const nativeName = (it) => nameIn(it, it);
+  const nativeLang = (it) => (primary(it) === 'lat' ? it.lang + '-Latn' : inTamil(it) && it.tamil ? 'sa-Taml'
+    : inTelugu(it) && it.telugu ? 'sa-Telu' : it.lang);
+  // a line in a given script ('ta' on a Sanskrit text is its Tamil-script form, 'te' its Telugu)
+  const lineIn = (ln, x) => (x === 'lat' ? ln.lat : x === 'ta' && item.lang === 'sa' ? ln.tam : x === 'te' ? ln.tel : ln.text) || ln.text;
+  const langOf = (x) => (x === 'lat' ? item.lang + '-Latn' : x === 'ta' && item.lang === 'sa' ? 'sa-Taml' : x === 'te' ? 'sa-Telu' : item.lang);
+  const L = (w) => (!w ? w : latinOnly() ? LATIN[w] || w : inTamil(item) ? TAMIL[w] || w : inTelugu(item) ? TELUGU[w] || w : w);
 
   // every library entry, with its category's language, by id (the text key, or "n<number>")
   const ITEMS = {};
@@ -542,7 +552,7 @@
       // original script (Tamil or Devanagari) first, IAST under it
       // a category's name follows its first work's script
       const lead = cat.items[0];
-      const [main, sub] = [primary(lead) === 'lat' ? cat.iast : (inTamil(lead) && cat.tamil) || cat.native, primary(lead) === 'lat' ? cat.native : cat.iast];
+      const [main, sub] = [nameIn(cat, lead), primary(lead) === 'lat' ? cat.native : cat.iast];
       h.innerHTML = `<span class="lib-main"></span><span class="lib-sub"></span>`;
       h.children[0].textContent = main; h.children[1].textContent = sub;
       h.children[0].lang = nativeLang(lead);
@@ -623,7 +633,7 @@
     $('btnSheetClose').onclick = closeSheet;
     $('optOpacity').oninput = (e) => { save({ opacity: +e.target.value }); applyLook(); };
     $('optFont').oninput = (e) => { save({ font: +e.target.value }); applyLook(); };
-    // Script: அ A अ toggle independently; at least one stays on
+    // Script: அ A अ అ toggle independently; at least one stays on
     document.querySelectorAll('#scriptSeg button').forEach((b) => {
       b.onclick = () => {
         const kind = kindOf(item);

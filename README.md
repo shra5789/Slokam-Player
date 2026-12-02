@@ -204,13 +204,15 @@ The text generators in `tools/` apply these rules when they build each slokam's 
   - Sanskrit: `tools/build_sanskrit_stotra.py` builds a Dēśika stōtra. prapatti.com's Devanagari PDFs use a broken
     font encoding, so the script reads the romanised edition and converts it to Devanagari.
 
-- **Script** (⚙): அ (Tamil script), A (Latin) and अ (Devanagari) toggle independently, in any combination
-  of the ones the open work offers: the prabandhams அ A, the Dēśika stōtras अ அ A, the Vēdam अ A. Each kind
+- **Script** (⚙): அ (Tamil script), A (Latin), अ (Devanagari) and అ (Telugu script) toggle independently, in any combination
+  of the ones the open work offers: the prabandhams அ A, the Dēśika stōtras अ அ అ A, the Vēdam अ A. Each kind
   keeps its own choice; its own script comes first, the others smaller underneath. The Latin is prapatti.com's own romanised ("english") edition of each
   work (`lat` on each line: `build_sanskrit_stotra.py` and `build_vedam.py` write it, `tools/add_latin.py`
   copies it into a hand-edited text, `tools/add_latin_tamil.py` finds it for a Tamil text). The Dēśika
   stōtras also have Tamil script, from prapatti.com's Tamil editions (`tam`, from `tools/add_tamil_script.py`;
-  names in `library.js` as `tamil`).
+  names in `library.js` as `tamil`), and Telugu script, from prapatti.com's Telugu edition (`tel`, from
+  `tools/add_telugu_script.py`, which also repairs that PDF's text extraction; names as `telugu`). Telugu uses
+  Windows' own Nirmala UI (or Gautami).
 
 ### Adding a slokam
 
