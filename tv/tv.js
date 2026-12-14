@@ -1,6 +1,8 @@
 // The TV has no local server: recordings stream straight from GitHub (see SLOKAM_AUDIO_REMOTE in
 // src/library.js), and the package leaves them out.
 window.SLOKAM_AUDIO_STREAM = true;
+// The TV never syncs: it always plays with the owner's synced timings (src/synced.js).
+window.SLOKAM_SYNCED_WINS = true;
 /* Slokam Player — Samsung Smart TV (Tizen) layer.
  *
  * Loaded before the shared src/app.js on the TV page that tv/build.js makes from src/index.html. It

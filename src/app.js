@@ -160,6 +160,18 @@
   const revision = () => T.revision || 1;
   let keptNotice = false;   // loadTimings just kept older timings and said so; skip the generic reminder
   function loadTimings() {
+    // The owner's synced timings, exported from the Windows app (src/synced.js, SLOKAM_SYNCED): a front
+    // end that never syncs (the TV: SLOKAM_SYNCED_WINS) always takes them; otherwise they only fill in
+    // a work this device has no timings for. The device keeps its own offset. Older revisions go
+    // through the migrations below like any saved timings.
+    const shared = window.SLOKAM_SYNCED && window.SLOKAM_SYNCED[item.id];
+    if (shared && Array.isArray(shared.seq) && Array.isArray(shared.timings)) {
+      const own = mine();
+      if (window.SLOKAM_SYNCED_WINS || !(Array.isArray(own.timings) && Array.isArray(own.seq))) {
+        Object.assign(own, { seq: shared.seq.slice(), timings: shared.timings.slice(), rev: shared.rev,
+          synced: shared.synced, full: shared.full });
+      }
+    }
     const m = mine();
     const has = Array.isArray(m.timings) && Array.isArray(m.seq);
     let stale = has && (m.rev || 1) !== revision();
