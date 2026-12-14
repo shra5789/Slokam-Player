@@ -58,7 +58,7 @@ function tvPage(html) {
     ['<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=1920, user-scalable=no">'],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="tv/tv.css">'],
     ['<body>', '<body class="tv androidtv fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/synced.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="tv/tv.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="tv/tv.js"></script>\n  <script src="app.js"></script>'],
   ];
   return applyEdits(html, edits);
 }
@@ -74,7 +74,7 @@ function androidPage(html) {
     ['<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">'],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="android/android.css">'],
     ['<body>', '<body class="android fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/synced.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="app.js"></script>'],
   ];
   return applyEdits(html, edits);
 }
@@ -92,12 +92,7 @@ function stage() {
     fs.mkdirSync(path.join(WWW, 'tv'), { recursive: true });
     for (const f of ['tv.js', 'tv.css']) fs.copyFileSync(path.join(TVDIR, f), path.join(WWW, 'tv', f));
   }
-  // the owner's synced timings, exported from the Windows app's settings and committed (the first of
-  // these that exists); without one, every slokam uses its estimated timings
-  const synced = ['src/synced.js', 'tv/synced.js'].map((f) => path.join(ROOT, f)).find((f) => fs.existsSync(f));
-  if (synced) fs.copyFileSync(synced, path.join(WWW, 'android', 'synced.js'));
-  else fs.writeFileSync(path.join(WWW, 'android', 'synced.js'), '// no synced timings committed yet: estimates are used\n');
-  console.log(synced ? `Synced timings from ${path.relative(ROOT, synced)}` : 'No synced timings committed (src/synced.js or tv/synced.js): using estimates');
+  // (the owner's synced timings, src/synced.js, come with src/ and the shared page loads them)
   fs.writeFileSync(path.join(WWW, 'android', 'config.js'),
     `// written by android/build.js\nwindow.SLOKAM_ANDROID = ${JSON.stringify({ bundledAudio: bundleAudio, tv })};\n`);
   // Capacitor's runtime as a plain script (the web app has no bundler): window.Capacitor.registerPlugin

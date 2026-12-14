@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Writes src/synced.js (window.SLOKAM_SYNCED) from the Windows app's settings.json, so the phone and
-// Google TV apps play with the owner's synced timings. Only the timings go in: for each work its
-// seq, timings, rev, synced, full and offset — no other settings (window position, scripts, modes).
+// Writes src/synced.js (window.SLOKAM_SYNCED) from the Windows app's settings.json: the owner's synced
+// timings, which the TVs and phones always play with and Windows uses for a work it hasn't synced (see
+// loadTimings in src/app.js). Only the timings go in: for each work its seq, timings, rev, synced and
+// full — no offset (each device keeps its own) and no other settings (window position, scripts, modes).
 //
 //   node tools/export_synced.js "%APPDATA%\Slokam Player\settings.json"
 //
@@ -40,14 +41,16 @@ for (const it of items) {
   const e = { seq: m.seq, timings: m.timings, rev };
   if (m.synced != null) e.synced = m.synced;
   if (m.full != null) e.full = m.full;
-  if (m.offset) e.offset = m.offset;
   out[it.id] = e;
 }
 
-const body = Object.keys(out).map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(out[id])}`).join(',\n');
+const ids = Object.keys(out).sort();
+const body = ids.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(out[id])}`).join(',\n');
 fs.writeFileSync(path.join(SRC, 'synced.js'),
-  `// The owner's synced timings, exported from the Windows app by tools/export_synced.js — don't edit by hand.\n`
-  + `// The phone and Google TV apps play with these (android/android.js); the Windows app keeps its own.\n`
-  + `window.SLOKAM_SYNCED = { slokams: {\n${body},\n} };\n`);
+  `// Timings synced in the Windows app (%APPDATA%\\Slokam Player\\settings.json, its "slokams"), one slokam\n`
+  + `// per line: { seq, timings, rev, synced, full }. The TV always uses these (it never syncs); the phone apps\n`
+  + `// use them too; on Windows they only fill in a work that computer hasn't synced (see loadTimings in app.js).\n`
+  + `// Exported ${new Date().toISOString().slice(0, 10)} by tools/export_synced.js — don't edit by hand.\n`
+  + `window.SLOKAM_SYNCED = {\n${body},\n};\n`);
 console.log(`src/synced.js: ${Object.keys(out).length} of ${items.length} works`);
 notes.forEach((n) => console.log('  ' + n));

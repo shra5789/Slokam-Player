@@ -1,6 +1,8 @@
 // The TV has no local server: recordings stream straight from GitHub (see SLOKAM_AUDIO_REMOTE in
 // src/library.js), and the package leaves them out.
 window.SLOKAM_AUDIO_STREAM = true;
+// The TV never syncs: it always plays with the owner's synced timings (src/synced.js).
+window.SLOKAM_SYNCED_WINS = true;
 /* Slokam Player — the TV layer: Samsung Smart TV (Tizen), and Google TV / Android TV.
  *
  * Loaded before the shared src/app.js on the TV page that tv/build.js makes from src/index.html (Samsung),
@@ -12,7 +14,8 @@ window.SLOKAM_AUDIO_STREAM = true;
  *    videos that can't be embedded fall back to the shared stopwatch, with a notice;
  *  - drives everything from the remote: D-pad focus movement, Enter, Back (10009, or Escape in a
  *    browser), and the media keys, registered through tizen.tvinputdevice;
- *  - never syncs: the TV only plays, with each text's estimated timings. The sync and timing controls
+ *  - never syncs: the TV only plays, with the owner's synced timings (src/synced.js, SLOKAM_SYNCED_WINS)
+ *    or, for a work not in it, each text's estimated timings. The sync and timing controls
  *    stay in the shared page (the Windows app uses them) but are hidden here, and their keys do nothing.
  *
  * Written for older TV web engines too (Tizen 5.5, Chromium 69): no ?. or ??, no class fields.
