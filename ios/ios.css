@@ -1,8 +1,9 @@
 /* Slokam Player — iPhone / iPad layer, on top of src/style.css (body.ios.fullscreen).
    Portrait first (landscape works too): the full-screen lyrics view as the main screen, controls you can
-   hit with a thumb (44 px and up), the dark theme and the lamp-gold accent. The page is drawn under the
-   status bar, the notch / Dynamic Island and the home indicator (viewport-fit=cover, black-translucent
-   status bar), so everything is kept inside the safe areas iOS reports in env(safe-area-inset-*). */
+   hit with a thumb (44 px and up), the dark theme and the lamp-gold accent. On the Home Screen the page
+   starts below a solid black status bar (not drawn under it: iOS blurs whatever sits in that band), and
+   runs down behind the home indicator and, in landscape, beside the notch / Dynamic Island
+   (viewport-fit=cover), so everything is kept inside the safe areas iOS reports in env(safe-area-inset-*). */
 
 :root {
   --ios-top: env(safe-area-inset-top, 0px);
@@ -15,9 +16,6 @@
   color-scheme: dark;
 }
 html, body.ios { background: rgb(14, 12, 18); }
-/* the full screen height on the Home Screen (see fitHeight in ios.js) */
-html.ios-standalone, html.ios-standalone body.ios { height: var(--ios-h, 100%); }
-html.ios-standalone body.ios .panel { bottom: auto; height: var(--ios-h, 100%); }
 body.ios { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%;
            overscroll-behavior: none; }
 body.ios button, body.ios .line, body.ios .progress { touch-action: manipulation; }
