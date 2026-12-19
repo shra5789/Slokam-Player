@@ -106,6 +106,25 @@ npm start          :: run the widget
 npm run dist       :: build the .exe files into dist\
 ```
 
+## iPhone and iPad
+
+A web app you add to the Home Screen from Safari (no App Store): it opens full screen like an app, with the
+lyrics view as its main screen, and plays with the timings synced in the Windows app (`src/synced.js`). It
+only plays; there are no sync controls.
+
+1. On the iPhone or iPad, open **https://shra5789.github.io/Slokam-Player/** in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up), scroll down and tap **Add to Home Screen**, then **Add**.
+3. Open **Slokam Player** from the Home Screen. Tap ▶ to start: iOS needs a tap before any sound.
+
+- A recording is saved on the device once it has played. ⚙ → **Download all for offline** saves all of them (about
+  560 MB). iOS keeps them while the app is on the Home Screen, but may clear them if the device runs very low on storage.
+- The app itself is kept on the device too, so it opens without internet.
+- Lock screen and Control Centre show the slokam with play / pause and ⏮ ⏭.
+
+How it's built: `ios/build.js` stages `src/` (without `src/audio/`) plus the iOS layer (`ios/ios.js`, `ios/ios.css`,
+the icons, a web app manifest and the service worker `ios/sw.js`) into `ios/dist/`, a static site.
+`.github/workflows/ios-pages.yml` builds it and publishes it with GitHub Pages on every push to `claude/ios-web`.
+
 ## Timing: sync each slokam once
 
 The texts are complete, but the **start time of each line is estimated**: the app spreads the lines
@@ -178,6 +197,8 @@ The text generators in `tools/` apply these rules when they build each slokam's 
   - Windows: the local server streams a recording the first time it plays and saves it in the app's data
     folder, so after that it plays offline; ⚙ → "Download all for offline" saves them all at once.
   - TV: streams them straight from GitHub (so it needs internet).
+  - iPhone / iPad: streams one from GitHub the first time it plays and keeps it (the Cache API, served back by the
+    service worker), so after that it plays offline; ⚙ → "Download all for offline" saves them all at once.
   - Adding a recording: put it in `src/audio/`, commit, and move `SLOKAM_AUDIO_REMOTE` to that commit.
 - `src/player.js` plays the recording and reports the exact playback position:
   - **MP3 recordings** (prapatti.com's) play directly in the widget.
