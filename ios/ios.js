@@ -249,30 +249,48 @@
     } catch (e) { wakeLock = null; /* refused (Low Power Mode) */ }
   }
 
+  // The lock screen, Control Centre and Dynamic Island buttons: ⏮ ▶ ⏭, as in the app. No ±10 s buttons: iOS
+  // shows either those or ⏮ ⏭, not both (the scrubber still seeks, through seekto).
+  function registerButtons() {
+    const A = app();
+    handler('play', () => A.play());
+    handler('pause', () => A.pause());
+    handler('previoustrack', () => A.prevTrack());
+    handler('nexttrack', () => A.nextTrack());
+    handler('seekto', (d) => { if (d.seekTime != null) A.seekTo(d.seekTime); });
+    handler('seekbackward', null); handler('seekforward', null);
+  }
+
   function wire() {
     const A = app();
     if (!A || !A.onChange) return;
+    // iOS takes up a page's buttons for its Now Playing controls only once audio is playing: buttons set
+    // before that leave its default ±10 s ones. So they're set again whenever playback starts or the work
+    // changes.
+    let lastPlaying = false, lastId = null;
     A.onChange(() => {
       const now = A.now();
       session.update();
       keepAwake(!!(now && now.playing));
-      if (now && now.playing) filesOf(now.id).forEach((n) => audio.download(n));
+      if (now && now.playing) {
+        filesOf(now.id).forEach((n) => audio.download(n));
+        if (!lastPlaying || now.id !== lastId) {
+          registerButtons();
+          setTimeout(registerButtons, 600);
+        }
+      }
+      lastPlaying = !!(now && now.playing); lastId = now && now.id;
     });
     // the position drifts from what the lock screen shows after a seek or a tapped line: check now and then
     setInterval(() => session.update(), 1000);
     document.addEventListener('visibilitychange', () => {
       const now = A.now();
       if (document.visibilityState === 'visible') keepAwake(!!(now && now.playing));
+      else if (now && now.playing) registerButtons();   // leaving the app: make sure iOS has them
     });
-    handler('play', () => A.play());
-    handler('pause', () => A.pause());
-    handler('previoustrack', () => A.prevTrack());
-    handler('nexttrack', () => A.nextTrack());
-    handler('seekto', (d) => { if (d.seekTime != null) A.seekTo(d.seekTime); });
-    // no ±10 s buttons: iOS shows either those or ⏮ ⏭ (previous / next work), not both, and ⏮ ⏭ matter more here.
-    // (The scrubber still seeks, through seekto.)
-    handler('seekbackward', null); handler('seekforward', null);
+    registerButtons();
   }
+
 
   // ---------- Settings: how much room the recordings take ----------
   function storageNote(text) { const el = $('iosStorage'); if (el) el.textContent = text; }
