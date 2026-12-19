@@ -201,7 +201,8 @@
 
   // ---------- lock screen, Control Centre and headphone controls ----------
   const ms = navigator.mediaSession || null;
-  const artwork = ['apple-touch-icon.png|180x180', 'icon-192.png|192x192', 'icon-512.png|512x512'].map((s) => {
+  const artwork = ['icon-96.png|96x96', 'icon-128.png|128x128', 'apple-touch-icon.png|180x180', 'icon-192.png|192x192',
+    'icon-256.png|256x256', 'icon-384.png|384x384', 'icon-512.png|512x512'].map((s) => {
     const [f, sizes] = s.split('|');
     return { src: new URL('ios/icons/' + f, location.href).href, sizes, type: 'image/png' };
   });
@@ -268,7 +269,8 @@
     handler('previoustrack', () => A.prevTrack());
     handler('nexttrack', () => A.nextTrack());
     handler('seekto', (d) => { if (d.seekTime != null) A.seekTo(d.seekTime); });
-    // no ±10 s buttons: with these left out, iOS shows ⏮ ⏭ on the lock screen
+    // no ±10 s buttons: iOS shows either those or ⏮ ⏭ (previous / next work), not both, and ⏮ ⏭ matter more here.
+    // (The scrubber still seeks, through seekto.)
     handler('seekbackward', null); handler('seekforward', null);
   }
 
