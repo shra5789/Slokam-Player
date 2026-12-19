@@ -229,7 +229,7 @@
       const s = this.shown;
       if (s.id !== now.id || s.name !== now.name) {
         s.id = now.id; s.name = now.name;
-        try { ms.metadata = new MediaMetadata({ title: now.name, artist: 'Maalola Kannan', album: now.category || '', artwork }); } catch (e) { /* no MediaMetadata */ }
+        try { ms.metadata = new MediaMetadata({ title: now.name, artist: 'Slokam Player', album: now.category || '', artwork }); } catch (e) { /* no MediaMetadata */ }
         forcePosition = true;
       }
       if (s.playing !== now.playing && !(now.duration <= 1 && !now.playing)) {
