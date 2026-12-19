@@ -37,6 +37,21 @@
   const standalone = navigator.standalone === true
     || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   document.documentElement.classList.toggle('ios-standalone', standalone);
+  // On the Home Screen, with the status bar drawn over the page, iOS can report a page height short by the
+  // status bar's height, which leaves an empty strip under the controls. When the app fills the screen
+  // (not Split View or Stage Manager on an iPad) and the page is only a little shorter, use the screen's height.
+  function fitHeight() {
+    if (!standalone || !window.screen) return;
+    const portrait = window.innerHeight >= window.innerWidth;
+    const sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    const short = sh - window.innerHeight;
+    const fill = Math.abs(window.innerWidth - sw) < 2 && short > 0 && short <= 100;
+    document.documentElement.style.setProperty('--ios-h', fill ? sh + 'px' : '100%');
+  }
+  fitHeight();
+  window.addEventListener('resize', fitHeight);
+  window.addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
 
   // ---------- the app itself, kept on the device ----------
   const swReady = ('serviceWorker' in navigator && window.isSecureContext)

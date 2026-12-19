@@ -15,6 +15,9 @@
   color-scheme: dark;
 }
 html, body.ios { background: rgb(14, 12, 18); }
+/* the full screen height on the Home Screen (see fitHeight in ios.js) */
+html.ios-standalone, html.ios-standalone body.ios { height: var(--ios-h, 100%); }
+html.ios-standalone body.ios .panel { bottom: auto; height: var(--ios-h, 100%); }
 body.ios { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%;
            overscroll-behavior: none; }
 body.ios button, body.ios .line, body.ios .progress { touch-action: manipulation; }
@@ -35,9 +38,11 @@ body.ios .line:active { background: rgba(var(--fg), .07); }
 body.ios .next-preview { display: none !important; }
 
 /* ---------- header ---------- */
-body.ios .bar { padding: calc(var(--ios-top) + 10px) 8px 4px 18px; min-height: 0; gap: 8px; }
+body.ios .bar { padding: calc(var(--ios-top) + 16px) 8px 4px 20px; min-height: 0; gap: 8px; }
+/* crisp on a Retina screen: no soft shadows behind the header (the background is solid anyway) */
+body.ios .app-name, body.ios .title, body.ios .verse-label, body.ios .icon { text-shadow: none; }
 body.ios .app-name { font-size: 13px; opacity: .85; }
-body.ios .app-logo { width: 16px; height: 16px; vertical-align: -3px; }
+body.ios .app-logo { width: 16px; height: 16px; vertical-align: -3px; filter: none; }
 body.ios .now { flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 3px; }
 body.ios .title { font-size: 20px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 body.ios .verse-label { font-size: 13px; opacity: .7; max-width: 100%; }
