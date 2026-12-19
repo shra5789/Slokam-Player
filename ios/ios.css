@@ -1,0 +1,149 @@
+/* Slokam Player — iPhone / iPad layer, on top of src/style.css (body.ios.fullscreen).
+   Portrait first (landscape works too): the full-screen lyrics view as the main screen, controls you can
+   hit with a thumb (44 px and up), the dark theme and the lamp-gold accent. The page is drawn under the
+   status bar, the notch / Dynamic Island and the home indicator (viewport-fit=cover, black-translucent
+   status bar), so everything is kept inside the safe areas iOS reports in env(safe-area-inset-*). */
+
+:root {
+  --ios-top: env(safe-area-inset-top, 0px);
+  --ios-bottom: env(safe-area-inset-bottom, 0px);
+  --ios-left: env(safe-area-inset-left, 0px);
+  --ios-right: env(safe-area-inset-right, 0px);
+  /* Tamil on iOS: Tamil Sangam MN is built in (Nirmala UI is Windows-only) */
+  --tamil: "Slokam Devanagari", "Tamil Sangam MN", "Noto Sans Tamil", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+  --latin: -apple-system, system-ui, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body.ios { background: rgb(14, 12, 18); }
+body.ios { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%;
+           overscroll-behavior: none; }
+body.ios button, body.ios .line, body.ios .progress { touch-action: manipulation; }
+.ios-hidden { display: none !important; }
+body.ios .panel { border-radius: 0; border: 0; background: rgb(14, 12, 18);
+                  padding: 0 var(--ios-right) 0 var(--ios-left); }
+
+/* no hover on a touch screen: the controls stay up while playing, and nothing stays lit after a tap */
+body.ios.playing:not(:hover) .bar .buttons, body.ios.playing:not(:hover) .controls { opacity: 1; }
+body.ios .icon:hover, body.ios .pill-btn:hover, body.ios .line:hover,
+body.ios .lib-item:hover:not(:disabled) { background: transparent; }
+body.ios .icon:active, body.ios .pill-btn:active { background: rgba(var(--fg), .16); }
+body.ios .lib-item:active:not(:disabled) { background: rgba(var(--fg), .1); }
+body.ios .lib-item.current, body.ios .lib-item.current:hover { background: rgba(240, 179, 90, .16); }
+body.ios .seg .pill-btn.on:hover { background: var(--accent); }
+body.ios .line:active { background: rgba(var(--fg), .07); }
+/* the ⏮ / ⏭ previews need a hover */
+body.ios .next-preview { display: none !important; }
+
+/* ---------- header ---------- */
+body.ios .bar { padding: calc(var(--ios-top) + 10px) 8px 4px 18px; min-height: 0; gap: 8px; }
+body.ios .app-name { font-size: 13px; opacity: .85; }
+body.ios .app-logo { width: 16px; height: 16px; vertical-align: -3px; }
+body.ios .now { flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 3px; }
+body.ios .title { font-size: 20px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body.ios .verse-label { font-size: 13px; opacity: .7; max-width: 100%; }
+body.ios .buttons { gap: 4px; align-self: flex-start; }
+body.ios .bar .icon { min-width: 46px; height: 46px; line-height: 46px; font-size: 21px; border-radius: 14px; opacity: .9; }
+
+/* ---------- lyrics ---------- */
+body.ios .viewport { padding: 0 18px; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
+          mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%); }
+body.ios .lines { padding: 36vh 0 52vh; }
+body.ios .line { font-size: calc(23px * var(--scale)); line-height: 1.4; padding: .22em .3em; border-radius: 10px; }
+body.ios[data-cat="vedam"] .line { font-size: calc(22px * var(--scale)); line-height: 1.65; }
+body.ios .line.active { transform: scale(1.05); }
+body.ios .line.verse-start::before { font-size: .45em; top: -.6em; }
+
+/* ---------- seek line and transport buttons ---------- */
+body.ios .ios-seekrow { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 720px;
+                        margin: 0 auto; padding: 6px 22px 0; }
+body.ios .time { font-size: 13px; min-width: 40px; opacity: .75; }
+body.ios .progress { height: 40px; }
+body.ios .progress::before, body.ios .progress .fill { height: 4px; }
+body.ios .progress .knob { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+body.ios .progress.dragging .fill { background: var(--accent); }
+body.ios .controls, body.ios.fullscreen .controls {
+  max-width: 520px; width: 100%; margin: 0 auto; justify-content: space-between; gap: 6px;
+  padding: 4px 22px calc(max(var(--ios-bottom), 8px) + 10px);
+}
+body.ios .controls .icon { min-width: 54px; height: 54px; line-height: 54px; font-size: 24px; border-radius: 50%; opacity: .92; }
+body.ios .controls .play { min-width: 68px; height: 68px; line-height: 68px; font-size: 26px;
+                           background: rgba(var(--fg), .12); }
+body.ios #btnShuffle, body.ios #iosLoop { font-size: 24px; opacity: .45; }
+body.ios #btnShuffle.on, body.ios #iosLoop.on { opacity: 1; color: var(--accent); }
+
+/* ---------- sheets: Settings and the Library fill the screen ---------- */
+body.ios .sheet, body.ios.fullscreen .sheet {
+  inset: 0; transform: none; width: auto; max-height: none; border-radius: 0; border: 0;
+  padding: calc(var(--ios-top) + 10px) calc(var(--ios-right) + 18px) calc(var(--ios-bottom) + 18px) calc(var(--ios-left) + 18px);
+  gap: 16px; font-size: 16px; background: rgb(22, 20, 28); -webkit-overflow-scrolling: touch;
+}
+body.ios .library, body.ios.fullscreen .library { gap: 4px; padding-bottom: var(--ios-bottom); }
+body.ios .sheet-head b { font-size: 21px; }
+body.ios .sheet-head .icon { min-width: 46px; height: 46px; line-height: 46px; font-size: 26px; border-radius: 14px; }
+body.ios .sheet label, body.ios .sheet .setting-row { gap: 14px; min-height: 44px; }
+body.ios .sheet input[type=range] { width: 58%; height: 36px; }
+body.ios .sheet input[type=checkbox] { width: 22px; height: 22px; margin: 0 12px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+body.ios .sheet label.check { flex-wrap: wrap; align-items: center; row-gap: 2px; line-height: 1.35; }
+body.ios .sheet label.check .hint { flex-basis: 100%; padding-left: 34px; }
+body.ios .sheet .hint { font-size: 13px; margin: 0; }
+body.ios .note { font-size: 13px; }
+body.ios .pill-btn { font-size: 15px; padding: 10px 18px; min-height: 44px; }
+body.ios #scriptSeg .pill-btn { min-width: 56px; font-size: 20px; padding: 6px 12px; }
+body.ios .sheet-group { gap: 10px; padding: 14px; border-radius: 12px; }
+body.ios .group-title { font-size: 12px; }
+body.ios .check.sub-option { padding-left: 34px; }
+body.ios #iosClear { align-self: flex-start; }
+body.ios .ios-install { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; font-size: 14px;
+                        line-height: 1.4; background: rgba(240, 179, 90, .12); border: 1px solid rgba(240, 179, 90, .45); }
+body.ios .ios-install > b { color: var(--accent); }
+/* the Share icon: a box with an arrow out of the top */
+.ios-share { display: inline-block; width: 13px; height: 16px; vertical-align: -2px; margin: 0 2px; position: relative;
+             border: 1.6px solid currentColor; border-top: 0; border-radius: 0 0 2px 2px; transform: translateY(2px); }
+.ios-share::before { content: ""; position: absolute; left: 50%; top: -7px; width: 1.6px; height: 12px; margin-left: -.8px; background: currentColor; }
+.ios-share::after { content: ""; position: absolute; left: 50%; top: -7px; width: 5px; height: 5px; margin-left: -3.3px;
+                    border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor; transform: rotate(45deg); }
+
+body.ios .lib-list { margin: 0 -10px; padding: 0 4px 12px; -webkit-overflow-scrolling: touch; }
+body.ios .lib-cat { padding: 16px 8px 6px; background: rgb(22, 20, 28); }
+body.ios .lib-cat .lib-main { font-size: 16px; }
+body.ios .lib-cat .lib-sub { font-size: 12.5px; }
+body.ios .lib-item { gap: 12px; padding: 10px 10px; min-height: 56px; border-radius: 12px; }
+body.ios .lib-n { min-width: 24px; font-size: 13px; }
+body.ios .lib-names .lib-main { font-size: 17px; }
+body.ios .lib-names .lib-sub { font-size: 13px; }
+body.ios .lib-tag, body.ios .lib-synced { font-size: 15px; }
+
+/* ---------- messages ---------- */
+body.ios .toast, body.ios.fullscreen .toast {
+  left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));
+  bottom: calc(var(--ios-bottom) + 160px); padding: 11px 14px; border-radius: 14px; font-size: 14px; text-align: center;
+}
+
+/* ---------- iPad: more room, so bigger lyrics and a centred column ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  body.ios .bar { padding-left: 28px; padding-right: 16px; }
+  body.ios .title { font-size: 24px; }
+  body.ios .verse-label { font-size: 15px; }
+  body.ios .viewport { padding: 0 6vw; }
+  body.ios .lines { max-width: 1000px; margin: 0 auto; }
+  body.ios .line { font-size: calc(clamp(28px, 3.4vw, 40px) * var(--scale)); }
+  body.ios[data-cat="vedam"] .line { font-size: calc(clamp(27px, 3.2vw, 38px) * var(--scale)); }
+  body.ios .sheet, body.ios.fullscreen .sheet { left: 50%; right: auto; width: min(640px, 100%); transform: translateX(-50%);
+    border-left: 1px solid rgba(var(--fg), .1); border-right: 1px solid rgba(var(--fg), .1); }
+}
+
+/* ---------- landscape on a phone: little height, so the seek line and buttons share one row ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.ios .bar { padding-top: calc(var(--ios-top) + 6px); }
+  body.ios .now { flex-direction: row; align-items: baseline; gap: 10px; }
+  body.ios .app-name { display: none; }
+  body.ios .lines { padding: 30vh 0 50vh; }
+  body.ios .line { font-size: calc(21px * var(--scale)); }
+  body.ios .ios-seekrow { position: absolute; left: calc(var(--ios-left) + 330px); right: calc(var(--ios-right) + 22px);
+                          bottom: calc(max(var(--ios-bottom), 4px) + 8px); width: auto; max-width: none; padding: 0; height: 54px; }
+  body.ios .controls, body.ios.fullscreen .controls { max-width: none; margin: 0; width: 330px; padding: 4px 8px calc(max(var(--ios-bottom), 4px) + 8px) 18px; }
+  body.ios .controls .icon { min-width: 46px; height: 46px; line-height: 46px; font-size: 21px; }
+  body.ios .controls .play { min-width: 54px; height: 54px; line-height: 54px; }
+  body.ios .toast { bottom: calc(var(--ios-bottom) + 76px); }
+}
