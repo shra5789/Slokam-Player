@@ -780,10 +780,12 @@
     if (autoplay) { autoplay = false; p.play(); }
     updatePlayButtons();
   }
+  let loading = null;   // a recording still loading (not yet the player): let go of it too
   function dropPlayer() {
     clearTimeout(ytTimeout);
     if (player) { try { player.pause(); } catch {} player.destroy && player.destroy(); }
-    player = null;
+    if (loading && loading !== player) { try { loading.destroy(); } catch {} }
+    player = null; loading = null;
     document.body.classList.remove('clock-mode', 'page-mode');
     $('videoBox').innerHTML = '<div id="yt"></div>';
     updatePlayButtons();
@@ -817,8 +819,9 @@
       // a list of MP3s plays back to back as one track (the Periya Tirumoḻi taniyans, then the decade)
       const ap = new (Array.isArray(src) ? AudioListPlayer : AudioPlayer)(...(Array.isArray(src) ? [src] : [src, item.duration || 0]), {
         onReady: () => { if (token === loadToken) adopt(ap); },
-        onError: (code) => { if (token === loadToken) { try { ap.destroy(); } catch {} useClock(`Couldn’t load the recording (error ${code}). A recording needs an internet connection the first time it plays.`); } },
+        onError: (code) => { if (token === loadToken) { loading = null; try { ap.destroy(); } catch {} useClock(`Couldn’t load the recording (error ${code}). A recording needs an internet connection the first time it plays.`); } },
       });
+      loading = ap;
       return;
     }
     if (!ytApiReady()) {

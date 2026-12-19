@@ -8,6 +8,25 @@
 // All expose: time(), duration(), playing(), play(), pause(), seek(sec), destroy(), and fire onState().
 // Set `loop = true` to restart from 0:00 automatically when the recording ends.
 
+// The <audio> elements the MP3 players use. A front end can hand out its own (window.SLOKAM_AUDIO_ELEMENT(k),
+// k = 0, 1, … for the parts of one player): the iOS web app reuses elements a tap has unlocked, since iOS only
+// lets a page start audio from an element that was played during a tap. Listeners are removed on destroy(),
+// so a reused element carries nothing over from the last player.
+function slokamAudio(k) {
+  const a = window.SLOKAM_AUDIO_ELEMENT ? window.SLOKAM_AUDIO_ELEMENT(k) : new Audio();
+  a.preload = 'auto';
+  return a;
+}
+function listen(owner, a, type, fn, once) {
+  const h = once ? (e) => { a.removeEventListener(type, h); fn(e); } : fn;
+  a.addEventListener(type, h);
+  (owner._listeners = owner._listeners || []).push([a, type, h]);
+}
+function unlisten(owner) {
+  (owner._listeners || []).forEach(([a, type, h]) => a.removeEventListener(type, h));
+  owner._listeners = [];
+}
+
 class ClockPlayer {
   constructor(duration) {
     this.kind = 'clock';
@@ -34,12 +53,12 @@ class AudioPlayer {
   constructor(url, duration, { onReady, onError }) {
     this.kind = 'audio';
     this._dur = duration; this.onState = () => {}; this.loop = true;
-    this.a = new Audio(); this.a.preload = 'auto'; this.a.src = url;
-    this.a.addEventListener('loadedmetadata', () => { if (this.a.duration) this._dur = this.a.duration; onReady && onReady(); }, { once: true });
-    this.a.addEventListener('error', () => onError && onError(this.a.error ? this.a.error.code : 0), { once: true });
-    this.a.addEventListener('play', () => this.onState());
-    this.a.addEventListener('pause', () => this.onState());
-    this.a.addEventListener('ended', () => {
+    this.a = slokamAudio(0); this.a.src = url;
+    listen(this, this.a, 'loadedmetadata', () => { if (this.a.duration) this._dur = this.a.duration; onReady && onReady(); }, true);
+    listen(this, this.a, 'error', () => onError && onError(this.a.error ? this.a.error.code : 0), true);
+    listen(this, this.a, 'play', () => this.onState());
+    listen(this, this.a, 'pause', () => this.onState());
+    listen(this, this.a, 'ended', () => {
       if (this.loop) { this.a.currentTime = 0; this.a.play(); this.onLoop && this.onLoop(); }
       else this.onState();
     });
@@ -50,7 +69,7 @@ class AudioPlayer {
   play() { const r = this.a.play(); if (r && r.catch) r.catch(() => {}); }
   pause() { this.a.pause(); }
   seek(t) { this.a.currentTime = Math.max(0, Math.min(t, this.duration() || t)); }
-  destroy() { this.a.pause(); this.a.removeAttribute('src'); this.a.load(); }
+  destroy() { unlisten(this); this.a.pause(); this.a.removeAttribute('src'); this.a.load(); }
 }
 
 class AudioListPlayer {
@@ -60,14 +79,14 @@ class AudioListPlayer {
   constructor(urls, { onReady, onError }) {
     this.kind = 'audio'; this.loop = true; this.onState = () => {};
     this.i = 0; this._switching = false;
-    this.parts = urls.map((u) => { const a = new Audio(); a.preload = 'auto'; a.src = u; return a; });
+    this.parts = urls.map((u, k) => { const a = slokamAudio(k); a.src = u; return a; });
     let pending = this.parts.length;
     this.parts.forEach((a, k) => {
-      a.addEventListener('loadedmetadata', () => { if (--pending === 0) onReady && onReady(); }, { once: true });
-      a.addEventListener('error', () => onError && onError(a.error ? a.error.code : 0), { once: true });
-      a.addEventListener('play', () => { if (k === this.i) this.onState(); });
-      a.addEventListener('pause', () => { if (k === this.i && !this._switching) this.onState(); });
-      a.addEventListener('ended', () => this._ended(k));
+      listen(this, a, 'loadedmetadata', () => { if (--pending === 0) onReady && onReady(); }, true);
+      listen(this, a, 'error', () => onError && onError(a.error ? a.error.code : 0), true);
+      listen(this, a, 'play', () => { if (k === this.i) this.onState(); });
+      listen(this, a, 'pause', () => { if (k === this.i && !this._switching) this.onState(); });
+      listen(this, a, 'ended', () => this._ended(k));
     });
   }
   _off(k) { let o = 0; for (let j = 0; j < k; j++) o += this.parts[j].duration || 0; return o; }
@@ -100,7 +119,7 @@ class AudioListPlayer {
     this.parts[k].currentTime = t - this._off(k);
     if (was) this._start(this.parts[k]);
   }
-  destroy() { this.parts.forEach((a) => { a.pause(); a.removeAttribute('src'); a.load(); }); }
+  destroy() { unlisten(this); this.parts.forEach((a) => { a.pause(); a.removeAttribute('src'); a.load(); }); }
 }
 
 class PagePlayer {
