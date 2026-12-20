@@ -10,8 +10,9 @@
   --ios-bottom: env(safe-area-inset-bottom, 0px);
   --ios-left: env(safe-area-inset-left, 0px);
   --ios-right: env(safe-area-inset-right, 0px);
-  /* Tamil on iOS: Tamil Sangam MN is built in (Nirmala UI is Windows-only) */
-  --tamil: "Slokam Devanagari", "Tamil Sangam MN", "Noto Sans Tamil", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+  /* Tamil and Telugu on iOS: Tamil Sangam MN and Kohinoor Telugu are built in (Nirmala UI is Windows-only) */
+  --tamil: "Slokam Devanagari", "Tamil Sangam MN", "Noto Sans Tamil", "Kohinoor Devanagari", "Noto Sans Devanagari",
+    "Kohinoor Telugu", "Telugu Sangam MN", "Noto Sans Telugu", sans-serif;
   --latin: -apple-system, system-ui, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
@@ -92,7 +93,7 @@ body.ios .sheet label.check .hint { flex-basis: 100%; padding-left: 34px; }
 body.ios .sheet .hint { font-size: 13px; margin: 0; }
 body.ios .note { font-size: 13px; }
 body.ios .pill-btn { font-size: 15px; padding: 10px 18px; min-height: 44px; }
-body.ios #scriptSeg .pill-btn { min-width: 56px; font-size: 20px; padding: 6px 12px; }
+body.ios #scriptSeg .pill-btn { min-width: 50px; font-size: 20px; padding: 6px 10px; }
 body.ios .sheet-group { gap: 10px; padding: 14px; border-radius: 12px; }
 body.ios .group-title { font-size: 12px; }
 body.ios .check.sub-option { padding-left: 34px; }
