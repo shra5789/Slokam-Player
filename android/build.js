@@ -91,6 +91,7 @@ function stage() {
   if (tv) {
     fs.mkdirSync(path.join(WWW, 'tv'), { recursive: true });
     for (const f of ['tv.js', 'tv.css']) fs.copyFileSync(path.join(TVDIR, f), path.join(WWW, 'tv', f));
+    copyDir(path.join(TVDIR, 'fonts'), path.join(WWW, 'tv', 'fonts'));   // Noto Sans Telugu (tv.css)
   }
   // (the owner's synced timings, src/synced.js, come with src/ and the shared page loads them)
   fs.writeFileSync(path.join(WWW, 'android', 'config.js'),

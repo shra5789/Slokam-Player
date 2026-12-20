@@ -58,6 +58,7 @@ function stage() {
   fs.writeFileSync(path.join(APP, 'index.html'), tvPage(fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')));
   fs.mkdirSync(path.join(APP, 'tv'), { recursive: true });
   for (const f of ['tv.js', 'tv.css']) fs.copyFileSync(path.join(TV, f), path.join(APP, 'tv', f));
+  copyDir(path.join(TV, 'fonts'), path.join(APP, 'tv', 'fonts'));   // Noto Sans Telugu (tv.css)
   // the launcher icon: assets/logo-1024.png on the app's background, 512×423 as Tizen TV expects
   // (convert assets/logo-1024.png -resize 380x380 -background 'rgb(14,12,18)' -gravity center -extent 512x423 tv/icon.png)
   fs.copyFileSync(path.join(TV, 'icon.png'), path.join(APP, 'icon.png'));
