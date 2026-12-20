@@ -4,8 +4,8 @@
 // and a recording is playable; the others are reserved places for later. Every recording is an MP3 in
 // src/audio/ (`audio`: a file, or a list played back to back), fetched from SLOKAM_AUDIO_REMOTE below.
 // (`youtube` and `segments` are still understood, for a YouTube video or parts of one.)
-// `tamil`: a Dēśika stōtra's name in Tamil script (from its prapatti.com Tamil edition), for the
-// "Dēśika stōtras in Tamil script" setting.
+// `tamil`, `telugu`: a Dēśika stōtra's name in Tamil and Telugu script (from its prapatti.com Tamil and
+// Telugu editions), shown when the Script setting puts அ or అ first.
 // Where the recordings live online: this repository on GitHub, pinned to a commit so the links never
 // move. The Windows app streams from here and keeps each one on the computer (main.js); the TV app
 // streams from here (window.SLOKAM_AUDIO_STREAM). Add new recordings to src/audio/, commit, and move
@@ -62,31 +62,31 @@ window.SLOKAM_LIBRARY = [
     ],
   },
   {
-    id: 'desika-stotramala', iast: 'dēśika stōtramālā', native: 'देशिकस्तोत्रमाला', lang: 'sa', tamil: 'தே₃ஶிகஸ்தோத்ரமாலா',
+    id: 'desika-stotramala', iast: 'dēśika stōtramālā', native: 'देशिकस्तोत्रमाला', lang: 'sa', tamil: 'தே₃ஶிகஸ்தோத்ரமாலா', telugu: 'దేశికస్తోత్రమాలా',
     items: [
-      { n: 24, iast: 'śrīhayagrīvastōtram', native: 'श्रीहयग्रीवस्तोत्रम्', tamil: 'ஶ்ரீஹயக்₃ரீவஸ்தோத்ரம்', text: 'hayagrivastotram', audio: 'audio/hayagrivastotram.mp3' },
-      { n: 25, iast: 'śrīdaśāvatārastōtram', native: 'श्रीदशावतारस्तोत्रम्', tamil: 'ஶ்ரீத₃ஶாவதாரஸ்தோத்ரம்', text: 'dasavatarastotram', audio: 'audio/dasavatarastotram.mp3' },
-      { n: 26, iast: 'śrībhagavaddhyānasōpānam', native: 'श्रीभगवद्ध्यानसोपानम्', tamil: 'ஶ்ரீப₄க₃வத்₃த்₄யாநஸோபாநம்', text: 'bhagavaddhyanasopanam', audio: 'audio/bhagavaddhyanasopanam.mp3', duration: 430 },
-      { n: 27, iast: 'śrī abhītistavaḥ', native: 'श्री अभीतिस्तवः', tamil: 'ஶ்ரீ அபீ₄திஸ்தவ:', text: 'abhitistava', audio: 'audio/abhitistava.mp3', duration: 682 },
+      { n: 24, iast: 'śrīhayagrīvastōtram', native: 'श्रीहयग्रीवस्तोत्रम्', tamil: 'ஶ்ரீஹயக்₃ரீவஸ்தோத்ரம்', telugu: 'శ్రీహయగ్రీవస్తోత్రం', text: 'hayagrivastotram', audio: 'audio/hayagrivastotram.mp3' },
+      { n: 25, iast: 'śrīdaśāvatārastōtram', native: 'श्रीदशावतारस्तोत्रम्', tamil: 'ஶ்ரீத₃ஶாவதாரஸ்தோத்ரம்', telugu: 'శ్రీదశావతారస్తోత్రం', text: 'dasavatarastotram', audio: 'audio/dasavatarastotram.mp3' },
+      { n: 26, iast: 'śrībhagavaddhyānasōpānam', native: 'श्रीभगवद्ध्यानसोपानम्', tamil: 'ஶ்ரீப₄க₃வத்₃த்₄யாநஸோபாநம்', telugu: 'శ్రీభగవద్ధ్యానసోపానం', text: 'bhagavaddhyanasopanam', audio: 'audio/bhagavaddhyanasopanam.mp3', duration: 430 },
+      { n: 27, iast: 'śrī abhītistavaḥ', native: 'श्री अभीतिस्तवः', tamil: 'ஶ்ரீ அபீ₄திஸ்தவ:', telugu: 'శ్రీ అభీతిస్తవః', text: 'abhitistava', audio: 'audio/abhitistava.mp3', duration: 682 },
       {
         n: 28, iast: 'śrīdayāśatakam', native: 'श्रीदयाशतकम्',
-        tamil: 'ஶ்ரீத₃யாஶதகம்', text: 'dayasatakam', audio: 'audio/dayasatakam.mp3', duration: 1991,
+        tamil: 'ஶ்ரீத₃யாஶதகம்', telugu: 'శ్రీదయాశతకం', text: 'dayasatakam', audio: 'audio/dayasatakam.mp3', duration: 1991,
       },
-      { n: 29, iast: 'śrīvēgāsētustōtram', native: 'श्रीवेगासेतुस्तोत्रम्', tamil: 'ஶ்ரீவேகா₃ஸேதுஸ்தோத்ரம்', text: 'vegasetustotram', audio: 'audio/vegasetustotram.mp3', duration: 335 },
-      { n: 30, iast: 'śrī aṣṭabhujāṣṭakam', native: 'श्री अष्टभुजाष्टकम्', tamil: 'ஶ்ரீ அஷ்டபு₄ஜாஷ்டகம்', text: 'ashtabhujashtakam', audio: 'audio/ashtabhujashtakam.mp3', duration: 305 },
-      { n: 31, iast: 'śrīkāmāsikāṣṭakam', native: 'श्रीकामासिकाष्टकम्', tamil: 'ஶ்ரீகாமாஸிகாஷ்டகம்', text: 'kamasikashtakam', audio: 'audio/kamasikashtakam.mp3' },
-      { n: 32, iast: 'śrīparamārthastutiḥ', native: 'श्रीपरमार्थस्तुतिः', tamil: 'ஶ்ரீபரமார்த₂ஸ்துதி:', text: 'paramarthastuti', audio: 'audio/paramarthastuti.mp3', duration: 316 },
-      { n: 33, iast: 'śrī accuasaaam', native: 'श्री अच्चुअसअअं', tamil: 'ஶ்ரீ அச்சுஅஸஅஅம்', text: 'accuasaam', audio: 'audio/accuasaam.mp3', duration: 1341 },
-      { n: 34, iast: 'śrīmahāvīravaibhavam (raghuvīra gadyam)', native: 'श्रीमहावीरवैभवम् (रघुवीरगद्यम्)', tamil: 'ஶ்ரீமஹாவீரவைப₄வம் (ரகு₄வீரக₃த்₃யம்)', text: 'raghuviragadyam', audio: 'audio/raghuviragadyam.mp3' },
-      { n: 35, iast: 'śrīgōpālaviṃśatiḥ', native: 'श्रीगोपालविंशतिः', tamil: 'ஶ்ரீகோ₃பாலவிம்ஶதி:', text: 'gopalavimsati', audio: 'audio/gopalavimsati.mp3' },
-      { n: 36, iast: 'śrīstutiḥ', native: 'श्रीस्तुतिः', tamil: 'ஶ்ரீஸ்துதி:', text: 'sristuti', audio: 'audio/sristuti.mp3' },
-      { n: 37, iast: 'śrībhūstutiḥ', native: 'श्रीभूस्तुतिः', tamil: 'ஶ்ரீபூ₄ஸ்துதி:', text: 'bhustuti', audio: 'audio/bhustuti.mp3' },
-      { n: 38, iast: 'śrīgōdāstutiḥ', native: 'श्रीगोदास्तुतिः', tamil: 'ஶ்ரீகோ₃தா₃ஸ்துதி:', text: 'godastuti', audio: 'audio/godastuti.mp3' },
-      { n: 39, iast: 'śrīnyāsadaśakam', native: 'श्रीन्यासदशकम्', tamil: 'ஶ்ரீந்யாஸத₃ஶகம்', text: 'nyasadasakam', audio: 'audio/nyasadasakam.mp3', duration: 160 },
-      { n: 40, iast: 'śrīsudarśanāṣṭakam', native: 'श्रीसुदर्शनाष्टकम्', tamil: 'ஶ்ரீஸுத₃ர்ஶநாஷ்டகம்', text: 'sudarsanashtakam', audio: 'audio/sudarsanashtakam.mp3' },
-      { n: 41, iast: 'śrī ṣōḍaśāyudhastōtram', native: 'श्री षोडशायुधस्तोत्रम्', tamil: 'ஶ்ரீ ஷோட₃ஶாயுத₄ஸ்தோத்ரம்', text: 'shodasayudhastotram', audio: 'audio/shodasayudhastotram.mp3' },
-      { n: 42, iast: 'śrīgaruḍadaṇḍakaḥ', native: 'श्रीगरुडदण्डकः', tamil: 'ஶ்ரீக₃ருட₃த₃ண்ட₃க:', text: 'garudadandakam', audio: 'audio/garudadandakam.mp3' },
-      { n: 43, iast: 'śrīdēśikamaṅgaḷam', native: 'श्रीदेशिकमङ्गळम्', tamil: 'ஶ்ரீதே₃ஶிகமங்க₃ளம்', text: 'desikamangalam', audio: 'audio/desikamangalam.mp3' },
+      { n: 29, iast: 'śrīvēgāsētustōtram', native: 'श्रीवेगासेतुस्तोत्रम्', tamil: 'ஶ்ரீவேகா₃ஸேதுஸ்தோத்ரம்', telugu: 'శ్రీవేగాసేతుస్తోత్రం', text: 'vegasetustotram', audio: 'audio/vegasetustotram.mp3', duration: 335 },
+      { n: 30, iast: 'śrī aṣṭabhujāṣṭakam', native: 'श्री अष्टभुजाष्टकम्', tamil: 'ஶ்ரீ அஷ்டபு₄ஜாஷ்டகம்', telugu: 'శ్రీ అష్టభుజాష్టకం', text: 'ashtabhujashtakam', audio: 'audio/ashtabhujashtakam.mp3', duration: 305 },
+      { n: 31, iast: 'śrīkāmāsikāṣṭakam', native: 'श्रीकामासिकाष्टकम्', tamil: 'ஶ்ரீகாமாஸிகாஷ்டகம்', telugu: 'శ్రీకామాసికాష్టకం', text: 'kamasikashtakam', audio: 'audio/kamasikashtakam.mp3' },
+      { n: 32, iast: 'śrīparamārthastutiḥ', native: 'श्रीपरमार्थस्तुतिः', tamil: 'ஶ்ரீபரமார்த₂ஸ்துதி:', telugu: 'శ్రీపరమార్థస్తుతిః', text: 'paramarthastuti', audio: 'audio/paramarthastuti.mp3', duration: 316 },
+      { n: 33, iast: 'śrī accuasaaam', native: 'श्री अच्चुअसअअं', tamil: 'ஶ்ரீ அச்சுஅஸஅஅம்', telugu: 'శ్రీ అచ్చుఅసఅఅం', text: 'accuasaam', audio: 'audio/accuasaam.mp3', duration: 1341 },
+      { n: 34, iast: 'śrīmahāvīravaibhavam (raghuvīra gadyam)', native: 'श्रीमहावीरवैभवम् (रघुवीरगद्यम्)', tamil: 'ஶ்ரீமஹாவீரவைப₄வம் (ரகு₄வீரக₃த்₃யம்)', telugu: 'శ్రీమహావీరవైభవం (రఘువీరగద్యం)', text: 'raghuviragadyam', audio: 'audio/raghuviragadyam.mp3' },
+      { n: 35, iast: 'śrīgōpālaviṃśatiḥ', native: 'श्रीगोपालविंशतिः', tamil: 'ஶ்ரீகோ₃பாலவிம்ஶதி:', telugu: 'శ్రీగోపాలవింశతిః', text: 'gopalavimsati', audio: 'audio/gopalavimsati.mp3' },
+      { n: 36, iast: 'śrīstutiḥ', native: 'श्रीस्तुतिः', tamil: 'ஶ்ரீஸ்துதி:', telugu: 'శ్రీస్తుతిః', text: 'sristuti', audio: 'audio/sristuti.mp3' },
+      { n: 37, iast: 'śrībhūstutiḥ', native: 'श्रीभूस्तुतिः', tamil: 'ஶ்ரீபூ₄ஸ்துதி:', telugu: 'శ్రీభూస్తుతిః', text: 'bhustuti', audio: 'audio/bhustuti.mp3' },
+      { n: 38, iast: 'śrīgōdāstutiḥ', native: 'श्रीगोदास्तुतिः', tamil: 'ஶ்ரீகோ₃தா₃ஸ்துதி:', telugu: 'శ్రీగోదాస్తుతిః', text: 'godastuti', audio: 'audio/godastuti.mp3' },
+      { n: 39, iast: 'śrīnyāsadaśakam', native: 'श्रीन्यासदशकम्', tamil: 'ஶ்ரீந்யாஸத₃ஶகம்', telugu: 'శ్రీన్యాసదశకం', text: 'nyasadasakam', audio: 'audio/nyasadasakam.mp3', duration: 160 },
+      { n: 40, iast: 'śrīsudarśanāṣṭakam', native: 'श्रीसुदर्शनाष्टकम्', tamil: 'ஶ்ரீஸுத₃ர்ஶநாஷ்டகம்', telugu: 'శ్రీసుదర్శనాష్టకం', text: 'sudarsanashtakam', audio: 'audio/sudarsanashtakam.mp3' },
+      { n: 41, iast: 'śrī ṣōḍaśāyudhastōtram', native: 'श्री षोडशायुधस्तोत्रम्', tamil: 'ஶ்ரீ ஷோட₃ஶாயுத₄ஸ்தோத்ரம்', telugu: 'శ్రీ షోడశాయుధస్తోత్రం', text: 'shodasayudhastotram', audio: 'audio/shodasayudhastotram.mp3' },
+      { n: 42, iast: 'śrīgaruḍadaṇḍakaḥ', native: 'श्रीगरुडदण्डकः', tamil: 'ஶ்ரீக₃ருட₃த₃ண்ட₃க:', telugu: 'శ్రీగరుడదండకః', text: 'garudadandakam', audio: 'audio/garudadandakam.mp3' },
+      { n: 43, iast: 'śrīdēśikamaṅgaḷam', native: 'श्रीदेशिकमङ्गळम्', tamil: 'ஶ்ரீதே₃ஶிகமங்க₃ளம்', telugu: 'శ్రీదేశికమంగళం', text: 'desikamangalam', audio: 'audio/desikamangalam.mp3' },
     ],
   },
   {
