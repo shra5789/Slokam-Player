@@ -586,7 +586,12 @@
           ok.title = st === 'full' ? 'Timings synced' : 'Partly synced: open it and press R (or ⚙ → Resume sync) to carry on';
           b.querySelector('.lib-tag').before(ok);
         }
-        if (canPlay(it)) b.onclick = () => { closeLibrary(); selectSlokam(it.id, { play: true }); };
+        if (canPlay(it)) b.onclick = () => {
+          closeLibrary();
+          // the work that's already open: carry on where it is (resume it if paused), don't restart it
+          if (item && it.id === item.id && player) { if (!player.playing()) togglePlay(); return; }
+          selectSlokam(it.id, { play: true });
+        };
         sec.appendChild(b);
       });
     });
