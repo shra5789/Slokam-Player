@@ -4,6 +4,15 @@
 //
 //   node ios/build.js          stage ios/dist/ — a static site: put it on any https host (GitHub Pages:
 //                              .github/workflows/ios-pages.yml does that on every push)
+//   node ios/build.js --audio  … with the recordings too, as constant-bitrate copies in ios/dist/audio/
+//                              (needs ffmpeg; copies are kept in ios/.audio-cache/ between builds)
+//
+// Why copies: most recordings in src/audio/ are variable-bitrate MP3s. Safari (the only engine on iOS)
+// seeks in those with the file's rough 100-point index and can land seconds from where it reports —
+// up to 13 s in Irāmānuśa Nūṟṟandādi — so after tapping a line or dragging the seek bar the lyrics run
+// ahead of or behind the recitation. In a constant-bitrate file a time maps exactly onto a byte, so
+// seeks land where they should. The copies are sample-aligned with the originals (the owner's synced
+// timings were made on those), checked by cross-correlating the decoded audio.
 //
 // What it stages:
 //   index.html             the desktop page (so every text the desktop loads, the phone loads too) with
@@ -26,6 +35,27 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const IOS = __dirname;
 const DIST = path.join(IOS, 'dist');
+const AUDIO_CACHE = path.join(IOS, '.audio-cache');
+const withAudio = process.argv.includes('--audio');
+const { spawnSync } = require('child_process');
+
+// a constant-bitrate copy of a recording (an MP3 that already is one is used as it is)
+function cbrCopy(src) {
+  const head = Buffer.alloc(200000);
+  const fd = fs.openSync(src, 'r'); const n = fs.readSync(fd, head, 0, head.length, 0); fs.closeSync(fd);
+  const vbr = head.subarray(0, n).includes('Xing') || head.subarray(0, n).includes('VBRI');
+  if (!vbr) return src;
+  const sum = crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 16);
+  const out = path.join(AUDIO_CACHE, `${path.basename(src, '.mp3')}-${sum}-cbr128.mp3`);
+  if (fs.existsSync(out)) return out;
+  fs.mkdirSync(AUDIO_CACHE, { recursive: true });
+  const tmp = out + '.part.mp3';
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-map', '0:a', '-map_metadata', '-1',
+    '-c:a', 'libmp3lame', '-b:a', '128k', tmp], { stdio: 'inherit' });
+  if (r.error || r.status !== 0) throw new Error(`ffmpeg failed on ${src}` + (r.error ? ` (${r.error.message})` : ''));
+  fs.renameSync(tmp, out);
+  return out;
+}
 
 function copyDir(from, to, skip = []) {
   fs.mkdirSync(to, { recursive: true });
@@ -107,18 +137,29 @@ function stage() {
   const lib = fs.readFileSync(path.join(SRC, 'library.js'), 'utf8');
   const names = [...new Set([...lib.matchAll(/'audio\/([^']+\.mp3)'/g)].map((m) => m[1]))].sort();
   const audioBytes = {};
+  if (withAudio) fs.mkdirSync(path.join(DIST, 'audio'), { recursive: true });
   for (const n of names) {
     const f = path.join(SRC, 'audio', n);
-    if (fs.existsSync(f)) audioBytes[n] = fs.statSync(f).size;
+    if (!fs.existsSync(f)) { if (withAudio) throw new Error(`src/audio/${n} is missing`); continue; }
+    if (withAudio) {
+      const c = cbrCopy(f);
+      fs.copyFileSync(c, path.join(DIST, 'audio', n));
+      audioBytes[n] = fs.statSync(c).size;
+      process.stdout.write('.');
+    } else audioBytes[n] = fs.statSync(f).size;
   }
+  if (withAudio) process.stdout.write('\n');
+  // audioBase: where the recordings are (here, beside the app), or none: straight from GitHub
+  const config = withAudio ? { audioBase: 'audio/', audioBytes } : { audioBytes };
   fs.writeFileSync(path.join(DIST, 'ios', 'config.js'),
-    `// written by ios/build.js\nwindow.SLOKAM_IOS = ${JSON.stringify({ audioBytes })};\n`);
+    `// written by ios/build.js\nwindow.SLOKAM_IOS = ${JSON.stringify(config)};\n`);
   fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
 
   // the service worker: every staged file is the app shell, cached on install so the app opens offline;
   // the version changes whenever any of them does, so phones pick up an update on their next launch
-  const files = listFiles(DIST).filter((f) => !f.startsWith('.')).sort();
+  // (the recordings aren't part of the shell: they're saved one by one as they play, or all at once)
+  const files = listFiles(DIST).filter((f) => !f.startsWith('.') && !f.startsWith('audio/')).sort();
   const hash = crypto.createHash('sha256');
   for (const f of files) hash.update(f).update(fs.readFileSync(path.join(DIST, f)));
   const remote = (lib.match(/window\.SLOKAM_AUDIO_REMOTE\s*=\s*'([^']+)'/) || [])[1];
@@ -127,10 +168,11 @@ function stage() {
   const sw = fs.readFileSync(path.join(IOS, 'sw.js'), 'utf8')
     .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 12)))
     .replace("'__REMOTE__'", JSON.stringify(remote))
+    .replace("'__LOCAL_AUDIO__'", JSON.stringify(withAudio))
     .replace('[/* __SHELL__ */]', JSON.stringify(shell, null, 1));
-  if (/__(VERSION|REMOTE|SHELL)__/.test(sw)) throw new Error('ios/sw.js: a placeholder was not filled in');
+  if (/__(VERSION|REMOTE|SHELL|LOCAL_AUDIO)__/.test(sw)) throw new Error('ios/sw.js: a placeholder was not filled in');
   fs.writeFileSync(path.join(DIST, 'sw.js'), sw);
-  console.log(`Staged the iOS web app in ${path.relative(ROOT, DIST)}${path.sep} (${files.length + 1} files; recordings stream from GitHub)`);
+  console.log(`Staged the iOS web app in ${path.relative(ROOT, DIST)}${path.sep} (${files.length + 1} files; ${withAudio ? `${names.length} constant-bitrate recordings in audio/` : 'recordings stream from GitHub'})`);
 }
 
 stage();

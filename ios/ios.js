@@ -97,8 +97,11 @@
   window.addEventListener('click', unlock, true);
 
   // ---------- recordings saved on the device ----------
-  const AUDIO_CACHE = 'slokam-audio-v1';   // the same name as in sw.js
-  const REMOTE = window.SLOKAM_AUDIO_REMOTE;
+  const AUDIO_CACHE = 'slokam-audio-v2';   // the same name as in sw.js
+  // The constant-bitrate copies published beside the app (ios/build.js --audio: Safari seeks in them
+  // exactly, unlike the variable-bitrate originals), or else the originals on GitHub.
+  const LOCAL = !!CONFIG.audioBase;
+  const REMOTE = LOCAL ? new URL(CONFIG.audioBase, location.href).href : window.SLOKAM_AUDIO_REMOTE;
   const keyOf = (name) => new URL('audio/' + encodeURIComponent(name), location.href).href;
   const nameOf = (url) => decodeURIComponent(new URL(url).pathname.split('/').pop());
   const MB = (bytes) => Math.round(bytes / 1048576);
@@ -114,10 +117,11 @@
         keys.forEach((r) => this.saved.add(nameOf(r.url)));
       } catch (err) { /* storage blocked (a private tab): nothing saved */ }
     },
-    // the address a recording plays from: the saved copy (served by sw.js), or GitHub
+    // the address a recording plays from: beside the app (sw.js answers from the saved copy when there is
+    // one), or GitHub
     url(name) {
-      if (this.saved.has(name) && navigator.serviceWorker && navigator.serviceWorker.controller) return 'audio/' + encodeURIComponent(name);
-      return REMOTE + name;
+      if (this.saved.has(name) && navigator.serviceWorker && navigator.serviceWorker.controller) return 'audio/' + encodeURIComponent(name) + '?saved';
+      return REMOTE + encodeURIComponent(name);
     },
     // one download at a time; a copy goes in the cache only once all of it has arrived
     download(name) {
@@ -126,7 +130,7 @@
       const p = this.queue.then(async () => {
         if (this.saved.has(name)) return true;
         try {
-          const res = await fetch(REMOTE + name, { mode: 'cors', cache: 'no-store' });
+          const res = await fetch(REMOTE + encodeURIComponent(name), { mode: 'cors', cache: 'no-store' });
           if (!res.ok) return false;
           await (await caches.open(AUDIO_CACHE)).put(keyOf(name), res);
           this.saved.add(name);

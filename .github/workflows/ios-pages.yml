@@ -27,7 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node ios/build.js
+      # the recordings go on the site as constant-bitrate copies (see ios/build.js: Safari seeks exactly in
+      # those), made with ffmpeg and kept in the Actions cache until src/audio/ changes
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: ios/.audio-cache
+          key: ios-audio-cbr128-${{ hashFiles('src/audio/**') }}
+          restore-keys: ios-audio-cbr128-
+      - run: node ios/build.js --audio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
