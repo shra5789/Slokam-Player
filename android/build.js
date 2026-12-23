@@ -58,7 +58,7 @@ function tvPage(html) {
     ['<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="viewport" content="width=1920, user-scalable=no">'],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="tv/tv.css">'],
     ['<body>', '<body class="tv androidtv fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="tv/tv.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="android/config.js"></script>\n  <script src="android/capacitor.js"></script>\n  <script src="android/android.js"></script>\n  <script src="tv/tv.js"></script>\n  <script src="android/tv-sunset.js"></script>\n  <script src="app.js"></script>'],
   ];
   return applyEdits(html, edits);
 }
@@ -87,7 +87,8 @@ function stage() {
   const page = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   fs.writeFileSync(path.join(WWW, 'index.html'), tv ? tvPage(page) : androidPage(page));
   fs.mkdirSync(path.join(WWW, 'android'), { recursive: true });
-  for (const f of tv ? ['android.js'] : ['android.js', 'android.css']) fs.copyFileSync(path.join(AND, f), path.join(WWW, 'android', f));
+  // tv-sunset.js: the owner's Google TV only (Nārāyaṇasūktam not after sunset)
+  for (const f of tv ? ['android.js', 'tv-sunset.js'] : ['android.js', 'android.css']) fs.copyFileSync(path.join(AND, f), path.join(WWW, 'android', f));
   if (tv) {
     fs.mkdirSync(path.join(WWW, 'tv'), { recursive: true });
     for (const f of ['tv.js', 'tv.css']) fs.copyFileSync(path.join(TVDIR, f), path.join(WWW, 'tv', f));

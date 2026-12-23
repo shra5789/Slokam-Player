@@ -185,6 +185,12 @@ pause, rewind / fast-forward and previous / next keys work, also from the Google
 While a recitation plays the screen stays on (no screen saver); once it's paused or stopped, the TV's own screen-saver timer applies again. Like the phone and the Samsung TV it never syncs
 timings, and plays with the owner's synced ones from `src/synced.js`, like the phone.
 
+**Only on the owner's TV:** Nārāyaṇasūktam doesn't play between sunset and sunrise at home
+(`android/tv-sunset.js`, loaded only by the Google TV build; sunrise and sunset are worked out on the
+TV, for a location rounded to about 10 km). The Library greys it out after sunset, and ⏮ / ⏭, shuffle
+and the end of another work pass over it. If it is already under way at sunset, it plays to the end
+and the next work follows, even with Loop on. ⚙ → Observances → *Nārāyaṇasūktam only by day* turns it off.
+
 **Build it yourself:** `node android/build.js --apk --tv` → `android/dist/SlokamPlayer-tv-debug.apk`
 (`--tv` alone stages the TV page in `android/www/`). The TV-only parts of the native project are in
 `android/native/app/src/tv/` (launcher entry, banner) and `MainActivity` (a 1920-wide page); the banner
