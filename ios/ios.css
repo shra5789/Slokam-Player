@@ -127,6 +127,24 @@ body.ios .lib-names .lib-main { font-size: 17px; }
 body.ios .lib-names .lib-sub { font-size: 13px; }
 body.ios .lib-tag, body.ios .lib-synced { font-size: 15px; }
 
+/* ---------- the ⓘ card ---------- */
+/* a 44 px touch target with a 30 px orange disc in the middle */
+body.ios .bar .info-btn, body.ios.fullscreen .bar .info-btn {
+  min-width: 44px; width: 44px; height: 46px; margin: 0; padding: 0; border-radius: 50%; opacity: 1;
+  background: radial-gradient(circle, #f08a24 0 15px, transparent 15.5px); color: #1a1208;
+  font: italic 700 19px/46px Georgia, "Times New Roman", serif; }
+body.ios .bar .info-btn:hover { background: radial-gradient(circle, #f08a24 0 15px, transparent 15.5px); }
+body.ios .bar .info-btn:active { background: radial-gradient(circle, #ff9c3a 0 15px, transparent 15.5px); }
+/* full screen like the other sheets (body.ios .sheet), scrolling with momentum, inside the safe areas */
+body.ios .info-card, body.ios.fullscreen .info-card { gap: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+body.ios .info-native { font-size: 22px; }
+body.ios .info-iast { font-size: 15px; }
+body.ios .info-title { padding-left: 12px; }
+body.ios .info-rows { font-size: 15.5px; line-height: 1.5; gap: 10px 14px; }
+body.ios .info-fig img { max-height: 280px; }
+body.ios .info-fig figcaption { font-size: 12.5px; }
+@media (max-width: 380px) { body.ios .info-rows { grid-template-columns: 1fr; gap: 2px; } body.ios .info-rows dd { margin-bottom: 8px; } }
+
 /* ---------- messages ---------- */
 body.ios .toast, body.ios.fullscreen .toast {
   left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));
