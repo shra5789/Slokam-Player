@@ -48,7 +48,6 @@ body.android .info-card { gap: 14px; -webkit-overflow-scrolling: touch; }
 body.android .info-native { font-size: 21px; }
 body.android .info-iast { font-size: 15px; }
 body.android .info-rows { font-size: 15.5px; line-height: 1.5; gap: 10px 14px; }
-body.android .info-fig img { max-height: 260px; }
 body.android .info-fig figcaption { font-size: 12.5px; }
 @media (max-width: 380px) { body.android .info-rows { grid-template-columns: 1fr; gap: 2px; } body.android .info-rows dd { margin-bottom: 8px; } }
 
