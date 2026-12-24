@@ -189,6 +189,7 @@ The text generators in `tools/` apply these rules when they build each slokam's 
     the widget. If YouTube shows a cookie or sign-in page first, that window appears so you can click through it.
     Ads on that page pause the lyrics until they finish.
   - If YouTube can't be reached at all, the widget falls back to a **stopwatch**: press ▶ at the moment you start the video elsewhere.
+- **Library search**: matches every name a work or its category has, in any script (native, IAST, Tamil, Telugu, and any name field added later), or its number; diacritics, case, spaces and common spellings (aa/ee/oo, sh/zh/th, doubled letters) don't matter. Enter opens the first match; Esc clears, then closes.
 - `src/library.js` lists every slokam in the menu. A playable entry names its text and YouTube video.
 - `src/texts/` holds one file per slokam: its lines, each tagged with its verse number (taniyans are negative,
   or 0 and last + 1 for the Sanskrit stōtras), and the `order` the verses are chanted in.
