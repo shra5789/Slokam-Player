@@ -20,7 +20,7 @@
   const VEDA_DATE = 'Vēdic. Scholars date the Ṛgvēda to c. 1500–1200 BCE and the Yajurvēda texts somewhat later; in tradition the Vēda is apauruṣēya — not composed, but seen by the ṛṣis';
   const VEDA = { iast: 'Apauruṣēya (the Vēda)', native: 'अपौरुषेयम्', aka: ['Vēdic ṛṣis', 'Veda'] };
 
-  window.SLOKAM_INFO = {
+  const INFO = {
     // ---------- Divya Prabandhams ----------
     tirupallandu: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
       collection: 'Opens the Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
@@ -188,4 +188,244 @@
       collection: 'Kṛṣṇa Yajurvēda (Taittirīya Saṃhitā)', deity: 'Śrī Nīḷādēvī',
       about: 'A short hymn to Nīḷādēvī, the third consort of Viṣṇu with Śrī and Bhū.' },
   };
+
+  // Images: Wikimedia Commons, each with its author and licence (loaded when the card opens; left out offline).
+  const IMAGES = {"tirupallandu": ["Periazhwar.jpg", "Vishnu_from_Gita_Govinda.jpg"],
+    "tiruppalliyezucci": ["Thondaradipodi_Azhwar.jpg", "Ranganathaswamy_temple_tiruchirappalli.jpg"],
+    "tiruppavai": ["Srivilliputhur_Andal_temple_(29).jpg", "Krishna_Holds_Up_Mount_Govardhan_(MET_70694)_cropped.png"],
+    "nirattam": ["Periazhwar.jpg", "Raja_Ravi_Varma,_Yasodha_and_Krishna_(1901).jpg"],
+    "puccuttal": ["Periazhwar.jpg", "Raja_Ravi_Varma,_Yasoda_Adorning_Krishna.jpg"],
+    "kappidal": ["Periazhwar.jpg", "Raja_Ravi_Varma,_Yasodha_and_Krishna_(1901).jpg"],
+    "senniyongu": ["Periazhwar.jpg", "Tirumala_090615.jpg"],
+    "amalanadipiran": ["Thirupaan_Azhwar.jpg", "Ranganathaswamy_temple_tiruchirappalli.jpg"],
+    "kanninun": ["Madurakavi_Alvar_PBA.jpg"],
+    "ramanujanutrandadi": ["Shri_Ramanujar_pics_2.jpg"],
+    "varanamayiram": ["Srivilliputhur_Andal_temple_(29).jpg"],
+    "tiruvezukurrirukkai": ["Tirumangai_Alvar.jpg", "Sarangapani_chariot1.jpg"],
+    "anganjalam": ["Tirumangai_Alvar.jpg", "Upper_Ahobilam_temple_Gopuram_02.jpg"],
+    "kasaiyadai": ["Tirumangai_Alvar.jpg", "Tiruvallur7.jpg"],
+    "vanilamuruval": ["Tirumangai_Alvar.jpg"],
+    "adaikkalappattu": ["Srimad_Vedanta_Desika_Swami.jpg", "Varadharaja_Perumal_Temple_8.jpg"],
+    "mummanikkovai": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
+    "navamanimalai": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
+    "adhikarasangraham": ["Srimad_Vedanta_Desika_Swami.jpg"],
+    "vaishnavadinasari": ["Srimad_Vedanta_Desika_Swami.jpg", "Varadharaja_Perumal_Temple_8.jpg"],
+    "prabandhasaram": ["Srimad_Vedanta_Desika_Swami.jpg"],
+    "pillaiyandadi": ["Srimad_Vedanta_Desika_Swami.jpg", "Vedanta_Desika_2019_stamp_of_India.jpg"],
+    "meyviradamanmiyam": ["Srimad_Vedanta_Desika_Swami.jpg", "Varadharaja_Perumal_Temple_8.jpg"],
+    "hayagrivastotram": ["Lakshmi_Hayagreeva_Vigraha_at_Parakala_Mutt.JPG", "Hayagreeva.jpg"],
+    "dasavatarastotram": ["Srimad_Vedanta_Desika_Swami.jpg", "Ranganathaswamy_temple_tiruchirappalli.jpg"],
+    "bhagavaddhyanasopanam": ["Srimad_Vedanta_Desika_Swami.jpg", "Ranganathaswamy_temple_tiruchirappalli.jpg"],
+    "abhitistava": ["Srimad_Vedanta_Desika_Swami.jpg", "Ranganathaswamy_temple_tiruchirappalli.jpg"],
+    "dayasatakam": ["Srimad_Vedanta_Desika_Swami.jpg", "Tirumala_090615.jpg"],
+    "vegasetustotram": ["Srimad_Vedanta_Desika_Swami.jpg", "Yathothkari_(9).jpg"],
+    "ashtabhujashtakam": ["Srimad_Vedanta_Desika_Swami.jpg", "Ashtabhujakaram_(8).jpg"],
+    "kamasikashtakam": ["Srimad_Vedanta_Desika_Swami.jpg", "TiruvellukaiNarasimhar.JPG"],
+    "paramarthastuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Tirupukuzhi1.jpg"],
+    "accuasaam": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
+    "raghuviragadyam": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
+    "gopalavimsati": ["Srimad_Vedanta_Desika_Swami.jpg", "Krishna_Holds_Up_Mount_Govardhan_(MET_70694)_cropped.png"],
+    "sristuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Raja_Ravi_Varma,_Goddess_Lakshmi,_1896.jpg"],
+    "bhustuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg"],
+    "godastuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Srivilliputhur_Andal_temple_(29).jpg"],
+    "nyasadasakam": ["Srimad_Vedanta_Desika_Swami.jpg", "Varadharaja_Perumal_Temple_8.jpg"],
+    "sudarsanashtakam": ["Srimad_Vedanta_Desika_Swami.jpg", "Chakra_ayudhapurusha.jpg"],
+    "shodasayudhastotram": ["Srimad_Vedanta_Desika_Swami.jpg", "Chakra_ayudhapurusha.jpg"],
+    "garudadandakam": ["Srimad_Vedanta_Desika_Swami.jpg", "Raja_Ravi_Varma,_Lord_Garuda.jpg"],
+    "desikamangalam": ["Srimad_Vedanta_Desika_Swami.jpg", "Vedanta_Desika_2019_stamp_of_India.jpg"],
+    "purushasuktam": ["The_Rig_Veda.jpg", "Vishnu_from_Gita_Govinda.jpg"],
+    "vishnusuktam": ["Vishnu_from_Gita_Govinda.jpg"],
+    "narayanasuktam": ["Vishnu_from_Gita_Govinda.jpg"],
+    "srisuktam": ["Raja_Ravi_Varma,_Goddess_Lakshmi,_1896.jpg"],
+    "bhusuktam": ["Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg"]};
+  const IMG = {
+    "Ashtabhujakaram_(8).jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Ashtabhujakaram_%288%29.jpg/500px-Ashtabhujakaram_%288%29.jpg",
+      "alt": "Śrī Aṣṭabhuja Perumāḷ temple, Kāñcī",
+      "caption": "Śrī Aṣṭabhuja Perumāḷ temple, Kāñcī",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg/500px-Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg",
+      "alt": "Bhūdēvī, Vijayanagara bronze",
+      "caption": "Bhūdēvī, Vijayanagara bronze",
+      "credit": "Natasha Khaitan · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Chakra_ayudhapurusha.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/54/Chakra_ayudhapurusha.jpg",
+      "alt": "The Lord's discus personified",
+      "caption": "The Lord's discus personified",
+      "credit": "c. 1825 painting, V&A Museum · public domain · Wikimedia Commons"
+    },
+    "Devanathaswamytemple_(6).jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Devanathaswamytemple_%286%29.jpg/500px-Devanathaswamytemple_%286%29.jpg",
+      "alt": "Śrī Dēvanātha temple, Tiruvahīndrapuram",
+      "caption": "Śrī Dēvanātha temple, Tiruvahīndrapuram",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Hayagreeva.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Hayagreeva.jpg",
+      "alt": "Hayagrīva, ceiling painting at Cidambaram",
+      "caption": "Hayagrīva, ceiling painting at Cidambaram",
+      "credit": "Jean-Pierre Dalbéra · CC BY 2.0 · Wikimedia Commons"
+    },
+    "Krishna_Holds_Up_Mount_Govardhan_(MET_70694)_cropped.png": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Krishna_Holds_Up_Mount_Govardhan_%28MET_70694%29_cropped.png/500px-Krishna_Holds_Up_Mount_Govardhan_%28MET_70694%29_cropped.png",
+      "alt": "Kṛṣṇa lifting Gōvardhana",
+      "caption": "Kṛṣṇa lifting Gōvardhana",
+      "credit": "Miskin, c. 1590–95, The Met · CC0 · Wikimedia Commons"
+    },
+    "Lakshmi_Hayagreeva_Vigraha_at_Parakala_Mutt.JPG": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Lakshmi_Hayagreeva_Vigraha_at_Parakala_Mutt.JPG/500px-Lakshmi_Hayagreeva_Vigraha_at_Parakala_Mutt.JPG",
+      "alt": "Lakṣmī Hayagrīva at the Parakāla Maṭham, Mysore, held to have been Swāmi Dēśika's",
+      "caption": "Lakṣmī Hayagrīva at the Parakāla Maṭham, Mysore, held to have been Swāmi Dēśika's",
+      "credit": "Venkatarangan T.N.C. · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Madurakavi_Alvar_PBA.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/08/Madurakavi_Alvar_PBA.jpg",
+      "alt": "Madhurakavi Āḻvār",
+      "caption": "Madhurakavi Āḻvār",
+      "credit": "from P. B. Aṇṇaṅgarācārya's 1879 edition of Kaṇṇinuṇ Ciṟuttāmbu · public domain · Wikimedia Commons"
+    },
+    "Periazhwar.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Periazhwar.jpg/500px-Periazhwar.jpg",
+      "alt": "Periyāḻvār",
+      "caption": "Periyāḻvār",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Raja_Ravi_Varma,_Goddess_Lakshmi,_1896.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Raja_Ravi_Varma%2C_Goddess_Lakshmi%2C_1896.jpg/500px-Raja_Ravi_Varma%2C_Goddess_Lakshmi%2C_1896.jpg",
+      "alt": "Śrī Mahālakṣmī",
+      "caption": "Śrī Mahālakṣmī",
+      "credit": "Raja Ravi Varma, 1896 · public domain · Wikimedia Commons"
+    },
+    "Raja_Ravi_Varma,_Lord_Garuda.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Raja_Ravi_Varma%2C_Lord_Garuda.jpg/500px-Raja_Ravi_Varma%2C_Lord_Garuda.jpg",
+      "alt": "Garuḍa",
+      "caption": "Garuḍa",
+      "credit": "Raja Ravi Varma · public domain · Wikimedia Commons"
+    },
+    "Raja_Ravi_Varma,_Yasoda_Adorning_Krishna.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Raja_Ravi_Varma%2C_Yasoda_Adorning_Krishna.jpg",
+      "alt": "Yaśōdā adorning Kṛṣṇa",
+      "caption": "Yaśōdā adorning Kṛṣṇa",
+      "credit": "Raja Ravi Varma · public domain · Wikimedia Commons"
+    },
+    "Raja_Ravi_Varma,_Yasodha_and_Krishna_(1901).jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Raja_Ravi_Varma%2C_Yasodha_and_Krishna_%281901%29.jpg",
+      "alt": "Yaśōdā and Kṛṣṇa",
+      "caption": "Yaśōdā and Kṛṣṇa",
+      "credit": "Raja Ravi Varma, 1901 · public domain · Wikimedia Commons"
+    },
+    "Ranganathaswamy_temple_tiruchirappalli.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Ranganathaswamy_temple_tiruchirappalli.jpg/500px-Ranganathaswamy_temple_tiruchirappalli.jpg",
+      "alt": "Śrī Raṅganātha temple, Śrīraṅgam",
+      "caption": "Śrī Raṅganātha temple, Śrīraṅgam",
+      "credit": "RUPESH MAURYA · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Sarangapani_chariot1.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Sarangapani_chariot1.jpg/500px-Sarangapani_chariot1.jpg",
+      "alt": "The temple chariot of Śārṅgapāṇi, Kumbakōṇam",
+      "caption": "The temple chariot of Śārṅgapāṇi, Kumbakōṇam",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Shri_Ramanujar_pics_2.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Shri_Ramanujar_pics_2.jpg/500px-Shri_Ramanujar_pics_2.jpg",
+      "alt": "Śrī Rāmānuja, at Śrīraṅgam",
+      "caption": "Śrī Rāmānuja, at Śrīraṅgam",
+      "credit": "Todayindian · CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    "Srimad_Vedanta_Desika_Swami.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/69/Srimad_Vedanta_Desika_Swami.jpg",
+      "alt": "Swāmi Vēdānta Dēśika",
+      "caption": "Swāmi Vēdānta Dēśika",
+      "credit": "N. Dēśikācārya, 1956 (Parakāla Maṭham) · public domain · Wikimedia Commons"
+    },
+    "Srivilliputhur_Andal_temple_(29).jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Srivilliputhur_Andal_temple_%2829%29.jpg/500px-Srivilliputhur_Andal_temple_%2829%29.jpg",
+      "alt": "Śrī Āṇḍāḷ temple, Śrīvilliputtūr",
+      "caption": "Śrī Āṇḍāḷ temple, Śrīvilliputtūr",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "The_Rig_Veda.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Rig_Veda.jpg/500px-The_Rig_Veda.jpg",
+      "alt": "Ṛgvēda 10.90, the Puruṣasūktam, in print",
+      "caption": "Ṛgvēda 10.90, the Puruṣasūktam, in print",
+      "credit": "F. Max Müller's edition of the Ṛgvēda (Library of Congress) · public domain · Wikimedia Commons"
+    },
+    "Thirupaan_Azhwar.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Thirupaan_Azhwar.jpg",
+      "alt": "Tiruppāṇ Āḻvār",
+      "caption": "Tiruppāṇ Āḻvār",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Thondaradipodi_Azhwar.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Thondaradipodi_Azhwar.jpg",
+      "alt": "Toṇḍaraḍippoḍi Āḻvār",
+      "caption": "Toṇḍaraḍippoḍi Āḻvār",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Tirumala_090615.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Tirumala_090615.jpg/500px-Tirumala_090615.jpg",
+      "alt": "The Ānanda Nilaya vimāna, Tirumala",
+      "caption": "The Ānanda Nilaya vimāna, Tirumala",
+      "credit": "Nikhilb239 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Tirumangai_Alvar.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Tirumangai_Alvar.jpg/500px-Tirumangai_Alvar.jpg",
+      "alt": "Tirumaṅgai Āḻvār, at the Yōga Narasiṃha temple, Vēḷaccēri",
+      "caption": "Tirumaṅgai Āḻvār, at the Yōga Narasiṃha temple, Vēḷaccēri",
+      "credit": "Chronikhiles · CC0 · Wikimedia Commons"
+    },
+    "Tirupukuzhi1.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Tirupukuzhi1.jpg/500px-Tirupukuzhi1.jpg",
+      "alt": "Śrī Vijayarāghava temple, Tiruputkuḻi",
+      "caption": "Śrī Vijayarāghava temple, Tiruputkuḻi",
+      "credit": "Ssriram mt · CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    "Tiruvallur7.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Tiruvallur7.jpg/500px-Tiruvallur7.jpg",
+      "alt": "Śrī Vīrarāghava temple, Tiruvaḷḷūr",
+      "caption": "Śrī Vīrarāghava temple, Tiruvaḷḷūr",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "TiruvellukaiNarasimhar.JPG": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/30/TiruvellukaiNarasimhar.JPG",
+      "alt": "Śrī Narasiṃha temple, Tiruvēḷukkai",
+      "caption": "Śrī Narasiṃha temple, Tiruvēḷukkai",
+      "credit": "Raji.srinivas · CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    "Upper_Ahobilam_temple_Gopuram_02.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Upper_Ahobilam_temple_Gopuram_02.jpg/500px-Upper_Ahobilam_temple_Gopuram_02.jpg",
+      "alt": "Upper Ahōbilam",
+      "caption": "Upper Ahōbilam",
+      "credit": "Gopal Venkatesan · CC BY 2.0 · Wikimedia Commons"
+    },
+    "Varadharaja_Perumal_Temple_8.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Varadharaja_Perumal_Temple_8.jpg/500px-Varadharaja_Perumal_Temple_8.jpg",
+      "alt": "Śrī Varadarāja temple, Kāñcī",
+      "caption": "Śrī Varadarāja temple, Kāñcī",
+      "credit": "IM3847 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    "Vedanta_Desika_2019_stamp_of_India.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Vedanta_Desika_2019_stamp_of_India.jpg",
+      "alt": "Swāmi Dēśika on a 2019 Indian stamp",
+      "caption": "Swāmi Dēśika on a 2019 Indian stamp",
+      "credit": "India Post, 2019 · GODL-India · Wikimedia Commons"
+    },
+    "Vishnu_from_Gita_Govinda.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Vishnu_from_Gita_Govinda.jpg/500px-Vishnu_from_Gita_Govinda.jpg",
+      "alt": "Viṣṇu, from a Gītagōvinda series",
+      "caption": "Viṣṇu, from a Gītagōvinda series",
+      "credit": "Manaku of Guler, c. 1730, Government Museum, Chandigarh · public domain · Wikimedia Commons"
+    },
+    "Yathothkari_(9).jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Yathothkari_%289%29.jpg/500px-Yathothkari_%289%29.jpg",
+      "alt": "Śrī Yathōktakāri temple, Kāñcī",
+      "caption": "Śrī Yathōktakāri temple, Kāñcī",
+      "credit": "Ssriram mt · CC BY-SA 4.0 · Wikimedia Commons"
+    }
+  };
+  for (const id in IMAGES) if (INFO[id]) INFO[id].images = IMAGES[id].map((n) => IMG[n]);
+  window.SLOKAM_INFO = INFO;
 })();
