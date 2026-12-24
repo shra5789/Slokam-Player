@@ -209,7 +209,9 @@ window.SLOKAM_SYNCED_WINS = true;
     }
     if (k === 'Back') { e.preventDefault(); back(); return; }
     var nav = k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight';
-    if (!nav && k !== 'Enter') { if (k === ' ' || k === 'Backspace') e.preventDefault(); return; }
+    // typing in the Library's search box: let the letters, space and Backspace through
+    var typing = el && el.tagName === 'INPUT' && (el.type === 'search' || el.type === 'text');
+    if (!nav && k !== 'Enter') { if (!typing && (k === ' ' || k === 'Backspace')) e.preventDefault(); return; }
     e.preventDefault();
     if (wake()) return;   // the first press only brings the controls back
     if (k === 'Enter') { activate(el); setTimeout(settle, 0); return; }
