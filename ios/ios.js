@@ -408,7 +408,127 @@
     }
     $('libSearch').setAttribute('enterkeyhint', 'search');
     $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
+    setUpViewer();
     wire();
+  }
+
+  // ---------- the ⓘ card's pictures, full screen: pinch or double-tap to zoom, drag to look around ----------
+  function setUpViewer() {
+    let viewer = null;
+    // a larger Wikimedia Commons thumbnail than the card's (…/500px-name.jpg → …/1280px-name.jpg)
+    const larger = (src) => (/upload\.wikimedia\.org\/.+\/thumb\//.test(src) ? src.replace(/\/\d+px-([^/]+)$/, '/1280px-$1') : src);
+    function close() {
+      if (!viewer) return;
+      viewer.remove(); viewer = null;
+      document.removeEventListener('keydown', onKey, true);
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }
+    function open(img) {
+      close();
+      viewer = document.createElement('div');
+      viewer.className = 'ios-viewer';
+      viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-label', 'Picture');
+      const stage = document.createElement('div'); stage.className = 'ios-viewer-stage';
+      const big = document.createElement('img'); big.alt = img.alt || '';
+      big.src = img.currentSrc || img.src;                       // what's already loaded, at once
+      const hi = larger(img.src);
+      if (hi !== big.src) { const pre = new Image(); pre.onload = () => { if (big.isConnected) big.src = hi; }; pre.src = hi; }
+      const hint = document.createElement('div'); hint.className = 'ios-viewer-hint'; hint.textContent = 'Pinch or double-tap to zoom';
+      stage.append(big, hint);
+      const x = document.createElement('button'); x.className = 'ios-viewer-close'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
+      x.onclick = close;
+      const cap = document.createElement('div'); cap.className = 'ios-viewer-cap';
+      const fc = img.closest('figure') && img.closest('figure').querySelector('figcaption');
+      if (fc) cap.innerHTML = fc.innerHTML; else cap.hidden = true;
+      viewer.append(x, stage, cap);
+      $('panel').appendChild(viewer);
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(() => { hint.style.opacity = '0'; }, 2200);
+      gestures(stage, big);
+    }
+    function gestures(stage, img) {
+      let s = 1, tx = 0, ty = 0;
+      const pts = new Map();
+      let start = null, lastTap = null, moved = false;
+      const W = () => stage.clientWidth, H = () => stage.clientHeight;
+      // keep the picture itself (not its letterboxed box) in view: centred along a side where it's smaller
+      // than the screen, and never dragged past its own edges where it's bigger
+      const clamp = () => {
+        s = Math.min(6, Math.max(1, s));
+        if (s === 1) { tx = 0; ty = 0; return; }
+        const bw = W(), bh = H(), r = (img.naturalWidth || bw) / (img.naturalHeight || bh);
+        const w = Math.min(bw, bh * r), h = w / r, ox = (bw - w) / 2, oy = (bh - h) / 2;
+        const fit = (t, o, len, box) => (len * s <= box ? (box - len * s) / 2 - o * s : Math.min(-o * s, Math.max(box - (o + len) * s, t)));
+        tx = fit(tx, ox, w, bw);
+        ty = fit(ty, oy, h, bh);
+      };
+      const apply = (anim) => {
+        img.classList.toggle('ios-anim', !!anim);
+        img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+      };
+      const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      const zoomAt = (ns, p) => { tx = p.x - (p.x - tx) * (ns / s); ty = p.y - (p.y - ty) * (ns / s); s = ns; };
+      function begin() {
+        const ps = [...pts.values()];
+        if (ps.length >= 2) {
+          const [a, b] = ps;
+          start = { s, tx, ty, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+        } else if (ps.length === 1) start = { s, tx, ty, p: ps[0] };
+        else start = null;
+      }
+      stage.addEventListener('pointerdown', (e) => {
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the page made up */ }
+        pts.set(e.pointerId, local(e));
+        if (pts.size === 1) moved = false;
+        begin();
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!pts.has(e.pointerId) || !start) return;
+        pts.set(e.pointerId, local(e));
+        const ps = [...pts.values()];
+        if (ps.length >= 2 && start.d) {
+          const [a, b] = ps;
+          const d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          const ns = Math.min(6, Math.max(1, start.s * d / start.d));
+          tx = m.x - (start.m.x - start.tx) * (ns / start.s);
+          ty = m.y - (start.m.y - start.ty) * (ns / start.s);
+          s = ns; moved = true;
+          clamp(); apply(false);
+        } else if (ps.length === 1 && start.p) {
+          const dx = ps[0].x - start.p.x, dy = ps[0].y - start.p.y;
+          if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+          if (s > 1) { tx = start.tx + dx; ty = start.ty + dy; clamp(); apply(false); }
+        }
+      });
+      const end = (e) => {
+        if (!pts.has(e.pointerId)) return;
+        const p = pts.get(e.pointerId);
+        pts.delete(e.pointerId);
+        if (pts.size === 0 && !moved && e.type === 'pointerup') {
+          // a double tap zooms in on that spot, or back out
+          const now = Date.now();
+          if (lastTap && now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+            if (s > 1) { s = 1; tx = 0; ty = 0; } else zoomAt(2.5, p);
+            clamp(); apply(true); lastTap = null;
+          } else lastTap = { t: now, x: p.x, y: p.y };
+        }
+        begin();
+      };
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
+      // a trackpad or mouse wheel on an iPad
+      stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.min(6, Math.max(1, s * Math.exp(-e.deltaY / 300))), local(e)); clamp(); apply(false); }, { passive: false });
+      // Safari's own pinch gesture events: keep them from zooming the page
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => stage.addEventListener(t, (e) => e.preventDefault()));
+      apply(false);
+    }
+    $('infoBody').addEventListener('click', (e) => {
+      const img = e.target.closest && e.target.closest('.info-fig img');
+      if (img && img.naturalWidth) open(img);
+    });
+    // the card closing (a new work, the Library) takes the viewer with it
+    new MutationObserver(() => { if ($('infoCard').classList.contains('hidden')) close(); })
+      .observe($('infoCard'), { attributes: true, attributeFilter: ['class'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
 })();
