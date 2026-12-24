@@ -117,6 +117,7 @@ body.tv .info-card { font-size: 26px; }
 body.tv .info-rows { font-size: 26px; gap: 14px 24px; }
 body.tv .info-native { font-size: 34px; }
 body.tv .info-iast { font-size: 24px; }
-body.tv .info-fig img { max-height: 380px; }
+body.tv .info-fig img { height: 300px; }
+body.tv .info-figs { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 body.tv .info-fig figcaption { font-size: 18px; }
-body.tv .info-btn, body.tv .info-btn:focus { min-width: 52px; width: 52px; height: 52px; line-height: 52px; font-size: 30px; background: #f08a24; color: #1a1208; opacity: 1; }
+body.tv .bar .info-btn, body.tv .bar .info-btn:focus { min-width: 52px; width: 52px; height: 52px; line-height: 52px; font-size: 30px; border-radius: 50%; background: #f08a24; color: #1a1208; opacity: 1; }
