@@ -390,6 +390,24 @@
         + 'It then opens full screen, like an app, and keeps the recordings you save.</span>';
       $('sheet').querySelector('.sheet-head').after(how);
     }
+    // the Library's search: keep it above the keyboard, and let a finger scrolling the results put the
+    // keyboard away
+    const vv = window.visualViewport;
+    if (vv) {
+      const fitKeyboard = () => {
+        const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        const open = kb > 80 && document.activeElement === $('libSearch');
+        document.documentElement.style.setProperty('--ios-kb', open ? kb + 'px' : '0px');
+        document.body.classList.toggle('ios-kb-open', open);
+        if (vv.offsetTop && open) window.scrollTo(0, 0);   // iOS can push the page up under the status bar
+      };
+      vv.addEventListener('resize', fitKeyboard);
+      vv.addEventListener('scroll', fitKeyboard);
+      $('libSearch').addEventListener('focus', () => setTimeout(fitKeyboard, 350));
+      $('libSearch').addEventListener('blur', () => setTimeout(fitKeyboard, 50));
+    }
+    $('libSearch').setAttribute('enterkeyhint', 'search');
+    $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
     wire();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();

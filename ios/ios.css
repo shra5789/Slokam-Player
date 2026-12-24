@@ -108,6 +108,15 @@ body.ios .ios-install > b { color: var(--accent); }
 .ios-share::after { content: ""; position: absolute; left: 50%; top: -7px; width: 5px; height: 5px; margin-left: -3.3px;
                     border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor; transform: rotate(45deg); }
 
+/* the Library's search box: 17 px, as Safari zooms the page in on a field smaller than 16 px; a font for every
+   script; tall enough for a thumb */
+body.ios .lib-search { font: 17px var(--latin), "Kohinoor Devanagari", "Tamil Sangam MN", "Kohinoor Telugu", "Telugu Sangam MN", sans-serif;
+  min-height: 44px; padding: 8px 12px; margin: 4px 0 8px; border-radius: 12px; -webkit-appearance: none; appearance: none; }
+body.ios .lib-empty { font-size: 15px; }
+/* the keyboard covers the bottom of the screen without resizing the page: the Library stops above it
+   (--ios-kb, set from the visual viewport in ios.js), so every result can be scrolled into view */
+body.ios .library, body.ios.fullscreen .library { bottom: var(--ios-kb, 0px); }
+body.ios.ios-kb-open .library { padding-bottom: 8px; }
 body.ios .lib-list { margin: 0 -10px; padding: 0 4px 12px; -webkit-overflow-scrolling: touch; }
 body.ios .lib-cat { padding: 16px 8px 6px; background: rgb(22, 20, 28); }
 body.ios .lib-cat .lib-main { font-size: 16px; }
