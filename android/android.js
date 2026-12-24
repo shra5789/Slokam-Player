@@ -215,12 +215,13 @@
   }
 
   // ---------- Android's Back button ----------
-  const openSheet = () => (!$('library').classList.contains('hidden') ? $('library')
-    : !$('sheet').classList.contains('hidden') ? $('sheet') : null);
+  // the Library, Settings or a work's ⓘ card, whichever is open
+  const CLOSERS = { library: 'btnLibClose', sheet: 'btnSheetClose', infoCard: 'btnInfoClose' };
+  const openSheet = () => ['library', 'sheet', 'infoCard'].map($).find((el) => el && !el.classList.contains('hidden')) || null;
   if (App) {
     App.addListener('backButton', () => {
       const s = openSheet();
-      if (s) (s.id === 'library' ? $('btnLibClose') : $('btnSheetClose')).click();
+      if (s) $(CLOSERS[s.id]).click();
       else App.minimizeApp();   // like a music app: Back leaves it playing in the background
     });
   }

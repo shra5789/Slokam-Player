@@ -35,6 +35,23 @@ body.android .verse-label { font-size: 13px; opacity: .7; max-width: 100%; }
 body.android .buttons { gap: 4px; align-self: flex-start; }
 body.android .bar .icon { min-width: 46px; height: 46px; line-height: 46px; font-size: 21px; border-radius: 14px; opacity: .9; }
 
+/* the orange ⓘ: a 30 px circle inside a 44 px touch target (the transparent border is tappable) */
+body.android .bar .icon.info-btn, body.android.fullscreen .bar .icon.info-btn {
+  width: 44px; min-width: 44px; height: 44px; line-height: 30px; padding: 0; margin: 1px 2px 0 0;
+  border: 7px solid transparent; border-radius: 50%; background: #f08a24; background-clip: padding-box;
+  font-size: 18px; font-weight: 700; color: #1a1208; opacity: 1; text-shadow: none;
+}
+body.android .bar .icon.info-btn:active { background: #ff9c3a; background-clip: padding-box; }
+
+/* a work's ⓘ card, full screen like the other sheets: text sized for reading on a phone */
+body.android .info-card { gap: 14px; -webkit-overflow-scrolling: touch; }
+body.android .info-native { font-size: 21px; }
+body.android .info-iast { font-size: 15px; }
+body.android .info-rows { font-size: 15.5px; line-height: 1.5; gap: 10px 14px; }
+body.android .info-fig img { max-height: 260px; }
+body.android .info-fig figcaption { font-size: 12.5px; }
+@media (max-width: 380px) { body.android .info-rows { grid-template-columns: 1fr; gap: 2px; } body.android .info-rows dd { margin-bottom: 8px; } }
+
 /* ---------- lyrics ---------- */
 body.android .viewport { padding: 0 18px; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
