@@ -665,17 +665,19 @@
     head.append(t1, el('div', 'info-iast', item.iast));
     body.appendChild(head);
     if (!info) { body.appendChild(el('p', 'note', 'Nothing written about this work yet.')); return; }
+    const figs = el('div', 'info-figs');
     (info.images || []).forEach((im) => {
       const fig = el('figure', 'info-fig');
       const img = el('img'); img.src = im.src; img.alt = im.alt || ''; img.loading = 'lazy';
-      img.onerror = () => fig.remove();   // offline: leave it out rather than show a broken picture
+      img.onerror = () => { const f = fig.parentNode; fig.remove(); if (f && !f.children.length) f.remove(); };   // offline: leave it out
       fig.appendChild(img);
       const cap = el('figcaption');
       if (im.caption) cap.appendChild(el('span', 'info-cap', im.caption + ' '));
       cap.appendChild(el('span', 'info-credit', im.credit || ''));
       fig.appendChild(cap);
-      body.appendChild(fig);
+      figs.appendChild(fig);
     });
+    if (figs.children.length) body.appendChild(figs);
     const dl = el('dl', 'info-rows');
     const row = (k, v, lang) => { if (!v) return; dl.append(el('dt', null, k)); const d = el('dd', null, v); if (lang) d.lang = lang; dl.append(d); };
     const c = info.composer || {};
