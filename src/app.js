@@ -612,7 +612,7 @@
       .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');           // spaces and punctuation
     k = k.replace(/ee/g, 'i').replace(/oo/g, 'u')        // English-style ī, ū (raghuveera, soora)
       .replace(/sh/g, 's').replace(/zh/g, 'z').replace(/ch/g, 'c').replace(/th/g, 't').replace(/dh/g, 'd')
-      .replace(/([a-z])\1+/g, '$1');                     // doubled letters (aa, pp …)
+      .replace(/([a-z])\1/g, '$1');                      // a doubled letter (aa, pp …), not a longer run (zzzz)
     return k;
   }
   function namesOf(x) {
