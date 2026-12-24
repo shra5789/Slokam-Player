@@ -236,6 +236,11 @@ body.fullscreen .toast { left: 50%; right: auto; transform: translateX(-50%); wi
 /* ---------- library menu ---------- */
 .library { gap: 2px; padding-bottom: 6px; overflow: hidden; }
 .lib-list { overflow-y: auto; margin: 0 -6px; padding: 0 2px; }
+.lib-search { flex-shrink: 0; margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; font: 13px var(--latin), "Slokam Devanagari", "Nirmala UI", sans-serif;
+  color: rgb(var(--fg)); background: rgba(var(--fg), .07); border: 1px solid rgba(var(--fg), .16); outline: none; }
+.lib-search:focus { border-color: var(--accent); }
+.lib-search::placeholder { color: rgba(var(--fg), .45); }
+.lib-empty { padding: 8px 4px; }
 .lib-cat {
   display: flex; flex-direction: column; padding: 10px 6px 4px;
   position: sticky; top: 0; background: rgba(24, 22, 30, .98); z-index: 1;

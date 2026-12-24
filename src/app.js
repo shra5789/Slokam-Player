@@ -565,7 +565,7 @@
     LIB.forEach((cat) => {
       // each category in its own section, so its sticky heading only stays pinned while it's in view
       const sec = document.createElement('section');
-      sec.className = 'lib-section';
+      sec.className = 'lib-section'; sec.dataset.cat = LIB.indexOf(cat);
       list.appendChild(sec);
       const h = document.createElement('div');
       h.className = 'lib-cat';
@@ -578,7 +578,7 @@
       h.children[0].lang = nativeLang(lead);
       sec.appendChild(h);
       cat.items.forEach((it) => {
-        const b = document.createElement('button');
+        const b = document.createElement('button'); b.dataset.id = it.id;
         b.className = 'lib-item' + (it.available ? '' : ' soon') + (isOff(it) ? ' off' : '') + (item && it.id === item.id ? ' current' : '');
         b.disabled = !canPlay(it);
         if (isOff(it)) b.title = 'Anadhyayanam mode is on (⚙ Settings)';
@@ -606,6 +606,44 @@
       });
     });
   }
+  // ---------- Library search ----------
+  // Matches any name a work (or its category) has, in any script — native, iast, tamil, telugu, and
+  // any name field added later: every string on the entry that isn't a file, a link or an id — plus
+  // its number. Both sides are folded the same way: case and Latin diacritics ignored (tiruppāvai ~
+  // tiruppavai), common spellings evened out (ee/oo, sh/zh/ch/th, doubled letters: tiruppaavai,
+  // raghuveera, shodasa, thiruvezhu…), spaces and punctuation ignored, and the ₂₃₄ marks of Sanskrit in Tamil script dropped.
+  const NOT_NAMES = new Set(['id', 'text', 'audio', 'youtube', 'lang', 'segments', 'available', 'cat', 'items']);
+  function searchKey(t) {
+    let k = String(t).normalize('NFD').toLowerCase()
+      .replace(/([a-z])[\u0300-\u036f]+/g, '$1')        // Latin diacritics (not Indic vowel signs)
+      .replace(/[₀-₉’'`]/g, '')
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');           // spaces and punctuation
+    k = k.replace(/ee/g, 'i').replace(/oo/g, 'u')        // English-style ī, ū (raghuveera, soora)
+      .replace(/sh/g, 's').replace(/zh/g, 'z').replace(/ch/g, 'c').replace(/th/g, 't').replace(/dh/g, 'd')
+      .replace(/([a-z])\1+/g, '$1');                     // doubled letters (aa, pp …)
+    return k;
+  }
+  function namesOf(x) {
+    return Object.entries(x).filter(([k, v]) => typeof v === 'string' && !NOT_NAMES.has(k) && !/^(https?:|audio\/)/.test(v))
+      .map(([, v]) => searchKey(v));
+  }
+  function filterLibrary() {
+    const q = searchKey($('libSearch').value);
+    let shown = 0;
+    $('libList').querySelectorAll('.lib-section').forEach((sec) => {
+      const cat = LIB[+sec.dataset.cat];
+      const catHit = q && namesOf(cat).some((n) => n.includes(q));
+      let any = 0;
+      sec.querySelectorAll('.lib-item').forEach((b) => {
+        const it = ITEMS[b.dataset.id];
+        const hit = !q || catHit || String(it.n) === q || namesOf(it).some((n) => n.includes(q));
+        b.classList.toggle('hidden', !hit); if (hit) any++;
+      });
+      sec.classList.toggle('hidden', !any); shown += any;
+    });
+    $('libEmpty').classList.toggle('hidden', shown > 0);
+  }
+
   // a work you've synced by hand: timings saved for the current revision of its text
   function isSynced(it) {
     const m = S.slokams[it.id];
@@ -615,11 +653,15 @@
   }
   function openLibrary() {
     closeSheet(); buildLibrary();
+    $('libSearch').value = ''; filterLibrary();
     $('library').classList.remove('hidden');
     const cur = $('libList').querySelector('.current');
     if (cur) cur.scrollIntoView({ block: 'center' });
+    // ready to type with a keyboard (not on a TV, or a touch screen where it would pop up the keyboard)
+    // (after the key that opened the Library is done, so the L isn't typed into the box)
+    if (!document.body.classList.contains('tv') && window.matchMedia && matchMedia('(pointer: fine)').matches) setTimeout(() => $('libSearch').focus(), 0);
   }
-  function closeLibrary() { $('library').classList.add('hidden'); }
+  function closeLibrary() { $('library').classList.add('hidden'); if (document.activeElement === $('libSearch')) $('libSearch').blur(); }
 
   // ---------- full screen / compact ----------
   const isFull = () => document.body.classList.contains('fullscreen');
@@ -654,6 +696,21 @@
     $('btnClose').onclick = () => store.hide();
     $('btnLibrary').onclick = () => ($('library').classList.contains('hidden') ? openLibrary() : closeLibrary());
     $('btnLibClose').onclick = closeLibrary;
+    $('libSearch').oninput = filterLibrary;
+    $('libSearch').onkeydown = (e) => {
+      if (e.key === 'Escape') {       // first clears the search, then closes the Library
+        e.preventDefault();
+        if ($('libSearch').value) { $('libSearch').value = ''; filterLibrary(); } else closeLibrary();
+      } else if (e.key === 'Enter') { // Enter: the first work that matches and can play
+        e.preventDefault();
+        const first = [...$('libList').querySelectorAll('.lib-item:not(.hidden)')].find((b) => !b.disabled);
+        if (first) first.click();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const first = [...$('libList').querySelectorAll('.lib-item:not(.hidden)')].find((b) => !b.disabled);
+        if (first) first.focus();
+      }
+    };
     $('btnSettings').onclick = () => ($('sheet').classList.contains('hidden') ? openSheet() : closeSheet());
     $('btnSheetClose').onclick = closeSheet;
     $('optOpacity').oninput = (e) => { save({ opacity: +e.target.value }); applyLook(); };
