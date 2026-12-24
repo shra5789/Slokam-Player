@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(KeepScreenPlugin.class);   // the app's own: no screen saver while playing (TV)
+        registerPlugin(TvKeyboardPlugin.class);   // and the on-screen keyboard for the Library's search (TV)
         super.onCreate(savedInstanceState);
         // The Google TV build lays its page out at 1920 x 1080 CSS pixels whatever the TV's density
         // (<meta name="viewport" content="width=1920">, as on the Samsung TV), scaled to fit the screen.

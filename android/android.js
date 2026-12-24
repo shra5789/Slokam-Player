@@ -39,9 +39,14 @@
   const NativeSession = plugin('MediaSession');
   const Filesystem = plugin('Filesystem');
   const KeepScreen = plugin('KeepScreen');   // the app's own (KeepScreenPlugin.java)
+  const TvKeyboard = plugin('TvKeyboard');   // the app's own (TvKeyboardPlugin.java)
   const CONFIG = window.SLOKAM_ANDROID || {};   // android/config.js, written by android/build.js
   const TV = !!CONFIG.tv;                        // the Google TV build
   const device = TV ? 'TV' : 'phone';
+  // for tv.js: OK on the Library's search box brings up the TV's on-screen keyboard
+  if (TV && TvKeyboard) {
+    window.SlokamKeyboard = { show: () => TvKeyboard.show().catch(noop), hide: () => TvKeyboard.hide().catch(noop) };
+  }
 
   // ---------- the recordings: saved on the phone, or streamed while a copy is saved ----------
   const audio = {

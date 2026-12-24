@@ -167,8 +167,29 @@ window.SLOKAM_SYNCED_WINS = true;
     return wasIdle && body.classList.contains('playing');
   }
 
+  // the Library's search box: OK brings up the on-screen keyboard (Google TV: window.SlokamKeyboard);
+  // OK again once something is typed (or the keyboard's own Enter) goes to the first work that matches
+  var typedSinceOK = false;
+  function firstResult() {
+    var items = $('libList').querySelectorAll('.lib-item');
+    for (var i = 0; i < items.length; i++) if (!items[i].disabled && shown(items[i])) return items[i];
+    return null;
+  }
+  function searchOK(box) {
+    var kb = window.SlokamKeyboard;
+    if (typedSinceOK) {
+      typedSinceOK = false;
+      var first = firstResult();
+      if (kb) kb.hide();
+      if (first) focusEl(first);
+      return;
+    }
+    if (kb) kb.show(); else box.focus();
+  }
+
   function activate(el) {
     if (!el || el.disabled) return;
+    if (el.id === 'libSearch') return searchOK(el);
     if (el.id === 'progress') return app() && app().togglePlay();
     if (el.type === 'range') return;
     if (el.classList.contains('lib-item')) opener = $('btnPlay');   // a work picked: back to Play
@@ -250,6 +271,13 @@ window.SLOKAM_SYNCED_WINS = true;
     var bar = $('progress');
     bar.setAttribute('data-tv-focus', ''); bar.tabIndex = 0;
     bar.title = '◀ ▶ seek 10 s · OK play / pause';
+    // the Library's search box: typing in it counts toward the next OK (see searchOK)
+    var box = $('libSearch');
+    if (box) {
+      box.addEventListener('input', function () { typedSinceOK = true; });
+      box.addEventListener('focus', function () { typedSinceOK = false; });
+      box.addEventListener('blur', function () { if (window.SlokamKeyboard) window.SlokamKeyboard.hide(); });
+    }
     // the shuffle button sits with the transport buttons
     controls.insertBefore($('btnShuffle'), controls.firstChild);
     // what isn't for the TV: the window buttons, and every sync and timing control
