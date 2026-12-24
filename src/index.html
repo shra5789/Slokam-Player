@@ -94,7 +94,9 @@
     <!-- library menu -->
     <section id="library" class="sheet library hidden nodrag">
       <div class="sheet-head"><b>Library</b><button id="btnLibClose" class="icon">×</button></div>
+      <input id="libSearch" class="lib-search" type="search" placeholder="Search — any script, or a number" autocomplete="off" spellcheck="false" aria-label="Search the library">
       <div id="libList" class="lib-list"></div>
+      <p id="libEmpty" class="note lib-empty hidden">No works match.</p>
     </section>
 
     <div id="toast" class="toast hidden"></div>
