@@ -226,7 +226,9 @@
   }
   // in a browser, Escape stands in for Back (app.js already closes the sheets with it)
   // a keyboard plugged into the phone: R would resume a sync in app.js
-  window.addEventListener('keydown', (e) => { if (e.code === 'KeyR') e.stopImmediatePropagation(); }, true);
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyR' && !(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) e.stopImmediatePropagation();
+  }, true);   // (typing an R in the Library's search box is fine)
 
   // ---------- the page ----------
   function setUp() {

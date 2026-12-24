@@ -84,6 +84,8 @@ body.android .sheet-group { gap: 10px; padding: 14px; border-radius: 12px; }
 body.android .group-title { font-size: 12px; }
 body.android .check.sub-option { padding-left: 34px; }
 
+/* the search box: thumb-sized, and 16 px+ text so it reads easily */
+body.android .lib-search { font-size: 17px; padding: 11px 14px; min-height: 46px; margin: 4px 0 8px; border-radius: 12px; }
 body.android .lib-list { margin: 0 -10px; padding: 0 4px 12px; -webkit-overflow-scrolling: touch; }
 body.android .lib-cat { padding: 16px 8px 6px; background: rgb(22, 20, 28); }
 body.android .lib-cat .lib-main { font-size: 16px; }
