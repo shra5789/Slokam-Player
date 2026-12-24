@@ -551,7 +551,7 @@
   }
   function openSheet() {
     updateAudioRow();
-    closeLibrary();
+    closeLibrary(); closeInfo();
     $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
     $('margazhiRow').classList.toggle('hidden', !S.anadhyayanam);
     updateTimingNote();
@@ -610,8 +610,9 @@
   // Matches any name a work (or its category) has, in any script — native, iast, tamil, telugu, and
   // any name field added later: every string on the entry that isn't a file, a link or an id — plus
   // its number. Both sides are folded the same way: case and Latin diacritics ignored (tiruppāvai ~
-  // tiruppavai), common spellings evened out (ee/oo, sh/zh/ch/th, doubled letters: tiruppaavai,
+  // tiruppavai), common spellings evened out (ee/oo, sh/zh/ch/th, ḻ/z/zh/l, doubled letters: tiruppaavai,
   // raghuveera, shodasa, thiruvezhu…), spaces and punctuation ignored, and the ₂₃₄ marks of Sanskrit in Tamil script dropped.
+  // (Searching also covers each work's composer and collection, from its ⓘ card: src/info.js.)
   const NOT_NAMES = new Set(['id', 'text', 'audio', 'youtube', 'lang', 'segments', 'available', 'cat', 'items']);
   function searchKey(t) {
     let k = String(t).normalize('NFD').toLowerCase()
@@ -620,12 +621,22 @@
       .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');           // spaces and punctuation
     k = k.replace(/ee/g, 'i').replace(/oo/g, 'u')        // English-style ī, ū (raghuveera, soora)
       .replace(/sh/g, 's').replace(/zh/g, 'z').replace(/ch/g, 'c').replace(/th/g, 't').replace(/dh/g, 'd')
+      .replace(/z/g, 'l')                                   // ழ is written ḻ, z, zh or l (āḻvār, alvar, azhwar)
+      .replace(/w/g, 'v')                                   // alwar / alvar
       .replace(/([a-z])\1/g, '$1');                      // a doubled letter (aa, pp …), not a longer run (zzzz)
     return k;
   }
   function namesOf(x) {
-    return Object.entries(x).filter(([k, v]) => typeof v === 'string' && !NOT_NAMES.has(k) && !/^(https?:|audio\/)/.test(v))
+    const out = Object.entries(x).filter(([k, v]) => typeof v === 'string' && !NOT_NAMES.has(k) && !/^(https?:|audio\/)/.test(v))
       .map(([, v]) => searchKey(v));
+    // a work's ⓘ card: its composer (every name and script they go by) and its collection
+    const info = x.text && window.SLOKAM_INFO && window.SLOKAM_INFO[x.id];
+    if (info) {
+      const c = info.composer || {};
+      for (const v of Object.entries(c)) [].concat(v[1]).forEach((n) => { if (typeof n === 'string') out.push(searchKey(n)); });
+      if (info.collection) out.push(searchKey(info.collection));
+    }
+    return out;
   }
   function filterLibrary() {
     const q = searchKey($('libSearch').value);
@@ -644,6 +655,45 @@
     $('libEmpty').classList.toggle('hidden', shown > 0);
   }
 
+  // ---------- the ⓘ card: about the current work (src/info.js) ----------
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function buildInfo() {
+    const body = $('infoBody'); body.innerHTML = '';
+    const info = (window.SLOKAM_INFO || {})[item.id];
+    const head = el('div', 'info-title');
+    const t1 = el('div', 'info-native', nameIn(item, item)); t1.lang = nativeLang(item);
+    head.append(t1, el('div', 'info-iast', item.iast));
+    body.appendChild(head);
+    if (!info) { body.appendChild(el('p', 'note', 'Nothing written about this work yet.')); return; }
+    (info.images || []).forEach((im) => {
+      const fig = el('figure', 'info-fig');
+      const img = el('img'); img.src = im.src; img.alt = im.alt || ''; img.loading = 'lazy';
+      img.onerror = () => fig.remove();   // offline: leave it out rather than show a broken picture
+      fig.appendChild(img);
+      const cap = el('figcaption');
+      if (im.caption) cap.appendChild(el('span', 'info-cap', im.caption + ' '));
+      cap.appendChild(el('span', 'info-credit', im.credit || ''));
+      fig.appendChild(cap);
+      body.appendChild(fig);
+    });
+    const dl = el('dl', 'info-rows');
+    const row = (k, v, lang) => { if (!v) return; dl.append(el('dt', null, k)); const d = el('dd', null, v); if (lang) d.lang = lang; dl.append(d); };
+    const c = info.composer || {};
+    row('Composed by', c.iast + (c.native ? ` · ${c.native}` : '') + (c.sa ? ` · ${c.sa}` : ''));
+    row('When', info.when);
+    row('Part of', info.collection);
+    row('On', info.deity);
+    row('About', info.about);
+    body.appendChild(dl);
+  }
+  function openInfo() {
+    closeSheet(); closeLibrary();
+    buildInfo();
+    $('infoCard').classList.remove('hidden');
+    $('infoCard').scrollTop = 0;
+  }
+  function closeInfo() { $('infoCard').classList.add('hidden'); }
+
   // a work you've synced by hand: timings saved for the current revision of its text
   function isSynced(it) {
     const m = S.slokams[it.id];
@@ -652,7 +702,7 @@
     return m.full === false ? 'partial' : 'full';
   }
   function openLibrary() {
-    closeSheet(); buildLibrary();
+    closeSheet(); closeInfo(); buildLibrary();
     $('libSearch').value = ''; filterLibrary();
     $('library').classList.remove('hidden');
     const cur = $('libList').querySelector('.current');
@@ -695,6 +745,8 @@
     $('pillText').ondblclick = () => store.setCompact(false);
     $('btnClose').onclick = () => store.hide();
     $('btnLibrary').onclick = () => ($('library').classList.contains('hidden') ? openLibrary() : closeLibrary());
+    $('btnInfo').onclick = () => ($('infoCard').classList.contains('hidden') ? openInfo() : closeInfo());
+    $('btnInfoClose').onclick = closeInfo;
     $('btnLibClose').onclick = closeLibrary;
     $('libSearch').oninput = filterLibrary;
     $('libSearch').onkeydown = (e) => {
@@ -819,10 +871,12 @@
         case 'KeyF': toggleFullscreen(); break;
         case 'KeyL': $('btnLibrary').click(); break;
         case 'KeyN': $('btnSettings').click(); break;
+        case 'KeyI': $('btnInfo').click(); break;
         case 'KeyR': if (syncedCount()) startSync(true); break;
         case 'KeyQ': store.quit(); break;
         case 'Escape':
           if (!$('sheet').classList.contains('hidden')) closeSheet();
+          else if (!$('infoCard').classList.contains('hidden')) closeInfo();
           else if (!$('library').classList.contains('hidden')) closeLibrary();
           else if (isFull()) store.setFullscreen(false);
           break;
@@ -1003,6 +1057,7 @@
     $('slokaTitle').title = it.iast;   // applyLook → applyScript swaps these in Latin mode
     loadTimings();
     buildLines();
+    if (!$('infoCard').classList.contains('hidden')) buildInfo();   // the ⓘ card follows the work
     entry = -2; activeLine = -2;
     setEntry(-1);
     $('viewport').scrollTop = 0;
