@@ -6,14 +6,23 @@
 // Dates: the Āḻvārs are dated by scholars to roughly the 6th–9th centuries CE, while Śrīvaiṣṇava
 // tradition places them thousands of years earlier; both are given where they differ.
 (function () {
-  const AZHVAR_DATE = 'c. 8th–9th century CE, as scholars date it; Śrīvaiṣṇava tradition places the Āḻvārs much earlier';
+  // Scholars date the Āḻvārs to roughly the 8th–9th century CE. Śrīvaiṣṇava tradition (the
+  // guruparamparā) places each one's birth early in the Kali yuga (which began in 3102 BCE); sources
+  // differ by a few years, hence "c.".
+  const azhvar = (trad) => `c. 8th–9th century CE, as scholars date it. By Śrīvaiṣṇava tradition, born ${trad}`;
+  const D_PERIYAZHVAR = azhvar('in 3056 BCE, the 47th year of the Kali yuga');
+  const D_ANDAL = azhvar('in 3005 BCE, the 98th year of the Kali yuga');
+  const D_TONDARADIPPODI = azhvar('c. 2814 BCE');
+  const D_TIRUPPAN = azhvar('c. 2760 BCE');
+  const D_MADHURAKAVI = azhvar('c. 3224 BCE, before the Kali yuga began');
+  const D_TIRUMANGAI = azhvar('c. 2706 BCE');
   const DESIKA = { iast: 'Vēdānta Dēśika', native: 'ஸ்வாமி தேசிகன்', sa: 'वेदान्तदेशिकः',
     aka: ['Swāmi Dēśikan', 'Vēṅkaṭanātha', 'Tūppul Piḷḷai', 'Kavitārkikasiṃha', 'Vedanta Desika', 'Swami Desikan'] };
   const DESIKA_DATE = '14th century CE — Swāmi Dēśika lived 1268–1369';
   const PERIYAZHVAR = { iast: 'Periyāḻvār', native: 'பெரியாழ்வார்', aka: ['Viṣṇucittar', 'Bhaṭṭarpirāṉ', 'Periyalvar', 'Periazhwar'] };
   const ANDAL = { iast: 'Āṇḍāḷ', native: 'ஆண்டாள்', aka: ['Kōdai', 'Gōdā', 'Cūḍikkoḍutta Nācciyār', 'Andal'] };
   const TIRUMANGAI = { iast: 'Tirumaṅgai Āḻvār', native: 'திருமங்கையாழ்வார்', aka: ['Parakāla', 'Kaliyaṉ', 'Tirumangai Alvar', 'Thirumangai Azhwar'] };
-  const PT = 'Periya Tirumoḻi — in the Iraṇḍām Āyiram (second thousand) of the Nālāyira Divya Prabandham';
+  const PT = 'Periya Tirumoḻi — the Iraṇḍām Āyiram (second thousand) of the Nālāyira Divya Prabandham';
   const PAT = 'Periyāḻvār Tirumoḻi — in the Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham';
   const STOTRAMALA = 'Dēśika Stōtramālā — Swāmi Dēśika\'s Sanskrit hymns';
   const DPRAB = 'Dēśika Prabandham — Swāmi Dēśika\'s Tamil works';
@@ -22,58 +31,58 @@
 
   const INFO = {
     // ---------- Divya Prabandhams ----------
-    tirupallandu: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
+    tirupallandu: { composer: PERIYAZHVAR, when: D_PERIYAZHVAR,
       collection: 'Opens the Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Śrīman Nārāyaṇa',
       about: 'Twelve pāsurams of benediction — “pallāṇḍu”, many years — in which Periyāḻvār, in loving fear for the Lord\'s safety, wishes Him long life. Tradition says he sang it on seeing the Lord appear on Garuḍa over Madurai, after he had established the supremacy of Nārāyaṇa in the Pāṇḍya king\'s court. Every recitation of the Divya Prabandham begins with it.' },
-    tiruppalliyezucci: { composer: { iast: 'Toṇḍaraḍippoḍi Āḻvār', native: 'தொண்டரடிப்பொடியாழ்வார்', aka: ['Vipranārāyaṇa', 'Thondaradippodi Alvar'] }, when: AZHVAR_DATE,
+    tiruppalliyezucci: { composer: { iast: 'Toṇḍaraḍippoḍi Āḻvār', native: 'தொண்டரடிப்பொடியாழ்வார்', aka: ['Vipranārāyaṇa', 'Thondaradippodi Alvar'] }, when: D_TONDARADIPPODI,
       collection: 'Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Śrī Raṅganātha, Śrīraṅgam',
       about: 'Ten pāsurams waking Śrī Raṅganātha at dawn (paḷḷi eḻucci, rising from sleep): the sun rises, the birds stir, and the dēvas and sages crowd the gateway waiting to serve Him.' },
-    tiruppavai: { composer: ANDAL, when: AZHVAR_DATE,
+    tiruppavai: { composer: ANDAL, when: D_ANDAL,
       collection: 'Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Śrī Kṛṣṇa',
       about: 'Thirty pāsurams on the pāvai nōṉbu, the vow kept in the month of Mārgaḻi. As a gōpī of Āyppāḍi, Āṇḍāḷ wakes her friends one by one and goes with them to Nandagōpa\'s house to seek Kṛṣṇa — not for worldly gifts, but to serve Him in every birth. It is recited every day of Mārgaḻi.' },
-    nirattam: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
+    nirattam: { composer: PERIYAZHVAR, when: D_PERIYAZHVAR,
       collection: PAT + ' (decade 2.4)', deity: 'Śrī Kṛṣṇa as a child',
       about: 'Ten pāsurams in which Periyāḻvār, as Yaśōdā, coaxes little Kṛṣṇa — grimy from play — to come for His bath (nīrāṭṭam), with oil, warm water and promised treats.' },
-    puccuttal: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
+    puccuttal: { composer: PERIYAZHVAR, when: D_PERIYAZHVAR,
       collection: PAT + ' (decade 2.7)', deity: 'Śrī Kṛṣṇa as a child',
       about: 'Ten pāsurams in which Yaśōdā calls Kṛṣṇa to have flowers put in His hair (pū cūṭṭal), naming a different flower in each pāsuram and recalling His deeds.' },
-    kappidal: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
+    kappidal: { composer: PERIYAZHVAR, when: D_PERIYAZHVAR,
       collection: PAT + ' (decade 2.8)', deity: 'Śrī Kṛṣṇa as a child',
       about: 'Ten pāsurams in which Yaśōdā, at dusk, calls Kṛṣṇa in from play to ward off the evil eye with the protective rite (kāppu iḍal).' },
-    senniyongu: { composer: PERIYAZHVAR, when: AZHVAR_DATE,
+    senniyongu: { composer: PERIYAZHVAR, when: D_PERIYAZHVAR,
       collection: PAT + ' (decade 5.4, the last of the work)', deity: 'Śrī Śrīnivāsa, Tiruvēṅkaṭam (Tirumala)',
       about: 'The closing decade of Periyāḻvār Tirumoḻi, addressed to the Lord of Tiruvēṅkaṭam: the Āḻvār, having surrendered, rejoices that the Lord has made his heart His home.' },
-    amalanadipiran: { composer: { iast: 'Tiruppāṇ Āḻvār', native: 'திருப்பாணாழ்வார்', aka: ['Muṉivāhaṉa', 'Yōgivāhaṉa', 'Tiruppan Alvar', 'Thiruppanazhwar'] }, when: AZHVAR_DATE,
+    amalanadipiran: { composer: { iast: 'Tiruppāṇ Āḻvār', native: 'திருப்பாணாழ்வார்', aka: ['Muṉivāhaṉa', 'Yōgivāhaṉa', 'Tiruppan Alvar', 'Thiruppanazhwar'] }, when: D_TIRUPPAN,
       collection: 'Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Śrī Raṅganātha, Śrīraṅgam',
       about: 'Ten pāsurams describing Śrī Raṅganātha from His feet to His crown. Tradition says Tiruppāṇ Āḻvār sang them as the priest Lōkasāraṅga Muni carried him into the temple on his shoulders; having seen the Lord, he would see nothing else.' },
-    kanninun: { composer: { iast: 'Madhurakavi Āḻvār', native: 'மதுரகவியாழ்வார்', aka: ['Madhurakavi Alvar', 'Madurakavi'] }, when: AZHVAR_DATE,
+    kanninun: { composer: { iast: 'Madhurakavi Āḻvār', native: 'மதுரகவியாழ்வார்', aka: ['Madhurakavi Alvar', 'Madurakavi'] }, when: D_MADHURAKAVI,
       collection: 'Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Nammāḻvār, his ācārya',
       about: 'Eleven pāsurams addressed not to the Lord but to Madhurakavi\'s ācārya, Nammāḻvār — the model of devotion to one\'s teacher. Tradition says Nāthamuni recited it at Tirukkurugūr until Nammāḻvār appeared and gave him the four thousand pāsurams.' },
     ramanujanutrandadi: { composer: { iast: 'Tiruvaraṅgattu Amudaṉār', native: 'திருவரங்கத்தமுதனார்', aka: ['Amudanar', 'Amudhanar'] },
       when: 'c. 11th–12th century CE, in the lifetime of Śrī Rāmānuja (1017–1137)',
-      collection: 'Iyaṟpā (third thousand) of the Nālāyira Divya Prabandham',
+      collection: 'Iyaṟpā — the Nāṉkām Āyiram (fourth thousand) of the Nālāyira Divya Prabandham, in the Vaḍakalai order',
       deity: 'Śrī Rāmānuja',
       about: '108 verses in praise of Śrī Rāmānuja, in andādi form (each verse begins with the end of the last). It is also called the Prapanna Gāyatrī, to be recited daily by those who have surrendered.' },
-    varanamayiram: { composer: ANDAL, when: AZHVAR_DATE,
+    varanamayiram: { composer: ANDAL, when: D_ANDAL,
       collection: 'Nācciyār Tirumoḻi (decade 6) — in the Mudal Āyiram (first thousand) of the Nālāyira Divya Prabandham',
       deity: 'Śrī Kṛṣṇa',
       about: 'Āṇḍāḷ tells her friend of her dream of her wedding to Kṛṣṇa, rite by rite — the procession of a thousand elephants (vāraṇam āyiram), the pandal, the holding of hands, the seven steps. It is recited at Śrīvaiṣṇava weddings.' },
-    tiruvezukurrirukkai: { composer: TIRUMANGAI, when: AZHVAR_DATE,
-      collection: 'Iyaṟpā (third thousand) of the Nālāyira Divya Prabandham',
+    tiruvezukurrirukkai: { composer: TIRUMANGAI, when: D_TIRUMANGAI,
+      collection: 'Iyaṟpā — the Nāṉkām Āyiram (fourth thousand) of the Nālāyira Divya Prabandham, in the Vaḍakalai order',
       deity: 'Śrī Ārāvamudaṉ (Śārṅgapāṇi), Tirukkuḍandai (Kumbakōṇam)',
       about: 'A single long poem whose numbers climb from one to seven and back, so that the verse can be laid out in the shape of a temple chariot (ratha-bandha). It praises the Lord of Tirukkuḍandai and ends in surrender at His feet.' },
-    anganjalam: { composer: TIRUMANGAI, when: AZHVAR_DATE,
+    anganjalam: { composer: TIRUMANGAI, when: D_TIRUMANGAI,
       collection: PT + ' (decade 1.7)', deity: 'Śrī Narasiṃha, Śiṅgavēḷ Kuṉṟam (Ahōbilam)',
       about: 'Ten pāsurams on Narasiṃha at Ahōbilam, remembering how He tore Hiraṇya apart, and describing the wild hill around His shrine — so fearsome that, the refrain says, none but the gods can reach it.' },
-    kasaiyadai: { composer: TIRUMANGAI, when: AZHVAR_DATE,
+    kasaiyadai: { composer: TIRUMANGAI, when: D_TIRUMANGAI,
       collection: PT + ' (decade 2.2)', deity: 'Śrī Vīrarāghava, Tiruvevvuḷ (Tiruvaḷḷūr)',
       about: 'Ten pāsurams on the Lord who lies at Tiruvevvuḷ, each ending “evvuḷ kiḍandāṉē” — recalling His deeds as Rāma and Kṛṣṇa.' },
-    vanilamuruval: { composer: TIRUMANGAI, when: AZHVAR_DATE,
+    vanilamuruval: { composer: TIRUMANGAI, when: D_TIRUMANGAI,
       collection: PT + ' (decade 1.6)', deity: 'Śrī Dēvarāja, Naimiśāraṇyam',
       about: 'Ten pāsurams of repentance: looking back on a life spent in pleasure, the Āḻvār comes to the Lord of Naimiśāraṇyam and takes refuge at His feet.' },
 
