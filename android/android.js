@@ -173,6 +173,8 @@
     update(forcePosition, forceMeta) {
       const A = app(), now = A && A.now();
       if (!now) return;
+      // reading mode: no recording at all, so no notification or lock-screen controls either
+      if (A.reading && A.reading()) { this.end(); return; }
       if (!this.started) { if (!now.playing) return; this.started = true; forceMeta = true; }
       const s = this.shown;
       if (forceMeta || s.id !== now.id || s.name !== now.name) {
@@ -277,7 +279,24 @@
       // (only when it's showing: adding the class again is itself a change, and would loop forever)
       if (!toastEl.classList.contains('hidden') && /sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
     }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    keepSeekTipOnScreen();
     wireSession();
+  }
+
+  // The bubble over the seek dot naming the verse under it is centred on the dot; near either end of the
+  // line it would run off a phone's screen, so it's nudged back in (and its little arrow kept on the dot).
+  function keepSeekTipOnScreen() {
+    const tip = $('seekTip');
+    if (!tip) return;
+    const fit = () => {
+      if (tip.classList.contains('hidden')) return;
+      const dx = parseFloat(tip.style.getPropertyValue('--tip-dx')) || 0;
+      const r = tip.getBoundingClientRect(), left = r.left - dx, right = r.right - dx, edge = 8;
+      const want = left < edge ? edge - left : right > innerWidth - edge ? innerWidth - edge - right : 0;
+      // only when it changes: setting it is itself a change this observer sees
+      if (Math.abs(want - dx) > 0.5) tip.style.setProperty('--tip-dx', Math.round(want) + 'px');
+    };
+    new MutationObserver(fit).observe(tip, { attributes: true, attributeFilter: ['style', 'class'], childList: true, characterData: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
 })();

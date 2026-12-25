@@ -62,6 +62,12 @@ body.android .img-viewer-close:active { background: rgba(80, 76, 90, .95); backg
 body.android .img-viewer-cap { font-size: 13.5px; padding: 10px 16px 12px; }
 body.android .img-viewer-hint { font-size: 14px; }
 
+/* reading mode: the seek line has a row of its own on the phone, so it goes too */
+body.android.reading .and-seekrow { display: none !important; }
+/* the verse bubble over the seek dot: android.js nudges it back inside the screen (--tip-dx) */
+body.android .seek-tip { transform: translateX(calc(-50% + var(--tip-dx, 0px))); font-size: 14px; padding: 5px 10px; bottom: 26px; }
+body.android .seek-tip::after { margin-left: calc(-4px - var(--tip-dx, 0px)); }
+
 /* ---------- lyrics ---------- */
 body.android .viewport { padding: 0 18px; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
