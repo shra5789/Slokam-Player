@@ -150,6 +150,19 @@ body.ios .img-viewer-hint { font-size: 12.5px; }
 body.ios .info-fig figcaption { font-size: 12.5px; }
 @media (max-width: 380px) { body.ios .info-rows { grid-template-columns: 1fr; gap: 2px; } body.ios .info-rows dd { margin-bottom: 8px; } }
 
+/* ---------- reading mode (src/app.js): text only, no player ---------- */
+body.ios.reading .ios-seekrow { display: none !important; }
+body.ios.reading .lines { padding: 4vh 0 40vh; }
+body.ios.reading .line { line-height: 1.5; }
+body.ios.reading .viewport { -webkit-mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%);
+                                     mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%); }
+body.ios.reading .controls { padding-bottom: var(--ios-bottom); }
+
+/* ---------- the verse bubble over the seek dot: bigger, and well above the finger ---------- */
+body.ios .seek-tip { bottom: 62px; font-size: 16px; padding: 6px 12px; border-radius: 10px; }
+/* the little arrow still points at the dot when the bubble is nudged sideways */
+body.ios .seek-tip::after { margin-left: calc(-4px + var(--ios-tip-arrow, 0px)); }
+
 /* ---------- messages ---------- */
 body.ios .toast, body.ios.fullscreen .toast {
   left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));

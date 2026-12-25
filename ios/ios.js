@@ -215,6 +215,15 @@
     update(forcePosition) {
       const A = app(), now = A && A.now && A.now();
       if (!ms || !now) return;
+      // reading mode: no recording, so nothing on the lock screen or in the Dynamic Island
+      if (A.reading && A.reading()) {
+        if (!this.shown.reading) {
+          try { ms.metadata = null; ms.playbackState = 'none'; if (ms.setPositionState) ms.setPositionState(); } catch (e) { /* older iOS */ }
+          this.shown = { reading: true };
+        }
+        return;
+      }
+      if (this.shown.reading) this.shown = {};
       const s = this.shown;
       if (s.id !== now.id || s.name !== now.name) {
         s.id = now.id; s.name = now.name;
@@ -408,7 +417,33 @@
     }
     $('libSearch').setAttribute('enterkeyhint', 'search');
     $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
+    keepSeekTipInside();
     wire();
+  }
+
+  // The verse bubble over the seek dot (src/app.js) is centred on the dot: near either end of the bar a long
+  // name would run off the screen, or under the notch in landscape. Nudge it back inside the safe edges.
+  function keepSeekTipInside() {
+    const tip = $('seekTip');
+    if (!tip) return;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:var(--ios-left);padding-right:var(--ios-right)';
+    document.body.appendChild(probe);
+    let last = '';
+    const fit = () => {
+      if (tip.classList.contains('hidden')) { last = ''; return; }
+      const key = tip.style.left + '|' + tip.textContent + '|' + window.innerWidth;
+      if (key === last) return;
+      last = key;
+      tip.style.marginLeft = '0px';
+      const cs = getComputedStyle(probe), r = tip.getBoundingClientRect();
+      const lo = parseFloat(cs.paddingLeft) + 8, hi = window.innerWidth - parseFloat(cs.paddingRight) - 8;
+      const dx = r.left < lo ? lo - r.left : r.right > hi ? hi - r.right : 0;
+      tip.style.marginLeft = Math.round(dx) + 'px';
+      tip.style.setProperty('--ios-tip-arrow', Math.round(-dx) + 'px');
+    };
+    new MutationObserver(fit).observe(tip, { attributes: true, attributeFilter: ['style', 'class'], childList: true, characterData: true, subtree: true });
+    window.addEventListener('resize', () => { last = ''; fit(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
