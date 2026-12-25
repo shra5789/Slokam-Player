@@ -48,6 +48,8 @@ body.tv .line.active .txt, body.tv .line.active .sub { color: #fff; }
 
 /* ---------- seek line and transport buttons ---------- */
 body.tv .tv-seekrow { display: flex; align-items: center; gap: 28px; width: 100%; max-width: 1500px; margin: 0 auto; padding: 8px 96px 0; }
+/* reading mode: no recording, so no seek line either (the TVs move it out of .controls) */
+body.tv.reading .tv-seekrow { display: none; }
 body.tv .time { font-size: 28px; min-width: 96px; opacity: .8; }
 body.tv .progress { height: 44px; }
 body.tv .progress::before, body.tv .progress .fill { height: 8px; border-radius: 8px; }
