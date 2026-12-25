@@ -435,8 +435,12 @@
     const tip = $('seekTip');
     tip.textContent = text || (v ? v.name : '');
     tip.lang = item.lang;
-    tip.style.left = (100 * frac).toFixed(2) + '%';
     tip.classList.toggle('hidden', !tip.textContent);
+    // over the dot, but kept inside the window at either end of the line
+    const bar = $('progress').getBoundingClientRect(), w = tip.offsetWidth, x = bar.left + frac * bar.width;
+    const cx = Math.max(w / 2 + 4, Math.min(window.innerWidth - w / 2 - 4, x));
+    tip.style.left = (cx - bar.left) + 'px';
+    tip.style.setProperty('--arrow', (x - cx) + 'px');
   }
   let seekTipTimer;
   function hideSeekTip(ms) { clearTimeout(seekTipTimer); seekTipTimer = setTimeout(() => $('seekTip').classList.add('hidden'), ms || 0); }
