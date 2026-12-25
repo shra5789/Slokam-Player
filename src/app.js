@@ -436,7 +436,8 @@
     let b = e;
     while (b + 1 < seq.length && T.lines[seq[b + 1]].v === v && seq[b + 1] > seq[b]) b++;
     const name = L(T.labels && T.labels[v]) || `${L(T.verseWord)} ${shownNum(v)}`.trim();
-    return { e: a, last: b, v, start: t0(a), name: name + (chantedAgain(v) && isRepeat(a) ? ` ${REPEAT_MARK}` : '') };
+    // a second recitation gets ↻ in the seek bubble even where the lyrics themselves don't mark repeats (the Sanskrit works)
+    return { e: a, last: b, v, start: t0(a), name: name + (isRepeat(a) ? ` ${REPEAT_MARK}` : '') };
   }
   const verseAtTime = (t) => verseAt(entryAt(t)) || verseAt(0) && { ...verseAt(0), start: 0 };
   function showSeekTip(frac, text) {
