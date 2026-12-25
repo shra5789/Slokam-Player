@@ -558,7 +558,8 @@
     entry = -2; activeLine = -2; setEntry(-1);
     lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
     $('viewport').scrollTop = 0;
-    toast(on ? 'Reading mode: text only. Scroll or swipe, or use ↑ ↓.' : 'Reading mode off.', 3500);
+    const touch = !document.body.classList.contains('tv') && window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    toast(on ? (touch ? 'Reading mode: text only. Swipe to scroll.' : 'Reading mode: text only. Scroll, or use ↑ ↓.') : 'Reading mode off.', 3500);
   }
   // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
   function readScroll(d, page) {
