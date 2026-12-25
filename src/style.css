@@ -308,9 +308,26 @@ body.fullscreen .info-btn { min-width: 26px; width: 26px; height: 26px; line-hei
 .info-title { border-left: 3px solid #f08a24; padding-left: 8px; }
 .info-native { font-family: var(--tamil); font-size: 15px; font-weight: 600; color: var(--accent); }
 .info-iast { font-size: 12px; opacity: .75; }
-.info-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-.info-fig { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.info-fig img { width: 100%; height: 170px; object-fit: cover; object-position: center 25%; border-radius: 8px; background: rgba(var(--fg), .05); }
+.info-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: start; }
+.info-fig { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: zoom-in; border-radius: 9px; outline: none; }
+.info-fig:focus-visible { box-shadow: 0 0 0 2px #f08a24; }
+/* each picture whole, at its own shape; click or tap it to open it full screen */
+.info-fig img { width: 100%; height: auto; display: block; border-radius: 8px; background: rgba(var(--fg), .05); }
+
+/* the picture viewer: full screen; pinch, double-tap / double-click or the wheel to zoom, drag to look around */
+.img-viewer { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column;
+  touch-action: none; -webkit-user-select: none; user-select: none; border-radius: inherit; }
+.img-viewer-stage { position: relative; flex: 1; overflow: hidden; cursor: grab; }
+.img-viewer-stage:active { cursor: grabbing; }
+.img-viewer-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  transform-origin: 0 0; will-change: transform; -webkit-user-drag: none; }
+.img-viewer-stage img.anim { transition: transform .22s ease-out; }
+.img-viewer-close { position: absolute; z-index: 1; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0;
+  border-radius: 50%; font-size: 22px; line-height: 36px; color: #fff; background: rgba(40, 38, 46, .8); opacity: 1; }
+.img-viewer-close:hover { background: rgba(70, 66, 80, .9); }
+.img-viewer-cap { padding: 8px 14px 10px; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .85); background: rgba(0, 0, 0, .6); }
+.img-viewer-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; color: rgba(255,255,255,.6);
+  transition: opacity .6s; pointer-events: none; }
 .info-fig figcaption { font-size: 10.5px; line-height: 1.35; }
 .info-cap { display: block; opacity: .8; }
 .info-credit { display: block; opacity: .5; font-size: .92em; }
