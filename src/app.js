@@ -561,7 +561,8 @@
     entry = -2; activeLine = -2; setEntry(-1);
     lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
     $('viewport').scrollTop = 0;
-    toast(on ? 'Reading mode: text only. Scroll or swipe, or use ↑ ↓.' : 'Reading mode off.', 3500);
+    const touch = !document.body.classList.contains('tv') && window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    toast(on ? (touch ? 'Reading mode: text only. Swipe to scroll.' : 'Reading mode: text only. Scroll, or use ↑ ↓.') : 'Reading mode off.', 3500);
   }
   // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
   function readScroll(d, page) {
@@ -1093,10 +1094,12 @@
     if (autoplay) { autoplay = false; p.play(); }
     updatePlayButtons();
   }
+  let loading = null;   // a recording still loading (not yet the player): let go of it too
   function dropPlayer() {
     clearTimeout(ytTimeout);
     if (player) { try { player.pause(); } catch {} player.destroy && player.destroy(); }
-    player = null;
+    if (loading && loading !== player) { try { loading.destroy(); } catch {} }
+    player = null; loading = null;
     document.body.classList.remove('clock-mode', 'page-mode');
     $('videoBox').innerHTML = '<div id="yt"></div>';
     updatePlayButtons();
@@ -1132,8 +1135,9 @@
       // a list of MP3s plays back to back as one track (the Periya Tirumoḻi taniyans, then the decade)
       const ap = new (Array.isArray(src) ? AudioListPlayer : AudioPlayer)(...(Array.isArray(src) ? [src] : [src, item.duration || 0]), {
         onReady: () => { if (token === loadToken) adopt(ap); },
-        onError: (code) => { if (token === loadToken) { try { ap.destroy(); } catch {} useClock(`Couldn’t load the recording (error ${code}). A recording needs an internet connection the first time it plays.`); } },
+        onError: (code) => { if (token === loadToken) { loading = null; try { ap.destroy(); } catch {} useClock(`Couldn’t load the recording (error ${code}). A recording needs an internet connection the first time it plays.`); } },
       });
+      loading = ap;
       return;
     }
     if (!ytApiReady()) {
@@ -1262,8 +1266,6 @@
   const watchers = [];
   function notifyChange() { watchers.forEach((fn) => { try { fn(); } catch (e) { /* a front end's problem */ } }); }
   window.SlokamApp = {
-    viewerOpen, closeViewer,
-    reading, readScroll, seekVerse,
     // what's playing, for media controls outside the page
     now: () => (!item ? null : {
       id: item.id, n: item.n, name: nativeName(item), iast: item.iast,
@@ -1278,6 +1280,8 @@
       player.seek(Math.max(0, Math.min(t, player.duration() - 0.5)));
       userScrollUntil = 0; entry = -2;
     },
+    viewerOpen, closeViewer,
+    reading, readScroll, seekVerse,
     playing: () => !!(player && player.playing()),
     togglePlay, jumpLine, prevTrack, nextTrack: () => nextTrack(),
     play: () => { if (player && !player.playing()) togglePlay(); },
