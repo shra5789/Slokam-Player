@@ -50,8 +50,10 @@ body.ios .bar .icon { min-width: 46px; height: 46px; line-height: 46px; font-siz
 
 /* ---------- lyrics ---------- */
 body.ios .viewport { padding: 0 18px; touch-action: pan-y; -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
-          mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%); }
+  -webkit-mask-image: linear-gradient(transparent 0, #000 10%, #000 86%, transparent 100%);
+          mask-image: linear-gradient(transparent 0, #000 10%, #000 86%, transparent 100%);
+  /* the unfaded part, for src/app.js's scrollToLine: a tall line (several scripts) is kept within it */
+  --lyrics-clear-top: .11; --lyrics-clear-bottom: .85; }
 body.ios .lines { padding: 36vh 0 52vh; }
 body.ios .line { font-size: calc(23px * var(--scale)); line-height: 1.4; padding: .22em .3em; border-radius: 10px; }
 body.ios[data-cat="vedam"] .line { font-size: calc(22px * var(--scale)); line-height: 1.65; }
