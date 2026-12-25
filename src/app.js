@@ -415,6 +415,7 @@
   }
   function togglePlay() { if (!player) return; player.playing() ? player.pause() : player.play(); setTimeout(updatePlayButtons, 50); }
   function jumpLine(d) {
+    if (reading()) return readScroll(d);   // reading mode: the text just scrolls
     if (!player) return;
     const base = entry < 0 ? -1 : entry;
     const target = Math.max(0, Math.min(times.length - 1, base + d));
@@ -422,6 +423,46 @@
     const e = d < 0 && entry >= 0 && player.time() - t0(entry) > 2 ? entry : target;
     player.seek(t0(e) + 0.01); userScrollUntil = 0;
     setEntry(e); // update now so quick repeated presses keep stepping
+  }
+
+  // ---------- seeking by verse ----------
+  // The verse (ślōka / pāsuram / taniyan) recited at time t: its name and the time its first line
+  // starts. A verse chanted again is its own stretch: walking back stops where an earlier pass ends.
+  function verseAt(e) {
+    if (e < 0 || e >= seq.length) return null;
+    const v = T.lines[seq[e]].v;
+    let a = e;
+    while (a > 0 && T.lines[seq[a - 1]].v === v && seq[a - 1] < seq[a]) a--;
+    let b = e;
+    while (b + 1 < seq.length && T.lines[seq[b + 1]].v === v && seq[b + 1] > seq[b]) b++;
+    const name = L(T.labels && T.labels[v]) || `${L(T.verseWord)} ${shownNum(v)}`.trim();
+    return { e: a, last: b, v, start: t0(a), name: name + (chantedAgain(v) && isRepeat(a) ? ` ${REPEAT_MARK}` : '') };
+  }
+  const verseAtTime = (t) => verseAt(entryAt(t)) || verseAt(0) && { ...verseAt(0), start: 0 };
+  function showSeekTip(frac, text) {
+    if (!player || !times.length) return;
+    const v = text ? null : verseAtTime(frac * player.duration());
+    const tip = $('seekTip');
+    tip.textContent = text || (v ? v.name : '');
+    tip.lang = item.lang;
+    tip.style.left = (100 * frac).toFixed(2) + '%';
+    tip.classList.toggle('hidden', !tip.textContent);
+  }
+  let seekTipTimer;
+  function hideSeekTip(ms) { clearTimeout(seekTipTimer); seekTipTimer = setTimeout(() => $('seekTip').classList.add('hidden'), ms || 0); }
+  // the next / previous verse's start (TV remotes: ← → on the seek line); "previous" goes to the
+  // start of the verse being recited if it's more than 2 s in
+  function seekVerse(d) {
+    if (!player || sync || !times.length) return;
+    const now = player.time(), cur = verseAtTime(now);
+    let target;
+    if (!cur || entryAt(now) < 0) target = d > 0 ? verseAt(0) : null;
+    else if (d > 0) target = verseAt(cur.last + 1);
+    else target = now - cur.start > 2 ? cur : verseAt(cur.e - 1) || cur;
+    const t = target ? target.start : 0;
+    player.seek(t + 0.01); entry = -2; userScrollUntil = 0;
+    showSeekTip(player.duration() ? t / player.duration() : 0, target ? target.name : '');
+    hideSeekTip(1500);
   }
 
   // ---------- sync mode ----------
@@ -505,6 +546,25 @@
   }
 
   // ---------- settings sheet ----------
+  // ---------- reading mode: just the text, all in white, scrolled by hand ----------
+  function applyReading(changed) {
+    const on = reading();
+    document.body.classList.toggle('reading', on);
+    if (!item || !changed) return;
+    if (sync) finishSync(true);
+    autoplay = false;
+    loadPlayer();                          // off: load the recording again (paused); on: drop it
+    entry = -2; activeLine = -2; setEntry(-1);
+    lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
+    $('viewport').scrollTop = 0;
+    toast(on ? 'Reading mode: text only. Scroll or swipe, or use ↑ ↓.' : 'Reading mode off.', 3500);
+  }
+  // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
+  function readScroll(d, page) {
+    const v = $('viewport');
+    v.scrollBy({ top: d * (page ? v.clientHeight * 0.85 : Math.max(60, v.clientHeight * 0.3)), behavior: 'smooth' });
+  }
+
   function applyLook() {
     document.documentElement.style.setProperty('--bg-a', S.opacity);
     document.documentElement.style.setProperty('--scale', S.font);
@@ -555,7 +615,7 @@
   function openSheet() {
     updateAudioRow();
     closeLibrary(); closeInfo();
-    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
+    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optReading').checked = reading(); $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
     $('margazhiRow').classList.toggle('hidden', !S.anadhyayanam);
     updateTimingNote();
     $('sheet').classList.remove('hidden');
@@ -892,6 +952,7 @@
       };
     });
     $('optLoop').onchange = (e) => { save({ loop: e.target.checked }); applyLook(); };
+    $('optReading').onchange = (e) => { save({ reading: e.target.checked }); applyReading(true); e.target.blur(); };
     if (window.widget && window.widget.audio) {
       window.widget.audio.onProgress((p) => {
         $('audioState').textContent = `Downloading… ${p.saved} of ${p.total} recordings are ${audioWhere()}.`;
@@ -947,12 +1008,19 @@
       bar.setPointerCapture(e.pointerId);
       dragFrac = fracAt(e); bar.classList.add('dragging');
     });
-    bar.addEventListener('pointermove', (e) => { if (dragFrac != null) dragFrac = fracAt(e); });
+    bar.addEventListener('pointermove', (e) => { if (dragFrac != null) { dragFrac = fracAt(e); showSeekTip(dragFrac); } });
+    bar.addEventListener('pointerdown', () => { if (dragFrac != null) showSeekTip(dragFrac); });
     const endDrag = (e) => {
       if (dragFrac == null) return;
       const f = e.type === 'pointerup' ? fracAt(e) : dragFrac;
       dragFrac = null; bar.classList.remove('dragging');
-      if (player) player.seek(f * player.duration());
+      hideSeekTip();
+      if (!player) return;
+      if (sync || e.type !== 'pointerup') { player.seek(f * player.duration()); userScrollUntil = 0; return; }
+      // to the very start of the ślōka / pāsuram under the dot, and play from there
+      const v = verseAtTime(f * player.duration());
+      player.seek(v ? v.start + 0.01 : 0); entry = -2;
+      if (!player.playing()) togglePlay();
       userScrollUntil = 0;
     };
     bar.addEventListener('pointerup', endDrag);
@@ -969,6 +1037,12 @@
         else if (e.code === 'Backspace') { e.preventDefault(); undoMark(); }
         else if (e.code === 'Escape') finishSync();
         return;
+      }
+      if (reading()) {
+        const k = { ArrowUp: -1, ArrowDown: 1, PageUp: -1, PageDown: 1, Space: e.shiftKey ? -1 : 1 }[e.code];
+        if (k) { e.preventDefault(); readScroll(k, e.code !== 'ArrowUp' && e.code !== 'ArrowDown'); return; }
+        if (e.code === 'Home' || e.code === 'End') { e.preventDefault(); $('viewport').scrollTo({ top: e.code === 'Home' ? 0 : $('viewport').scrollHeight, behavior: 'smooth' }); return; }
+        if (e.code === 'KeyR') return;   // no syncing without a recording
       }
       switch (e.code) {
         case 'Space': e.preventDefault(); togglePlay(); break;
@@ -1038,9 +1112,11 @@
     }));
     toast('This video can’t be embedded, so it’s playing from the YouTube page in the background. Turn on “Show video” to see it.', 6000);
   }
+  const reading = () => !!S.reading;
   function loadPlayer() {
     const token = ++loadToken;
     dropPlayer();
+    if (reading()) return;   // reading mode: just the text
     if (item.audio) {
       // a front end with no local server (the TV) plays the recordings straight from GitHub
       // (a front end can also pick each recording's address itself: the Android app plays its saved copy,
@@ -1172,7 +1248,7 @@
     loadPlayer();
     setTimeout(() => { keptNotice = false; }, 0);
     const part = syncedCount();
-    if (part && !keptNotice) setTimeout(() => toast(`Partly synced (${part} of ${seq.length} lines). Press R or ⚙ → Resume sync to carry on.`, 6000), 800);
+    if (part && !keptNotice && !reading()) setTimeout(() => toast(`Partly synced (${part} of ${seq.length} lines). Press R or ⚙ → Resume sync to carry on.`, 6000), 800);
     notifyChange();
   }
 
@@ -1183,6 +1259,7 @@
   function notifyChange() { watchers.forEach((fn) => { try { fn(); } catch (e) { /* a front end's problem */ } }); }
   window.SlokamApp = {
     viewerOpen, closeViewer,
+    reading, readScroll, seekVerse,
     // what's playing, for media controls outside the page
     now: () => (!item ? null : {
       id: item.id, n: item.n, name: nativeName(item), iast: item.iast,
@@ -1244,6 +1321,7 @@
     }
     bind();
     applyShuffle();
+    applyReading(false);
     selectSlokam(S.current || DEFAULT_ID);
     requestAnimationFrame(tick);
   })();

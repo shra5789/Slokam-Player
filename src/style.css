@@ -336,3 +336,20 @@ body.fullscreen .info-btn { min-width: 26px; width: 26px; height: 26px; line-hei
 .info-rows dd { margin: 0; }
 body.fullscreen .info-card { inset: 70px auto 70px 50%; transform: translateX(-50%); width: min(560px, 92vw); }
 body.compact .info-card { display: none !important; }
+
+/* ---------- reading mode: just the text, all in white, scrolled by hand (or ↑ ↓) ---------- */
+body.reading .controls, body.reading #pillPlay, body.reading #btnSync, body.reading #btnReset,
+body.reading #timingNote, body.reading #audioRow, body.reading label:has(#optLoop) { display: none !important; }
+body.reading .lines { padding: 6% 0 30%; }
+body.reading .line, body.reading .line.past, body.reading .line.active { color: #fff; transform: none; cursor: default; }
+body.reading .line .txt, body.reading .line .sub { color: #fff; background: none; }
+body.reading .line:hover { background: none; }
+body.reading .viewport { scroll-behavior: smooth; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+body.reading .reading-row { color: #f08a24; }
+body.reading .viewport { -webkit-mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%); }
+
+/* seeking: the ślōka / pāsuram under the dot, in a bubble above it */
+.seek-tip { position: absolute; bottom: 16px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: 3px 9px; border-radius: 7px; font: 600 12px var(--tamil); color: #1a1208; background: var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,.45); z-index: 5; }
+.seek-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
