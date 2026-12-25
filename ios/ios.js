@@ -34,6 +34,10 @@
   const isIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isIOS = isIPad || /iPhone|iPod/.test(ua);
   const device = isIPad ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : 'device';
+  // An Android phone opening the website: Settings offers the Android app (an APK, built from claude/android
+  // and published as the android-latest release) with how to install it, as it shows iOS how to add the site
+  const isAndroid = !isIOS && /Android/i.test(ua);
+  const APK_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk';
   const standalone = navigator.standalone === true
     || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   document.documentElement.classList.toggle('ios-standalone', standalone);
@@ -314,12 +318,14 @@
     try {
       if (navigator.storage && navigator.storage.estimate) {
         const est = await navigator.storage.estimate();
-        if (est.quota) text += ` iOS lets this app use up to ${(est.quota / 1073741824).toFixed(1)} GB.`;
+        if (est.quota) text += ` ${isAndroid ? 'Chrome' : 'iOS'} lets this ${isAndroid ? 'site' : 'app'} use up to ${(est.quota / 1073741824).toFixed(1)} GB.`;
       }
     } catch (e) { /* not offered */ }
-    text += standalone
-      ? ' iOS keeps them while the app is on your Home Screen, but may clear them if the device runs very low on storage.'
-      : ' Add the app to your Home Screen first: iOS clears what a website saves after a few weeks unused, but keeps a Home Screen app’s.';
+    text += isAndroid
+      ? ' The browser may clear what a website saves if the phone runs low on space; the Android app (above) keeps them until it’s uninstalled.'
+      : standalone
+        ? ' iOS keeps them while the app is on your Home Screen, but may clear them if the device runs very low on storage.'
+        : ' Add the app to your Home Screen first: iOS clears what a website saves after a few weeks unused, but keeps a Home Screen app’s.';
     storageNote(text);
     const clear = $('iosClear');
     if (clear) clear.classList.toggle('ios-hidden', !audio.saved.size);
@@ -397,6 +403,22 @@
       how.className = 'ios-install';
       how.innerHTML = '<b>Install</b><span>In Safari, tap <span class="ios-share" aria-label="Share"></span> Share, then <b>Add to Home Screen</b>. '
         + 'It then opens full screen, like an app, and keeps the recordings you save.</span>';
+      $('sheet').querySelector('.sheet-head').after(how);
+    }
+    if (isAndroid) {
+      const how = document.createElement('div');
+      how.className = 'ios-install and-install';
+      how.innerHTML = '<b>Get the Android app</b>'
+        + '<span>It plays on with the screen off, with controls on the lock screen, and keeps the recordings you save.</span>'
+        + '<a class="pill-btn accent and-get" href="' + APK_URL + '">Download the app (APK, about 6 MB)</a>'
+        + '<ol>'
+        + '<li>Tap <b>Download</b>. If Chrome says the file may be harmful, tap <b>Download anyway</b>.</li>'
+        + '<li>Open the downloaded file (from the notification, or <b>Files → Downloads</b>).</li>'
+        + '<li>If Android asks, tap <b>Settings</b>, turn on <b>Allow from this source</b>, go back, and tap <b>Install</b>.</li>'
+        + '<li>If Play Protect warns, tap <b>More details → Install anyway</b>.</li>'
+        + '<li>Open <b>Slokam Player</b> from your apps.</li>'
+        + '</ol>'
+        + '<span class="and-note">To update later, uninstall the old app first, then install the new download.</span>';
       $('sheet').querySelector('.sheet-head').after(how);
     }
     // the Library's search: keep it above the keyboard, and let a finger scrolling the results put the
