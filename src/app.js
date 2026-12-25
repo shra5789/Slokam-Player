@@ -442,8 +442,12 @@
     const tip = $('seekTip');
     tip.textContent = text || (v ? v.name : '');
     tip.lang = item.lang;
-    tip.style.left = (100 * frac).toFixed(2) + '%';
     tip.classList.toggle('hidden', !tip.textContent);
+    // over the dot, but kept inside the window at either end of the line
+    const bar = $('progress').getBoundingClientRect(), w = tip.offsetWidth, x = bar.left + frac * bar.width;
+    const cx = Math.max(w / 2 + 4, Math.min(window.innerWidth - w / 2 - 4, x));
+    tip.style.left = (cx - bar.left) + 'px';
+    tip.style.setProperty('--arrow', (x - cx) + 'px');
   }
   let seekTipTimer;
   function hideSeekTip(ms) { clearTimeout(seekTipTimer); seekTipTimer = setTimeout(() => $('seekTip').classList.add('hidden'), ms || 0); }
@@ -554,7 +558,8 @@
     entry = -2; activeLine = -2; setEntry(-1);
     lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
     $('viewport').scrollTop = 0;
-    toast(on ? 'Reading mode: text only. Scroll or swipe, or use ↑ ↓.' : 'Reading mode off.', 3500);
+    const touch = !document.body.classList.contains('tv') && window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    toast(on ? (touch ? 'Reading mode: text only. Swipe to scroll.' : 'Reading mode: text only. Scroll, or use ↑ ↓.') : 'Reading mode off.', 3500);
   }
   // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
   function readScroll(d, page) {
