@@ -405,6 +405,7 @@
   }
   function togglePlay() { if (!player) return; player.playing() ? player.pause() : player.play(); setTimeout(updatePlayButtons, 50); }
   function jumpLine(d) {
+    if (reading()) return readScroll(d);   // reading mode: the text just scrolls
     if (!player) return;
     const base = entry < 0 ? -1 : entry;
     const target = Math.max(0, Math.min(times.length - 1, base + d));
@@ -495,6 +496,25 @@
   }
 
   // ---------- settings sheet ----------
+  // ---------- reading mode: just the text, all in white, scrolled by hand ----------
+  function applyReading(changed) {
+    const on = reading();
+    document.body.classList.toggle('reading', on);
+    if (!item || !changed) return;
+    if (sync) finishSync(true);
+    autoplay = false;
+    loadPlayer();                          // off: load the recording again (paused); on: drop it
+    entry = -2; activeLine = -2; setEntry(-1);
+    lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
+    $('viewport').scrollTop = 0;
+    toast(on ? 'Reading mode: text only. Scroll or swipe, or use ↑ ↓.' : 'Reading mode off.', 3500);
+  }
+  // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
+  function readScroll(d, page) {
+    const v = $('viewport');
+    v.scrollBy({ top: d * (page ? v.clientHeight * 0.85 : Math.max(60, v.clientHeight * 0.3)), behavior: 'smooth' });
+  }
+
   function applyLook() {
     document.documentElement.style.setProperty('--bg-a', S.opacity);
     document.documentElement.style.setProperty('--scale', S.font);
@@ -544,7 +564,7 @@
   function openSheet() {
     updateAudioRow();
     closeLibrary(); closeInfo();
-    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
+    $('optOpacity').value = S.opacity; $('optFont').value = S.font; $('optLoop').checked = !!S.loop; $('optReading').checked = reading(); $('optAnadhyayanam').checked = !!S.anadhyayanam; $('optMargazhi').checked = !!S.margazhi;
     $('margazhiRow').classList.toggle('hidden', !S.anadhyayanam);
     updateTimingNote();
     $('sheet').classList.remove('hidden');
@@ -881,6 +901,7 @@
       };
     });
     $('optLoop').onchange = (e) => { save({ loop: e.target.checked }); applyLook(); };
+    $('optReading').onchange = (e) => { save({ reading: e.target.checked }); applyReading(true); e.target.blur(); };
     if (window.widget && window.widget.audio) {
       window.widget.audio.onProgress((p) => {
         $('audioState').textContent = `Downloading… ${p.saved} of ${p.total} recordings are on this computer.`;
@@ -957,6 +978,12 @@
         else if (e.code === 'Escape') finishSync();
         return;
       }
+      if (reading()) {
+        const k = { ArrowUp: -1, ArrowDown: 1, PageUp: -1, PageDown: 1, Space: e.shiftKey ? -1 : 1 }[e.code];
+        if (k) { e.preventDefault(); readScroll(k, e.code !== 'ArrowUp' && e.code !== 'ArrowDown'); return; }
+        if (e.code === 'Home' || e.code === 'End') { e.preventDefault(); $('viewport').scrollTo({ top: e.code === 'Home' ? 0 : $('viewport').scrollHeight, behavior: 'smooth' }); return; }
+        if (e.code === 'KeyR') return;   // no syncing without a recording
+      }
       switch (e.code) {
         case 'Space': e.preventDefault(); togglePlay(); break;
         case 'ArrowUp': e.preventDefault(); jumpLine(-1); break;
@@ -1019,9 +1046,11 @@
     }));
     toast('This video can’t be embedded, so it’s playing from the YouTube page in the background. Turn on “Show video” to see it.', 6000);
   }
+  const reading = () => !!S.reading;
   function loadPlayer() {
     const token = ++loadToken;
     dropPlayer();
+    if (reading()) return;   // reading mode: just the text
     if (item.audio) {
       // a front end with no local server (the TV) plays the recordings straight from GitHub
       const url = (u) => (window.SLOKAM_AUDIO_STREAM && window.SLOKAM_AUDIO_REMOTE && /^audio\//.test(u) ? window.SLOKAM_AUDIO_REMOTE + u.slice(6) : u);
@@ -1150,7 +1179,7 @@
     loadPlayer();
     setTimeout(() => { keptNotice = false; }, 0);
     const part = syncedCount();
-    if (part && !keptNotice) setTimeout(() => toast(`Partly synced (${part} of ${seq.length} lines). Press R or ⚙ → Resume sync to carry on.`, 6000), 800);
+    if (part && !keptNotice && !reading()) setTimeout(() => toast(`Partly synced (${part} of ${seq.length} lines). Press R or ⚙ → Resume sync to carry on.`, 6000), 800);
   }
 
   // ---------- a handle for other front ends ----------
@@ -1158,6 +1187,7 @@
   // doesn't use them.
   window.SlokamApp = {
     viewerOpen, closeViewer,
+    reading, readScroll,
     playing: () => !!(player && player.playing()),
     togglePlay, jumpLine, prevTrack, nextTrack: () => nextTrack(),
     play: () => { if (player && !player.playing()) togglePlay(); },
@@ -1205,6 +1235,7 @@
     }
     bind();
     applyShuffle();
+    applyReading(false);
     selectSlokam(S.current || DEFAULT_ID);
     requestAnimationFrame(tick);
   })();

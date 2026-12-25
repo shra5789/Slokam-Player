@@ -134,7 +134,8 @@ window.SLOKAM_SYNCED_WINS = true;
       return focusEl(cur || $('libList').querySelector('.lib-item:not(:disabled)') || $('btnLibClose'));
     }
     if (s) return focusEl(focusables(s).filter(function (el) { return el.id !== 'btnSheetClose'; })[0] || $('btnSheetClose'));
-    focusEl(opener && shown(opener) ? opener : $('btnPlay'));
+    var reading = document.body.classList.contains('reading');   // no player controls: the header
+    focusEl(opener && shown(opener) ? opener : reading ? $('btnLibrary') : $('btnPlay'));
   }
   // after a key: a sheet that just opened gets the focus, one that just closed gives it back
   var lastScope = null;
@@ -208,6 +209,8 @@ window.SLOKAM_SYNCED_WINS = true;
       else if (k === 'ArrowUp' && document.activeElement.id === 'btnInfoClose') sheet.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    // reading mode, nothing open: ↑ ↓ scroll the text (← → move along the header)
+    if (!sheet && A && A.reading && A.reading() && (k === 'ArrowUp' || k === 'ArrowDown')) { A.readScroll(k === 'ArrowDown' ? 1 : -1); return; }
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && el) {
       var d = k === 'ArrowRight' ? 1 : -1;
       if (el.type === 'range') return stepRange(el, d);
