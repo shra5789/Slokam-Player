@@ -71,7 +71,10 @@
   // Anadhyayanam mode: the Divya Prabandhams aren't recited then, so they can't be played.
   // Mārgaḻi mode (only with Anadhyayanam on) lets Tiruppāvai and Tiruppaḷḷiyezucci through.
   const MARGAZHI = ['tiruppavai', 'tiruppalliyezucci'];
-  const isOff = (it) => !!S.anadhyayanam && it.cat.id === 'divya' && !(S.margazhi && MARGAZHI.includes(it.id));
+  // A front end can block more works by itself (window.SLOKAM_IS_OFF(it): a short reason, or false).
+  // Only the owner's Google TV build does (android/tv-sunset.js); nothing else defines it.
+  const extraOff = (it) => (typeof window.SLOKAM_IS_OFF === 'function' && window.SLOKAM_IS_OFF(it)) || false;
+  const isOff = (it) => (!!S.anadhyayanam && it.cat.id === 'divya' && !(S.margazhi && MARGAZHI.includes(it.id))) || !!extraOff(it);
   const canPlay = (it) => !!it && it.available && !isOff(it);
 
   // settings live in the Electron main process; fall back to localStorage when opened in a plain browser
@@ -646,14 +649,14 @@
         const b = document.createElement('button'); b.dataset.id = it.id;
         b.className = 'lib-item' + (it.available ? '' : ' soon') + (isOff(it) ? ' off' : '') + (item && it.id === item.id ? ' current' : '');
         b.disabled = !canPlay(it);
-        if (isOff(it)) b.title = 'Anadhyayanam mode is on (⚙ Settings)';
+        if (isOff(it)) b.title = extraOff(it) || 'Anadhyayanam mode is on (⚙ Settings)';
         const [m, s] = [nativeName(it), primary(it) === 'lat' ? it.native : it.iast];
         b.innerHTML = '<span class="lib-n"></span><span class="lib-names"><span class="lib-main"></span><span class="lib-sub"></span></span><span class="lib-tag"></span>';
         b.querySelector('.lib-n').textContent = it.n;
         b.querySelector('.lib-main').textContent = m;
         b.querySelector('.lib-sub').textContent = s;
         b.querySelector('.lib-main').lang = nativeLang(it);
-        b.querySelector('.lib-tag').textContent = !it.available ? 'soon' : isOff(it) ? '' : (item && it.id === item.id ? '♪' : '');
+        b.querySelector('.lib-tag').textContent = !it.available ? 'soon' : isOff(it) ? (extraOff(it) || '') : (item && it.id === item.id ? '♪' : '');
         const st = isSynced(it);
         if (st) {
           const ok = document.createElement('span');
