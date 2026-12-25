@@ -440,7 +440,48 @@
     $('libSearch').setAttribute('enterkeyhint', 'search');
     $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
     keepSeekTipInside();
+    installHint();
     wire();
+  }
+
+  // On the website in a phone's browser (not the Home Screen web app, and never in the Android app, which
+  // doesn't load this file): a bouncing arrow under the ⚙ button, "Add to Home Screen!" on an iPhone or iPad
+  // and "Install the App!" on Android, pointing at the install guide in Settings. It goes for good once ⚙
+  // has been tapped.
+  function installHint() {
+    const KEY = 'slokamInstallHintSeen';
+    let seen = false;
+    try { seen = localStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked: show it */ }
+    if (standalone || seen || !(isIOS || isAndroid)) return;
+    const gear = $('btnSettings');
+    const hint = document.createElement('div');
+    hint.className = 'install-hint';
+    hint.setAttribute('role', 'note');
+    hint.innerHTML = '<span class="install-hint-arrow" aria-hidden="true"></span><span class="install-hint-text"></span>';
+    hint.querySelector('.install-hint-text').textContent = isAndroid ? 'Install the App!' : 'Add to Home Screen!';
+    $('panel').appendChild(hint);
+    // under the gear, its arrow on the gear's centre, the label kept inside the screen
+    const place = () => {
+      const g = gear.getBoundingClientRect(), p = $('panel').getBoundingClientRect();
+      if (!g.width) { hint.style.visibility = 'hidden'; return; }
+      hint.style.visibility = '';
+      const cx = g.left + g.width / 2 - p.left, w = hint.offsetWidth;
+      const left = Math.max(10, Math.min(p.width - w - 10, cx - w / 2));
+      hint.style.left = left + 'px';
+      hint.style.top = (g.bottom - p.top + 6) + 'px';
+      hint.style.setProperty('--arrow-x', (cx - left) + 'px');
+    };
+    place();
+    requestAnimationFrame(place);
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', () => setTimeout(place, 300));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    const done = () => {
+      try { localStorage.setItem(KEY, '1'); } catch (e) { /* it just comes back next visit */ }
+      hint.remove();
+      window.removeEventListener('resize', place);
+    };
+    gear.addEventListener('click', done, { once: true });
   }
 
   // The verse bubble over the seek dot (src/app.js) is centred on the dot: near either end of the bar a long

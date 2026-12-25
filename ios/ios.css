@@ -107,6 +107,17 @@ body.ios .ios-install > b { color: var(--accent); }
 body.ios .and-install ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 body.ios .and-install .and-get { align-self: flex-start; margin-top: 6px; text-decoration: none; font-size: 15px; padding: 9px 16px; }
 body.ios .and-install .and-note { font-size: 12.5px; opacity: .75; }
+/* the website in a phone's browser: a bouncing "Install the App!" / "Add to Home Screen!" arrow under ⚙.
+   Above the lyrics, below the sheets (which open over it) */
+.install-hint { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: flex-start;
+                pointer-events: none; animation: install-hint-bounce 1.1s ease-in-out infinite; }
+.install-hint-arrow { width: 0; height: 0; margin-left: calc(var(--arrow-x, 20px) - 9px);
+                      border: 9px solid transparent; border-top: 0; border-bottom: 12px solid var(--accent);
+                      filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, .25)); }
+.install-hint-text { padding: 7px 13px; border-radius: 10px; white-space: nowrap; font: 700 15px var(--latin);
+                     color: #1a1208; background: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+@keyframes install-hint-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+@media (prefers-reduced-motion: reduce) { .install-hint { animation: none; } }
 /* the Share icon: a box with an arrow out of the top */
 .ios-share { display: inline-block; width: 13px; height: 16px; vertical-align: -2px; margin: 0 2px; position: relative;
              border: 1.6px solid currentColor; border-top: 0; border-radius: 0 0 2px 2px; transform: translateY(2px); }
