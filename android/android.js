@@ -220,6 +220,8 @@
   const openSheet = () => ['library', 'sheet', 'infoCard'].map($).find((el) => el && !el.classList.contains('hidden')) || null;
   if (App) {
     App.addListener('backButton', () => {
+      const A = app();
+      if (A && A.viewerOpen && A.viewerOpen()) { A.closeViewer(); return; }   // a full-screen picture first
       const s = openSheet();
       if (s) $(CLOSERS[s.id]).click();
       else App.minimizeApp();   // like a music app: Back leaves it playing in the background

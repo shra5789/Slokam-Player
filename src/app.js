@@ -668,6 +668,7 @@
     const figs = el('div', 'info-figs');
     (info.images || []).forEach((im) => {
       const fig = el('figure', 'info-fig');
+      fig.tabIndex = 0; fig.dataset.tvFocus = ''; fig.setAttribute('role', 'button'); fig.setAttribute('aria-label', `Open picture: ${im.alt || ''}`);
       const img = el('img'); img.src = im.src; img.alt = im.alt || ''; img.loading = 'lazy';
       img.onerror = () => { const f = fig.parentNode; fig.remove(); if (f && !f.children.length) f.remove(); };   // offline: leave it out
       fig.appendChild(img);
@@ -694,7 +695,105 @@
     $('infoCard').classList.remove('hidden');
     $('infoCard').scrollTop = 0;
   }
-  function closeInfo() { $('infoCard').classList.add('hidden'); }
+  function closeInfo() { closeViewer(); $('infoCard').classList.add('hidden'); }
+
+  // ---------- a card picture, full screen: pinch, double-tap / double-click or the wheel to zoom, drag to look around ----------
+  let viewer = null;
+  const viewerOpen = () => !!viewer;
+  // a larger Wikimedia Commons thumbnail than the card's (…/500px-name.jpg → …/1280px-name.jpg)
+  const largerImage = (src) => (/upload\.wikimedia\.org\/.+\/thumb\//.test(src) ? src.replace(/\/\d+px-([^/]+)$/, '/1280px-$1') : src);
+  function closeViewer() {
+    if (!viewer) return;
+    const back = viewer.opener; viewer.remove(); viewer = null;
+    document.removeEventListener('keydown', viewerKey, true);
+    if (back && back.isConnected) back.focus();
+  }
+  function viewerKey(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); closeViewer(); } }
+  function openViewer(fig) {
+    const img = fig.querySelector('img');
+    if (!img || !img.naturalWidth) return;
+    closeViewer();
+    viewer = el('div', 'img-viewer nodrag'); viewer.opener = fig;
+    viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-label', 'Picture');
+    const stage = el('div', 'img-viewer-stage');
+    const big = el('img'); big.alt = img.alt || '';
+    big.src = img.currentSrc || img.src;                       // what's already loaded, at once
+    const hi = largerImage(img.src);
+    if (hi !== big.src) { const pre = new Image(); pre.onload = () => { if (big.isConnected) big.src = hi; }; pre.src = hi; }
+    const tv = document.body.classList.contains('tv');
+    const hint = el('div', 'img-viewer-hint', tv ? '' : matchMedia('(pointer: coarse)').matches ? 'Pinch or double-tap to zoom' : 'Scroll or double-click to zoom; drag to look around');
+    stage.append(big, hint);
+    const x = el('button', 'img-viewer-close icon', '×'); x.id = 'btnViewerClose'; x.setAttribute('aria-label', 'Close'); x.onclick = closeViewer;
+    const cap = el('div', 'img-viewer-cap');
+    const fc = fig.querySelector('figcaption');
+    if (fc) cap.innerHTML = fc.innerHTML; else cap.hidden = true;
+    viewer.append(x, stage, cap);
+    document.body.appendChild(viewer);
+    document.addEventListener('keydown', viewerKey, true);
+    x.focus();
+    setTimeout(() => { hint.style.opacity = '0'; }, 2500);
+    if (!tv) viewerGestures(stage, big);
+  }
+  function viewerGestures(stage, img) {
+    let s = 1, tx = 0, ty = 0, start = null, lastTap = null, moved = false;
+    const pts = new Map();
+    const W = () => stage.clientWidth, H = () => stage.clientHeight;
+    // keep the picture itself (not its letterboxed box) in view: centred along a side where it's smaller
+    // than the screen, and never dragged past its own edges where it's bigger
+    const clamp = () => {
+      s = Math.min(6, Math.max(1, s));
+      if (s === 1) { tx = 0; ty = 0; return; }
+      const bw = W(), bh = H(), r = (img.naturalWidth || bw) / (img.naturalHeight || bh);
+      const w = Math.min(bw, bh * r), h = w / r, ox = (bw - w) / 2, oy = (bh - h) / 2;
+      const fit = (t, o, len, box) => (len * s <= box ? (box - len * s) / 2 - o * s : Math.min(-o * s, Math.max(box - (o + len) * s, t)));
+      tx = fit(tx, ox, w, bw); ty = fit(ty, oy, h, bh);
+    };
+    const apply = (anim) => { img.classList.toggle('anim', !!anim); img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; };
+    const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const zoomAt = (ns, p) => { tx = p.x - (p.x - tx) * (ns / s); ty = p.y - (p.y - ty) * (ns / s); s = ns; };
+    function begin() {
+      const ps = [...pts.values()];
+      if (ps.length >= 2) { const [a, b] = ps; start = { s, tx, ty, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; }
+      else if (ps.length === 1) start = { s, tx, ty, p: ps[0] };
+      else start = null;
+    }
+    stage.addEventListener('pointerdown', (e) => {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* a made-up pointer */ }
+      pts.set(e.pointerId, local(e)); if (pts.size === 1) moved = false; begin();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !start) return;
+      pts.set(e.pointerId, local(e));
+      const ps = [...pts.values()];
+      if (ps.length >= 2 && start.d) {
+        const [a, b] = ps, d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        const ns = Math.min(6, Math.max(1, start.s * d / start.d));
+        tx = m.x - (start.m.x - start.tx) * (ns / start.s); ty = m.y - (start.m.y - start.ty) * (ns / start.s);
+        s = ns; moved = true; clamp(); apply(false);
+      } else if (ps.length === 1 && start.p) {
+        const dx = ps[0].x - start.p.x, dy = ps[0].y - start.p.y;
+        if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+        if (s > 1) { tx = start.tx + dx; ty = start.ty + dy; clamp(); apply(false); }
+      }
+    });
+    const end = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+      if (pts.size === 0 && !moved && e.type === 'pointerup') {
+        const now = Date.now();   // a double tap / double click zooms in on that spot, or back out
+        if (lastTap && now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+          if (s > 1) { s = 1; tx = 0; ty = 0; } else zoomAt(2.5, p);
+          clamp(); apply(true); lastTap = null;
+        } else lastTap = { t: now, x: p.x, y: p.y };
+      }
+      begin();
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.min(6, Math.max(1, s * Math.exp(-e.deltaY / 300))), local(e)); clamp(); apply(false); }, { passive: false });
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => stage.addEventListener(t, (e) => e.preventDefault()));   // Safari's own pinch
+    apply(false);
+  }
 
   // a work you've synced by hand: timings saved for the current revision of its text
   function isSynced(it) {
@@ -749,6 +848,11 @@
     $('btnLibrary').onclick = () => ($('library').classList.contains('hidden') ? openLibrary() : closeLibrary());
     $('btnInfo').onclick = () => ($('infoCard').classList.contains('hidden') ? openInfo() : closeInfo());
     $('btnInfoClose').onclick = closeInfo;
+    $('infoBody').addEventListener('click', (e) => { const f = e.target.closest && e.target.closest('.info-fig'); if (f) openViewer(f); });
+    $('infoBody').addEventListener('keydown', (e) => {
+      const f = e.target.closest && e.target.closest('.info-fig');
+      if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openViewer(f); }
+    });
     $('btnLibClose').onclick = closeLibrary;
     $('libSearch').oninput = filterLibrary;
     $('libSearch').onkeydown = (e) => {
@@ -1056,7 +1160,7 @@
     $('slokaTitle').title = it.iast;   // applyLook → applyScript swaps these in Latin mode
     loadTimings();
     buildLines();
-    if (!$('infoCard').classList.contains('hidden')) buildInfo();   // the ⓘ card follows the work
+    if (!$('infoCard').classList.contains('hidden')) { closeViewer(); buildInfo(); }   // the ⓘ card follows the work
     entry = -2; activeLine = -2;
     setEntry(-1);
     $('viewport').scrollTop = 0;
@@ -1089,6 +1193,7 @@
       player.seek(Math.max(0, Math.min(t, player.duration() - 0.5)));
       userScrollUntil = 0; entry = -2;
     },
+    viewerOpen, closeViewer,
     playing: () => !!(player && player.playing()),
     togglePlay, jumpLine, prevTrack, nextTrack: () => nextTrack(),
     play: () => { if (player && !player.playing()) togglePlay(); },
