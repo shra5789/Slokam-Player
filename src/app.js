@@ -441,6 +441,7 @@
   const verseAtTime = (t) => verseAt(entryAt(t)) || verseAt(0) && { ...verseAt(0), start: 0 };
   function showSeekTip(frac, text) {
     if (!player || !times.length) return;
+    clearTimeout(seekTipTimer);
     const v = text ? null : verseAtTime(frac * player.duration());
     const tip = $('seekTip');
     tip.textContent = text || (v ? v.name : '');
@@ -1013,7 +1014,11 @@
       bar.setPointerCapture(e.pointerId);
       dragFrac = fracAt(e); bar.classList.add('dragging');
     });
-    bar.addEventListener('pointermove', (e) => { if (dragFrac != null) { dragFrac = fracAt(e); showSeekTip(dragFrac); } });
+    bar.addEventListener('pointermove', (e) => {
+      if (dragFrac != null) { dragFrac = fracAt(e); showSeekTip(dragFrac); }
+      else if (e.pointerType === 'mouse' && !sync) showSeekTip(fracAt(e));   // hovering: which verse is here
+    });
+    bar.addEventListener('pointerleave', () => { if (dragFrac == null) hideSeekTip(); });
     bar.addEventListener('pointerdown', () => { if (dragFrac != null) showSeekTip(dragFrac); });
     const endDrag = (e) => {
       if (dragFrac == null) return;
