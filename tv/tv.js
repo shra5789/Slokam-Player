@@ -214,7 +214,7 @@ window.SLOKAM_SYNCED_WINS = true;
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && el) {
       var d = k === 'ArrowRight' ? 1 : -1;
       if (el.type === 'range') return stepRange(el, d);
-      if (el.id === 'progress') { if (A) A.seekBy(10 * d); return; }
+      if (el.id === 'progress') { if (A) A.seekVerse(d); return; }   // verse by verse
     }
     move(k);
   }, true);

@@ -415,6 +415,46 @@
     setEntry(e); // update now so quick repeated presses keep stepping
   }
 
+  // ---------- seeking by verse ----------
+  // The verse (ślōka / pāsuram / taniyan) recited at time t: its name and the time its first line
+  // starts. A verse chanted again is its own stretch: walking back stops where an earlier pass ends.
+  function verseAt(e) {
+    if (e < 0 || e >= seq.length) return null;
+    const v = T.lines[seq[e]].v;
+    let a = e;
+    while (a > 0 && T.lines[seq[a - 1]].v === v && seq[a - 1] < seq[a]) a--;
+    let b = e;
+    while (b + 1 < seq.length && T.lines[seq[b + 1]].v === v && seq[b + 1] > seq[b]) b++;
+    const name = L(T.labels && T.labels[v]) || `${L(T.verseWord)} ${shownNum(v)}`.trim();
+    return { e: a, last: b, v, start: t0(a), name: name + (chantedAgain(v) && isRepeat(a) ? ` ${REPEAT_MARK}` : '') };
+  }
+  const verseAtTime = (t) => verseAt(entryAt(t)) || verseAt(0) && { ...verseAt(0), start: 0 };
+  function showSeekTip(frac, text) {
+    if (!player || !times.length) return;
+    const v = text ? null : verseAtTime(frac * player.duration());
+    const tip = $('seekTip');
+    tip.textContent = text || (v ? v.name : '');
+    tip.lang = item.lang;
+    tip.style.left = (100 * frac).toFixed(2) + '%';
+    tip.classList.toggle('hidden', !tip.textContent);
+  }
+  let seekTipTimer;
+  function hideSeekTip(ms) { clearTimeout(seekTipTimer); seekTipTimer = setTimeout(() => $('seekTip').classList.add('hidden'), ms || 0); }
+  // the next / previous verse's start (TV remotes: ← → on the seek line); "previous" goes to the
+  // start of the verse being recited if it's more than 2 s in
+  function seekVerse(d) {
+    if (!player || sync || !times.length) return;
+    const now = player.time(), cur = verseAtTime(now);
+    let target;
+    if (!cur || entryAt(now) < 0) target = d > 0 ? verseAt(0) : null;
+    else if (d > 0) target = verseAt(cur.last + 1);
+    else target = now - cur.start > 2 ? cur : verseAt(cur.e - 1) || cur;
+    const t = target ? target.start : 0;
+    player.seek(t + 0.01); entry = -2; userScrollUntil = 0;
+    showSeekTip(player.duration() ? t / player.duration() : 0, target ? target.name : '');
+    hideSeekTip(1500);
+  }
+
   // ---------- sync mode ----------
   // Walks the timeline in playback order (repeats included). Space marks the start of the
   // highlighted line; S skips it if the recording doesn't actually say it there.
@@ -957,12 +997,19 @@
       bar.setPointerCapture(e.pointerId);
       dragFrac = fracAt(e); bar.classList.add('dragging');
     });
-    bar.addEventListener('pointermove', (e) => { if (dragFrac != null) dragFrac = fracAt(e); });
+    bar.addEventListener('pointermove', (e) => { if (dragFrac != null) { dragFrac = fracAt(e); showSeekTip(dragFrac); } });
+    bar.addEventListener('pointerdown', () => { if (dragFrac != null) showSeekTip(dragFrac); });
     const endDrag = (e) => {
       if (dragFrac == null) return;
       const f = e.type === 'pointerup' ? fracAt(e) : dragFrac;
       dragFrac = null; bar.classList.remove('dragging');
-      if (player) player.seek(f * player.duration());
+      hideSeekTip();
+      if (!player) return;
+      if (sync || e.type !== 'pointerup') { player.seek(f * player.duration()); userScrollUntil = 0; return; }
+      // to the very start of the ślōka / pāsuram under the dot, and play from there
+      const v = verseAtTime(f * player.duration());
+      player.seek(v ? v.start + 0.01 : 0); entry = -2;
+      if (!player.playing()) togglePlay();
       userScrollUntil = 0;
     };
     bar.addEventListener('pointerup', endDrag);
@@ -1187,7 +1234,7 @@
   // doesn't use them.
   window.SlokamApp = {
     viewerOpen, closeViewer,
-    reading, readScroll,
+    reading, readScroll, seekVerse,
     playing: () => !!(player && player.playing()),
     togglePlay, jumpLine, prevTrack, nextTrack: () => nextTrack(),
     play: () => { if (player && !player.playing()) togglePlay(); },

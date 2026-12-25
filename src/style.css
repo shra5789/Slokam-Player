@@ -347,3 +347,9 @@ body.reading .line:hover { background: none; }
 body.reading .viewport { scroll-behavior: smooth; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 body.reading .reading-row { color: #f08a24; }
 body.reading .viewport { -webkit-mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 4%, #000 92%, transparent 100%); }
+
+/* seeking: the ślōka / pāsuram under the dot, in a bubble above it */
+.seek-tip { position: absolute; bottom: 16px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: 3px 9px; border-radius: 7px; font: 600 12px var(--tamil); color: #1a1208; background: var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,.45); z-index: 5; }
+.seek-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
