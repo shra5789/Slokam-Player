@@ -84,6 +84,7 @@ window.SLOKAM_SYNCED_WINS = true;
   // ---------- focus ----------
   var SELECT = 'button, input, [data-tv-focus]';
   function openSheet() {
+    var v = document.querySelector('.img-viewer'); if (v) return v;   // a card picture, full screen
     if (!$('infoCard').classList.contains('hidden')) return $('infoCard');
     if (!$('library').classList.contains('hidden')) return $('library');
     if (!$('sheet').classList.contains('hidden')) return $('sheet');
@@ -148,6 +149,8 @@ window.SLOKAM_SYNCED_WINS = true;
   var lastScope = null;
   function settle() {
     var s = openSheet();
+    // back from a full-screen picture: stay on the picture it was opened from
+    if (s !== lastScope && lastScope && lastScope.classList && lastScope.classList.contains('img-viewer') && s && s.contains(document.activeElement)) { lastScope = s; return; }
     if (s !== lastScope) {
       if (s && !lastScope) opener = document.activeElement;
       lastScope = s;
@@ -205,7 +208,8 @@ window.SLOKAM_SYNCED_WINS = true;
   function back() {
     wake();
     var sheet = openSheet();
-    if (sheet) { (sheet.id === 'library' ? $('btnLibClose') : sheet.id === 'infoCard' ? $('btnInfoClose') : $('btnSheetClose')).click(); settle(); }
+    if (sheet && sheet.classList.contains('img-viewer')) { app().closeViewer(); settle(); }   // a picture full screen
+    else if (sheet) { (sheet.id === 'library' ? $('btnLibClose') : sheet.id === 'infoCard' ? $('btnInfoClose') : $('btnSheetClose')).click(); settle(); }
     else exitApp();
   }
   // for android.js: Back arrives there (Capacitor's backButton), and a play / pause the page already
@@ -237,8 +241,14 @@ window.SLOKAM_SYNCED_WINS = true;
     e.preventDefault();
     if (wake()) return;   // the first press only brings the controls back
     if (k === 'Enter') { activate(el); setTimeout(settle, 0); return; }
-    // the ⓘ card has little to focus: ↑ ↓ scroll its text
-    if (sheet && sheet.id === 'infoCard' && (k === 'ArrowUp' || k === 'ArrowDown')) { sheet.scrollBy({ top: k === 'ArrowDown' ? 240 : -240, behavior: 'smooth' }); return; }
+    if (sheet && sheet.classList.contains('img-viewer')) return;   // a picture full screen: OK or Back close it
+    // the ⓘ card: ↑ ↓ step between × and its pictures, and scroll its text where there's nothing more to focus
+    if (sheet && sheet.id === 'infoCard' && (k === 'ArrowUp' || k === 'ArrowDown')) {
+      move(k);
+      if (document.activeElement === el) sheet.scrollBy({ top: k === 'ArrowDown' ? 240 : -240, behavior: 'smooth' });
+      else if (k === 'ArrowUp' && document.activeElement.id === 'btnInfoClose') sheet.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && el) {
       var d = k === 'ArrowRight' ? 1 : -1;
       if (el.type === 'range') return stepRange(el, d);
