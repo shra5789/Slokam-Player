@@ -141,25 +141,12 @@ body.ios .info-native { font-size: 22px; }
 body.ios .info-iast { font-size: 15px; }
 body.ios .info-title { padding-left: 12px; }
 body.ios .info-rows { font-size: 15.5px; line-height: 1.5; gap: 10px 14px; }
-/* each picture whole, at its own shape (not cropped to one box); tap to open it full screen */
-body.ios .info-figs { align-items: start; }
-body.ios .info-fig img { height: auto; max-height: none; object-fit: contain; object-position: center; cursor: zoom-in; }
-
-/* the picture viewer: full screen, pinch / double-tap to zoom, drag to look around */
-.ios-viewer { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column;
-  touch-action: none; -webkit-user-select: none; user-select: none; }
-.ios-viewer-stage { position: relative; flex: 1; overflow: hidden; }
-.ios-viewer-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-  transform-origin: 0 0; will-change: transform; -webkit-user-drag: none; }
-.ios-viewer-stage img.ios-anim { transition: transform .22s ease-out; }
-.ios-viewer-close { position: absolute; z-index: 1; top: calc(var(--ios-top) + 8px); right: calc(var(--ios-right) + 10px);
-  width: 44px; height: 44px; border: 0; border-radius: 50%; font-size: 26px; line-height: 44px; color: #fff;
-  background: rgba(40, 38, 46, .8); }
-.ios-viewer-cap { padding: 10px calc(var(--ios-right) + 18px) calc(var(--ios-bottom) + 12px) calc(var(--ios-left) + 18px);
-  font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, .85); background: rgba(0, 0, 0, .6); }
-.ios-viewer-cap .info-credit { opacity: .6; }
-.ios-viewer-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.55);
-  transition: opacity .6s; pointer-events: none; }
+/* the shared picture viewer (src/app.js): inside the safe areas, a 44 px close button, larger caption text */
+body.ios .img-viewer-close { top: calc(var(--ios-top) + 8px); right: calc(var(--ios-right) + 10px);
+  width: 44px; height: 44px; line-height: 44px; font-size: 26px; }
+body.ios .img-viewer-cap { padding: 10px calc(var(--ios-right) + 18px) calc(var(--ios-bottom) + 12px) calc(var(--ios-left) + 18px);
+  font-size: 13.5px; }
+body.ios .img-viewer-hint { font-size: 12.5px; }
 body.ios .info-fig figcaption { font-size: 12.5px; }
 @media (max-width: 380px) { body.ios .info-rows { grid-template-columns: 1fr; gap: 2px; } body.ios .info-rows dd { margin-bottom: 8px; } }
 
