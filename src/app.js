@@ -656,7 +656,7 @@
   function askReset(on) {
     $('resetConfirm').classList.toggle('hidden', !on);
     $('btnResetAll').classList.toggle('hidden', !!on);
-    if (on) $('btnResetNo').focus();
+    if (on) { $('btnResetNo').focus({ preventScroll: true }); $('resetConfirm').scrollIntoView({ block: 'nearest' }); }   // (it's at the very bottom of Settings)
   }
   function resetAllSettings() {
     const wasReading = reading(), wasOff = !!S.anadhyayanam;
