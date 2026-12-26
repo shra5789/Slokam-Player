@@ -45,6 +45,9 @@ body.tv .line:hover { background: transparent; }
 body.tv .line.past { color: rgba(var(--fg), .32); }
 body.tv .line { color: rgba(var(--fg), .5); }
 body.tv .line.active .txt, body.tv .line.active .sub { color: #fff; }
+body.tv .line .script-te { opacity: .5; }
+body.tv .line.past .script-te { opacity: .32; }
+body.tv .line.active .script-te { opacity: 1; }
 
 /* ---------- seek line and transport buttons ---------- */
 body.tv .tv-seekrow { display: flex; align-items: center; gap: 28px; width: 100%; max-width: 1500px; margin: 0 auto; padding: 8px 96px 0; }

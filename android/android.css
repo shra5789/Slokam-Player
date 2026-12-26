@@ -73,6 +73,10 @@ body.android .viewport { padding: 0 18px; touch-action: pan-y;
           mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
   /* the unfaded part, for src/app.js's scrollToLine: a tall line (several scripts) is kept within it */
   --lyrics-clear-top: .15; --lyrics-clear-bottom: .79; }
+/* a current line taller than all of that (several scripts at a large text size): thin fades, so it shows whole */
+body.android .viewport.tall-line { --lyrics-clear-top: .04; --lyrics-clear-bottom: .96;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 3%, #000 97%, transparent 100%);
+          mask-image: linear-gradient(transparent 0, #000 3%, #000 97%, transparent 100%); }
 body.android .lines { padding: 36vh 0 52vh; }
 body.android .line { font-size: calc(23px * var(--scale)); line-height: 1.4; padding: .22em .3em; border-radius: 10px; }
 body.android[data-cat="vedam"] .line { font-size: calc(22px * var(--scale)); line-height: 1.65; }
