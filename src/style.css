@@ -368,6 +368,7 @@ body.reading .viewport { -webkit-mask-image: linear-gradient(transparent 0, #000
                  background: rgba(220, 70, 60, .12); border: 1px solid rgba(220, 70, 60, .45); }
 .reset-confirm.hidden { display: none; }
 .pill-btn.danger { background: #c8443a; border-color: #c8443a; color: #fff; }
+
 /* ---------- Text size preview: the current line at the lyrics' size, while a finger is on the slider ---------- */
 .font-preview { position: fixed; z-index: 30; left: 12px; right: 12px; max-height: 55vh; overflow: hidden; pointer-events: none;
   padding: 8px 6px 10px; border-radius: 14px; background: rgb(14, 12, 18); border: 1px solid rgba(240, 179, 90, .55);
