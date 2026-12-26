@@ -362,3 +362,9 @@ body.reading .viewport { -webkit-mask-image: linear-gradient(transparent 0, #000
   padding: 3px 9px; border-radius: 7px; font: 600 12px var(--tamil); color: #1a1208; background: var(--accent);
   box-shadow: 0 2px 8px rgba(0,0,0,.45); z-index: 5; }
 .seek-tip::after { content: ""; position: absolute; left: calc(50% + var(--arrow, 0px)); bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+/* Reset all settings: the button, then a confirmation in its place */
+.reset-all { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 4px; flex-shrink: 0; }
+.reset-confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 8px; font-size: 13px; line-height: 1.4;
+                 background: rgba(220, 70, 60, .12); border: 1px solid rgba(220, 70, 60, .45); }
+.reset-confirm.hidden { display: none; }
+.pill-btn.danger { background: #c8443a; border-color: #c8443a; color: #fff; }

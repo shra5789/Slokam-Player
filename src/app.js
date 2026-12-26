@@ -650,7 +650,30 @@
     updateTimingNote();
     $('sheet').classList.remove('hidden');
   }
-  function closeSheet() { $('sheet').classList.add('hidden'); }
+  function closeSheet() { $('sheet').classList.add('hidden'); askReset(false); }
+
+  // ---------- reset all settings (after a confirmation) ----------
+  function askReset(on) {
+    $('resetConfirm').classList.toggle('hidden', !on);
+    $('btnResetAll').classList.toggle('hidden', !!on);
+    if (on) { $('btnResetNo').focus({ preventScroll: true }); $('resetConfirm').scrollIntoView({ block: 'nearest' }); }   // (it's at the very bottom of Settings)
+  }
+  function resetAllSettings() {
+    const wasReading = reading(), wasOff = !!S.anadhyayanam;
+    if (sync) finishSync(true);
+    // per-work timing offsets go back to 0; synced timings stay
+    Object.values(S.slokams || {}).forEach((m) => { if (m && m.offset) m.offset = 0; });
+    save({ opacity: 0.55, font: 1, loop: true, scriptsBy: null, shuffle: false, reading: false, anadhyayanam: false, margazhi: false, slokams: S.slokams });
+    upcoming = null;
+    buildLines(); entry = -2; activeLine = -2;
+    applyLook(); applyShuffle();
+    if (wasReading) applyReading(true);
+    if (wasOff) buildLibrary();
+    openSheet(); askReset(false);
+    $('btnResetAll').focus();
+    toast('All settings are back to their defaults.', 3500);
+    notifyChange();
+  }
 
   // ---------- library menu ----------
   function buildLibrary() {
@@ -965,7 +988,15 @@
     $('btnSettings').onclick = () => ($('sheet').classList.contains('hidden') ? openSheet() : closeSheet());
     $('btnSheetClose').onclick = closeSheet;
     $('optOpacity').oninput = (e) => { save({ opacity: +e.target.value }); applyLook(); };
-    $('optFont').oninput = (e) => { save({ font: +e.target.value }); applyLook(); };
+    // Text size: resize in place and keep the current line exactly where it is on every step of the slider
+    // (re-running the usual smooth scroll on each step made the lyrics jerk about while dragging)
+    $('optFont').oninput = (e) => {
+      const vp = $('viewport'), was = vp.scrollHeight > vp.clientHeight ? vp.scrollTop / (vp.scrollHeight - vp.clientHeight) : 0;
+      save({ font: +e.target.value });
+      document.documentElement.style.setProperty('--scale', S.font);
+      if (reading() || activeLine < 0) vp.scrollTop = was * (vp.scrollHeight - vp.clientHeight);
+      else scrollToLine(activeLine, false);
+    };
     // Script: அ A अ అ toggle independently; at least one stays on
     document.querySelectorAll('#scriptSeg button').forEach((b) => {
       b.onclick = () => {
@@ -1020,6 +1051,9 @@
     };
     $('offMinus').onclick = () => { saveMine({ offset: Math.round((offset() - 0.5) * 10) / 10 }); applyLook(); };
     $('offPlus').onclick = () => { saveMine({ offset: Math.round((offset() + 0.5) * 10) / 10 }); applyLook(); };
+    $('btnResetAll').onclick = () => askReset(true);
+    $('btnResetNo').onclick = () => { askReset(false); $('btnResetAll').focus(); };
+    $('btnResetYes').onclick = resetAllSettings;
     $('btnSync').onclick = () => startSync(false);
     $('btnResume').onclick = () => startSync(true);
     $('btnMark').onclick = mark;
