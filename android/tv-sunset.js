@@ -123,20 +123,26 @@
     group.appendChild(label);
     var showHint = function () {
       var s = sunTimes(new Date(now()), HOME.lat, HOME.lon);
-      hint.textContent = '(not ' + clock(s.sunset) + ' sunset – ' + clock(s.sunrise) + ' sunrise)';
+      hint.textContent = '(not ' + clock(s.sunset) + ' – ' + clock(s.sunrise) + ')';
     };
     showHint();
     $('btnSettings').addEventListener('click', showHint);
-    box.addEventListener('change', function () {
-      state.on = box.checked;
+    function setOn(on) {
+      state.on = on; box.checked = on;
       try {
         var s = JSON.parse(localStorage.getItem('mmk') || '{}');
-        s.noNarayanaAtNight = box.checked;
+        s.noNarayanaAtNight = on;
         localStorage.setItem('mmk', JSON.stringify(s));
       } catch (e) { /* kept until the app closes */ }
+    }
+    box.addEventListener('change', function () {
+      setOn(box.checked);
       toast(box.checked ? NAME + ' won’t play between sunset and sunrise.' : NAME + ' can play at any time.', 3500);
       check();
     });
+    // Settings → Reset all settings: this one goes back to its default (on) too
+    var yes = $('btnResetYes');
+    if (yes) yes.addEventListener('click', function () { setTimeout(function () { setOn(true); check(); }, 0); });
     var wire = function () {
       var A = app();
       if (!A || !A.onChange) return setTimeout(wire, 200);
