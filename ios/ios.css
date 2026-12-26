@@ -184,6 +184,10 @@ body.ios .seek-tip { bottom: 62px; font-size: 16px; padding: 6px 12px; border-ra
 /* the little arrow still points at the dot when the bubble is nudged sideways */
 body.ios .seek-tip::after { margin-left: calc(-4px + var(--ios-tip-arrow, 0px)); }
 
+/* the Reset all settings confirmation: kept clear of the home indicator when scrolled to */
+body.ios .reset-confirm { scroll-margin-bottom: calc(var(--ios-bottom) + 16px); }
+body.ios .reset-confirm .pill-btn { min-height: 44px; }
+
 /* ---------- messages ---------- */
 body.ios .toast, body.ios.fullscreen .toast {
   left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));

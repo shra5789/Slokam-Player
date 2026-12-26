@@ -359,6 +359,13 @@
       t.classList.remove('hidden'); clearTimeout(loopBtn._t); loopBtn._t = setTimeout(() => t.classList.add('hidden'), 2500);
     };
     $('optLoop').addEventListener('change', () => setTimeout(showLoop, 0));
+    // (Reset all settings turns looping back on without a change event: the app's change notice covers it)
+    if (app() && app().onChange) app().onChange(showLoop);
+    // "Reset all settings…" opens its confirmation at the very bottom of Settings: bring all of it into view
+    $('btnResetAll').addEventListener('click', () => setTimeout(() => {
+      const box = $('resetConfirm');
+      if (box && !box.classList.contains('hidden')) box.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    }, 0));
     controls.appendChild(loopBtn);
     showLoop();
     $('btnPlay').setAttribute('aria-label', 'Play or pause');
