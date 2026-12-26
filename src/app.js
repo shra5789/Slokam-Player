@@ -16,18 +16,21 @@
     'बालकाण्डम्': 'bālakāṇḍam', 'अयोध्याकाण्डम्': 'ayōdhyākāṇḍam', 'आरण्यकाण्डम्': 'āraṇyakāṇḍam',
     'किष्किन्धाकाण्डम्': 'kiṣkindhākāṇḍam', 'सुन्दरकाण्डम्': 'sundarakāṇḍam', 'युद्धकाण्डम्': 'yuddhakāṇḍam',
     'उत्तरकाण्डम्': 'uttarakāṇḍam',
+    'मङ्गलश्लोकः': 'maṅgalaślōkaḥ', 'नमस्कारश्लोकः': 'namaskāraślōkaḥ', 'फलश्रुतिः': 'phalaśrutiḥ',
   };
   // … and in Tamil script, for the Dēśika stōtras:
   const TAMIL = {
     'तनियन्': 'தனியன்', 'श्लोकः': 'ஶ்லோக:', 'पुनः': 'புந:', 'बालकाण्डम्': 'பா₃லகாண்ட₃ம்', 'अयोध्याकाण्डम्': 'அயோத்₄யாகாண்ட₃ம்',
     'आरण्यकाण्डम्': 'ஆரண்யகாண்ட₃ம்', 'किष्किन्धाकाण्डम्': 'கிஷ்கிந்தா₄காண்ட₃ம்', 'सुन्दरकाण्डम्': 'ஸுந்த₃ரகாண்ட₃ம்',
     'युद्धकाण्डम्': 'யுத்₃த₄காண்ட₃ம்', 'उत्तरकाण्डम्': 'உத்தரகாண்ட₃ம்',
+    'मङ्गलश्लोकः': 'மங்க₃லஶ்லோக:', 'नमस्कारश्लोकः': 'நமஸ்காரஶ்லோக:', 'फलश्रुतिः': 'ப₂லஶ்ருதி:',
   };
   // … and in Telugu script (the kāṇḍas as prapatti.com's Telugu edition heads them):
   const TELUGU = {
     'तनियन्': 'తనియన్', 'श्लोकः': 'శ్లోకః', 'पुनः': 'పునః', 'बालकाण्डम्': 'బాలకాండం', 'अयोध्याकाण्डम्': 'అయోధ్యాకాండం',
     'आरण्यकाण्डम्': 'ఆరణ్యకాండం', 'किष्किन्धाकाण्डम्': 'కిష్కింధాకాండం', 'सुन्दरकाण्डम्': 'సుందరకాండం',
     'युद्धकाण्डम्': 'యుద్ధకాండం', 'उत्तरकाण्डम्': 'ఉత్తరకాండం',
+    'मङ्गलश्लोकः': 'మంగలశ్లోకః', 'नमस्कारश्लोकः': 'నమస్కారశ్లోకః', 'फलश्रुतिः': 'ఫలశ్రుతిః',
   };
   const SCRIPTS = ['ta', 'te', 'lat', 'sa'];   // அ అ A अ
   const hasTamilScript = (it) => !!it && it.cat.id === 'desika-stotramala';
@@ -1037,9 +1040,15 @@
     });
     bar.addEventListener('pointermove', (e) => {
       if (dragFrac != null) { dragFrac = fracAt(e); showSeekTip(dragFrac); }
-      else if (e.pointerType === 'mouse' && !sync) showSeekTip(fracAt(e));   // hovering: which verse is here
+      else if (e.pointerType === 'mouse' && !sync) { showSeekTip(fracAt(e)); hideSeekTip(1500); }   // hovering: which verse is here
     });
+    // The Windows app's draggable window area swallows mouse events, so a mouse that leaves the line
+    // that way never reports leaving it: the hover bubble also goes by itself 1.5 s after the mouse
+    // stops moving over the line, and when the mouse leaves the window or the window loses focus.
     bar.addEventListener('pointerleave', () => { if (dragFrac == null) hideSeekTip(); });
+    document.addEventListener('pointerover', (e) => { if (dragFrac == null && !bar.contains(e.target)) hideSeekTip(); });
+    document.documentElement.addEventListener('mouseleave', () => { if (dragFrac == null) hideSeekTip(); });
+    window.addEventListener('blur', () => { if (dragFrac == null) hideSeekTip(); });
     bar.addEventListener('pointerdown', () => { if (dragFrac != null) showSeekTip(dragFrac); });
     const endDrag = (e) => {
       if (dragFrac == null) return;
@@ -1264,6 +1273,7 @@
     if (item && !back && id !== item.id) { history.push(item.id); if (history.length > 50) history.shift(); }
     const it = canPlay(ITEMS[id]) ? ITEMS[id] : canPlay(ITEMS[DEFAULT_ID]) ? ITEMS[DEFAULT_ID] : playable()[0];
     if (sync) finishSync(true);
+    if (dragFrac == null) hideSeekTip();   // the seek bubble belongs to the work it was shown for
     item = it; T = TEXTS[it.text];
     save({ current: it.id });
     document.body.dataset.lang = it.lang;
