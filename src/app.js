@@ -650,7 +650,30 @@
     updateTimingNote();
     $('sheet').classList.remove('hidden');
   }
-  function closeSheet() { $('sheet').classList.add('hidden'); }
+  function closeSheet() { $('sheet').classList.add('hidden'); askReset(false); }
+
+  // ---------- reset all settings (after a confirmation) ----------
+  function askReset(on) {
+    $('resetConfirm').classList.toggle('hidden', !on);
+    $('btnResetAll').classList.toggle('hidden', !!on);
+    if (on) $('btnResetNo').focus();
+  }
+  function resetAllSettings() {
+    const wasReading = reading(), wasOff = !!S.anadhyayanam;
+    if (sync) finishSync(true);
+    // per-work timing offsets go back to 0; synced timings stay
+    Object.values(S.slokams || {}).forEach((m) => { if (m && m.offset) m.offset = 0; });
+    save({ opacity: 0.55, font: 1, loop: true, scriptsBy: null, shuffle: false, reading: false, anadhyayanam: false, margazhi: false, slokams: S.slokams });
+    upcoming = null;
+    buildLines(); entry = -2; activeLine = -2;
+    applyLook(); applyShuffle();
+    if (wasReading) applyReading(true);
+    if (wasOff) buildLibrary();
+    openSheet(); askReset(false);
+    $('btnResetAll').focus();
+    toast('All settings are back to their defaults.', 3500);
+    notifyChange();
+  }
 
   // ---------- library menu ----------
   function buildLibrary() {
@@ -1020,6 +1043,9 @@
     };
     $('offMinus').onclick = () => { saveMine({ offset: Math.round((offset() - 0.5) * 10) / 10 }); applyLook(); };
     $('offPlus').onclick = () => { saveMine({ offset: Math.round((offset() + 0.5) * 10) / 10 }); applyLook(); };
+    $('btnResetAll').onclick = () => askReset(true);
+    $('btnResetNo').onclick = () => { askReset(false); $('btnResetAll').focus(); };
+    $('btnResetYes').onclick = resetAllSettings;
     $('btnSync').onclick = () => startSync(false);
     $('btnResume').onclick = () => startSync(true);
     $('btnMark').onclick = mark;
