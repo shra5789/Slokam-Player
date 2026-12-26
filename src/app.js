@@ -321,8 +321,16 @@
     const li = lis[Math.max(line, 0)];
     if (!li) return;
     // keep the whole line (even when it wraps) clear of the faded top edge
-    const top = li.offsetTop - (isFull() ? vp.clientHeight * 0.36 : Math.max(vp.clientHeight * 0.24, 30));
-    vp.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    const H = vp.clientHeight;
+    let lead = isFull() ? H * 0.36 : Math.max(H * 0.24, 30);
+    // A line too tall for the room below that (several scripts at once) goes higher, so all of it is in the
+    // clear (unfaded) part of the lyrics; never into the faded top edge. A front end with other fades
+    // declares that part as fractions of the height: --lyrics-clear-top / --lyrics-clear-bottom.
+    const cs = getComputedStyle(vp), frac = (name, d) => { const v = parseFloat(cs.getPropertyValue(name)); return isNaN(v) ? d : v; };
+    const clearTop = H * frac('--lyrics-clear-top', isFull() ? 0.22 : 0.16), clearBottom = H * frac('--lyrics-clear-bottom', isFull() ? 0.74 : 0.8);
+    const tall = li.offsetHeight * 1.08;   // (the current line is drawn a little larger)
+    if (lead + tall > clearBottom) lead = Math.max(clearTop, clearBottom - tall);
+    vp.scrollTo({ top: li.offsetTop - lead, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   // highlight timeline entry e; `scrollLine` overrides which line to keep in view (used by sync mode)
