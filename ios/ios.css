@@ -188,6 +188,10 @@ body.ios .seek-tip::after { margin-left: calc(-4px + var(--ios-tip-arrow, 0px));
 body.ios .reset-confirm { scroll-margin-bottom: calc(var(--ios-bottom) + 16px); }
 body.ios .reset-confirm .pill-btn { min-height: 44px; }
 
+/* the Text size preview (src/app.js): inside the safe areas; on an iPad as wide as the lyrics, so lines wrap alike */
+body.ios .font-preview { left: calc(var(--ios-left) + 12px); right: calc(var(--ios-right) + 12px); }
+@media (min-width: 700px) and (min-height: 700px) { body.ios .font-preview { left: calc(6vw - 6px); right: calc(6vw - 6px); } }
+
 /* ---------- messages ---------- */
 body.ios .toast, body.ios.fullscreen .toast {
   left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));
