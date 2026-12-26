@@ -154,3 +154,7 @@ body.android .toast, body.android.fullscreen .toast {
   body.android .controls .play { min-width: 54px; height: 54px; line-height: 54px; }
   body.android .toast { bottom: calc(var(--and-bottom) + 76px); }
 }
+
+/* the Text size preview (src/app.js): inside the safe areas */
+body.android .font-preview { left: calc(var(--and-left) + 12px); right: calc(var(--and-right) + 12px); }
+

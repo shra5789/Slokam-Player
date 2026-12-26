@@ -997,6 +997,33 @@
       if (reading() || activeLine < 0) vp.scrollTop = was * (vp.scrollHeight - vp.clientHeight);
       else scrollToLine(activeLine, false);
     };
+    // While a finger is on the Text size slider (touch only: on phones Settings covers the lyrics), a card under
+    // it shows the current line at the size the lyrics will be: a copy of the line, so each front end's own
+    // .line size rules apply, and it follows --scale as the slider moves. It goes the moment the finger lifts.
+    const fontPreview = document.createElement('div');
+    fontPreview.id = 'fontPreview'; fontPreview.className = 'font-preview hidden'; fontPreview.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fontPreview);
+    const showFontPreview = (e) => {
+      if (e.pointerType === 'mouse' || !lis.length) return;
+      const src = lis[activeLine >= 0 ? activeLine : Math.max(0, entry >= 0 ? seq[entry] : 0)];
+      const li = src.cloneNode(true);
+      li.className = 'line font-preview-line'; li.removeAttribute('data-verse'); li.style.removeProperty('--p');
+      const lines = document.createElement('ol'); lines.className = 'font-preview-lines'; lines.lang = item.lang; lines.appendChild(li);
+      const cap = document.createElement('div'); cap.className = 'font-preview-cap'; cap.textContent = 'Text size';
+      fontPreview.replaceChildren(cap, lines);
+      // under the slider, or over it when there's more room there (a phone on its side); never off the screen
+      const r = $('optFont').getBoundingClientRect(), gap = 14, edge = 10, H = window.innerHeight;
+      const below = H - r.bottom - gap - edge, above = r.top - gap - edge;
+      const under = below >= Math.min(above, 160) || below >= above;
+      fontPreview.style.top = under ? Math.round(r.bottom + gap) + 'px' : 'auto';
+      fontPreview.style.bottom = under ? 'auto' : Math.round(H - r.top + gap) + 'px';
+      fontPreview.style.maxHeight = Math.max(60, Math.round(under ? below : above)) + 'px';
+      fontPreview.classList.remove('hidden');
+    };
+    const hideFontPreview = () => fontPreview.classList.add('hidden');
+    $('optFont').addEventListener('pointerdown', showFontPreview);
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'change'].forEach((t) => $('optFont').addEventListener(t, hideFontPreview));
+    window.addEventListener('blur', hideFontPreview);
     // Script: அ A अ అ toggle independently; at least one stays on
     document.querySelectorAll('#scriptSeg button').forEach((b) => {
       b.onclick = () => {
