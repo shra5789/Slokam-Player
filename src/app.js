@@ -1172,10 +1172,9 @@
       hideSeekTip();
       if (!player) return;
       if (sync || e.type !== 'pointerup') { player.seek(f * player.duration()); userScrollUntil = 0; return; }
-      // to the very start of the ślōka / pāsuram under the dot, and play from there
+      // to the very start of the ślōka / pāsuram under the dot; playing or paused, it stays as it was
       const v = verseAtTime(f * player.duration());
       player.seek(v ? v.start + 0.01 : 0); entry = -2;
-      if (!player.playing()) togglePlay();
       userScrollUntil = 0;
     };
     bar.addEventListener('pointerup', endDrag);
