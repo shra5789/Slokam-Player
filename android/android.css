@@ -38,7 +38,9 @@ body.android .bar .icon { min-width: 46px; height: 46px; line-height: 46px; font
 /* ---------- lyrics ---------- */
 body.android .viewport { padding: 0 18px; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
-          mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%); }
+          mask-image: linear-gradient(transparent 0, #000 14%, #000 80%, transparent 100%);
+  /* the part of that fade that's fully clear, for app.js's scrollToLine (a tall current line is lifted into it) */
+  --lyrics-clear-top: .14; --lyrics-clear-bottom: .80; }
 body.android .lines { padding: 36vh 0 52vh; }
 body.android .line { font-size: calc(23px * var(--scale)); line-height: 1.4; padding: .22em .3em; border-radius: 10px; }
 body.android[data-cat="vedam"] .line { font-size: calc(22px * var(--scale)); line-height: 1.65; }
