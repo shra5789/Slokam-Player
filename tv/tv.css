@@ -133,7 +133,5 @@ body.tv .info-figs { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))
 body.tv .info-fig figcaption { font-size: 18px; }
 body.tv .bar .info-btn, body.tv .bar .info-btn:focus { min-width: 52px; width: 52px; height: 52px; line-height: 52px; font-size: 30px; border-radius: 50%; background: #f08a24; color: #1a1208; opacity: 1; }
 body.tv .seek-tip { font-size: 26px; padding: 8px 18px; bottom: 30px; border-radius: 12px; }
-
-/* ---------- Settings → Reset all settings: the confirmation at 10-foot size ---------- */
 body.tv .reset-confirm { font-size: 26px; padding: 18px 22px; gap: 16px; border-radius: 16px; }
 body.tv .reset-all { gap: 14px; }
