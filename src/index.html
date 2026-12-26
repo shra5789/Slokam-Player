@@ -91,6 +91,14 @@
         <label class="check" title="The Divya Prabandhams aren't recited during anadhyayanam: while this is on, they can't be played"><input id="optAnadhyayanam" type="checkbox"> Anadhyayanam Mode <span class="hint">(no Divya Prabandhams)</span></label>
         <label id="margazhiRow" class="check sub-option hidden" title="In Mārgaḻi, Tiruppāvai and Tiruppaḷḷiyezucci are recited even during anadhyayanam"><input id="optMargazhi" type="checkbox"> Mārgaḻi Mode <span class="hint">(Tiruppāvai and Tiruppaḷḷiyezucci only)</span></label>
       </div>
+      <!-- back to the defaults, after a second, deliberate press -->
+      <div class="reset-all">
+        <button id="btnResetAll" class="pill-btn" title="Background, text size, scripts, timing offsets, loop, shuffle, reading mode and the observance modes go back to how they were at first">Reset all settings…</button>
+        <div id="resetConfirm" class="reset-confirm hidden" role="alertdialog" aria-label="Reset all settings?">
+          <span>Reset every setting to its default? Your synced timings and saved recordings are kept.</span>
+          <span class="row"><button id="btnResetYes" class="pill-btn danger">Reset everything</button><button id="btnResetNo" class="pill-btn">Cancel</button></span>
+        </div>
+      </div>
     </section>
 
     <!-- about the work: the ⓘ card -->
