@@ -261,6 +261,8 @@
       t.classList.remove('hidden'); clearTimeout(loopBtn._t); loopBtn._t = setTimeout(() => t.classList.add('hidden'), 2500);
     };
     $('optLoop').addEventListener('change', () => setTimeout(showLoop, 0));
+    // Reset all settings turns looping back on without a change event: show it on the ↻ button too
+    $('btnResetYes').addEventListener('click', () => setTimeout(showLoop, 0));
     controls.appendChild(loopBtn);
     showLoop();
 
