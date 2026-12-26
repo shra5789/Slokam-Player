@@ -326,11 +326,23 @@
     // A line too tall for the room below that (several scripts at once) goes higher, so all of it is in the
     // clear (unfaded) part of the lyrics; never into the faded top edge. A front end with other fades
     // declares that part as fractions of the height: --lyrics-clear-top / --lyrics-clear-bottom.
-    const cs = getComputedStyle(vp), frac = (name, d) => { const v = parseFloat(cs.getPropertyValue(name)); return isNaN(v) ? d : v; };
-    const clearTop = H * frac('--lyrics-clear-top', isFull() ? 0.22 : 0.16), clearBottom = H * frac('--lyrics-clear-bottom', isFull() ? 0.74 : 0.8);
+    const clear = () => {
+      const cs = getComputedStyle(vp), frac = (name, d) => { const v = parseFloat(cs.getPropertyValue(name)); return isNaN(v) ? d : v; };
+      return [H * frac('--lyrics-clear-top', isFull() ? 0.22 : 0.16), H * frac('--lyrics-clear-bottom', isFull() ? 0.74 : 0.8)];
+    };
     const tall = li.offsetHeight * 1.08;   // (the current line is drawn a little larger)
-    if (lead + tall > clearBottom) lead = Math.max(clearTop, clearBottom - tall);
-    vp.scrollTo({ top: li.offsetTop - lead, behavior: smooth ? 'smooth' : 'auto' });
+    // Taller than the whole clear part (many scripts at a large text size): the viewport gets .tall-line, for
+    // which a front end can thin its fades and declare the larger clear part, so the line still shows whole.
+    // (Decided against the usual clear part, so the larger one can't switch it straight back off.)
+    vp.classList.remove('tall-line');
+    let [clearTop, clearBottom] = clear();
+    if (tall > clearBottom - clearTop) { vp.classList.add('tall-line'); [clearTop, clearBottom] = clear(); }
+    // (drawn larger about its middle, it reaches past its box by half the difference at the top and bottom)
+    const grow = (tall - li.offsetHeight) / 2;
+    if (lead + li.offsetHeight + grow > clearBottom) lead = Math.max(clearTop + grow, clearBottom - li.offsetHeight - grow);
+    const top = li.offsetTop - lead;
+    // smoothly only over a short way: after a text-size change the same line can be thousands of pixels off
+    vp.scrollTo({ top, behavior: smooth && Math.abs(top - vp.scrollTop) < H * 1.5 ? 'smooth' : 'auto' });
   }
 
   // highlight timeline entry e; `scrollLine` overrides which line to keep in view (used by sync mode)
