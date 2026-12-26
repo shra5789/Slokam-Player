@@ -988,7 +988,15 @@
     $('btnSettings').onclick = () => ($('sheet').classList.contains('hidden') ? openSheet() : closeSheet());
     $('btnSheetClose').onclick = closeSheet;
     $('optOpacity').oninput = (e) => { save({ opacity: +e.target.value }); applyLook(); };
-    $('optFont').oninput = (e) => { save({ font: +e.target.value }); applyLook(); };
+    // Text size: resize in place and keep the current line exactly where it is on every step of the slider
+    // (re-running the usual smooth scroll on each step made the lyrics jerk about while dragging)
+    $('optFont').oninput = (e) => {
+      const vp = $('viewport'), was = vp.scrollHeight > vp.clientHeight ? vp.scrollTop / (vp.scrollHeight - vp.clientHeight) : 0;
+      save({ font: +e.target.value });
+      document.documentElement.style.setProperty('--scale', S.font);
+      if (reading() || activeLine < 0) vp.scrollTop = was * (vp.scrollHeight - vp.clientHeight);
+      else scrollToLine(activeLine, false);
+    };
     // Script: அ A अ అ toggle independently; at least one stays on
     document.querySelectorAll('#scriptSeg button').forEach((b) => {
       b.onclick = () => {
