@@ -348,6 +348,50 @@
     vp.scrollTo({ top, behavior: smooth && Math.abs(top - vp.scrollTop) < H * 1.5 ? 'smooth' : 'auto' });
   }
 
+  // ---------- keeping the reader's place ----------
+  // Turning the phone, a text-size or script change, Reset all settings, the controls appearing or going:
+  // anything that changes the lyrics' layout leaves the same scroll offset pointing at other text. So the
+  // place is kept as a line (the one at the top of the clear part, and how far into it), noted on every
+  // scroll and put back whenever the layout changes. While the lyrics follow the recording (playing or
+  // paused, and not scrolled by hand since the line last moved), the current line is kept in place instead.
+  let anchor = null;          // { i: line index, frac: 0–1 into that line }
+  let scrolledByHand = false; // the reader moved the lyrics since they last followed the recording
+  let layoutSig = '';
+  const clearTopPx = () => {
+    const vp = $('viewport'), v = parseFloat(getComputedStyle(vp).getPropertyValue('--lyrics-clear-top'));
+    return vp.clientHeight * (isNaN(v) ? (isFull() ? 0.22 : 0.16) : v);
+  };
+  const sigNow = () => { const vp = $('viewport'); return `${vp.clientWidth}x${vp.clientHeight}:${$('lines').offsetHeight}`; };
+  function noteAnchor() {
+    if (!lis.length) return;
+    const y = $('viewport').scrollTop + clearTopPx();
+    let lo = 0, hi = lis.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (lis[m].offsetTop <= y) lo = m; else hi = m - 1; }
+    const li = lis[lo];
+    anchor = { i: lo, frac: Math.max(0, Math.min(1, (y - li.offsetTop) / Math.max(1, li.offsetHeight))) };
+  }
+  function restoreAnchor() {
+    if (!anchor || !lis[anchor.i]) return;
+    const li = lis[anchor.i], vp = $('viewport');
+    // at once, even where the lyrics scroll smoothly (reading mode): positions on the way would be noted
+    // as the place
+    const was = vp.style.scrollBehavior;
+    vp.style.scrollBehavior = 'auto';
+    vp.scrollTop = li.offsetTop + anchor.frac * li.offsetHeight - clearTopPx();
+    vp.style.scrollBehavior = was;
+  }
+  const followsRecording = () => !reading() && !!player && activeLine >= 0 && !scrolledByHand && !sync;
+  function keepPlace() {
+    if (followsRecording()) scrollToLine(activeLine, false); else restoreAnchor();
+    layoutSig = sigNow();
+  }
+  // a layout change: put the place back (once the new layout is known)
+  function layoutChanged() {
+    if (!lis.length) return;
+    if (sigNow() === layoutSig) return;
+    keepPlace();
+  }
+
   // highlight timeline entry e; `scrollLine` overrides which line to keep in view (used by sync mode)
   function setEntry(e, scrollLine) {
     if (e === entry && scrollLine === undefined) return;
@@ -366,6 +410,7 @@
     if (changed && performance.now() > userScrollUntil) {
       const target = scrollLine != null ? scrollLine : line;
       scrollToLine(target, Math.abs(target - prevLine) < 14);
+      scrolledByHand = false;
     }
   }
 
@@ -578,20 +623,29 @@
   // ---------- reading mode: just the text, all in white, scrolled by hand ----------
   function applyReading(changed) {
     const on = reading();
+    // the place, taken before the layout changes (and after any change just made, e.g. by Reset all settings):
+    // on, the line being recited (or the one in view); off, the one being read, where the recording then starts
+    let keep = null;
+    if (item && changed) {
+      if (sigNow() !== layoutSig) keepPlace();
+      if (on && activeLine >= 0 && !scrolledByHand) keep = { i: activeLine, frac: 0 }; else { noteAnchor(); keep = anchor; }
+    }
     document.body.classList.toggle('reading', on);
     if (!item || !changed) return;
     if (sync) finishSync(true);
     autoplay = false;
+    resumeLine = !on && keep ? keep.i : null;
     loadPlayer();                          // off: load the recording again (paused); on: drop it
     entry = -2; activeLine = -2; setEntry(-1);
     lis.forEach((li) => { li.classList.remove('active', 'past'); li.style.removeProperty('--p'); });
-    $('viewport').scrollTop = 0;
+    anchor = keep; scrolledByHand = !on; restoreAnchor(); layoutSig = sigNow();
     const touch = !document.body.classList.contains('tv') && window.matchMedia && matchMedia('(pointer: coarse)').matches;
     toast(on ? (touch ? 'Reading mode: text only. Swipe to scroll.' : 'Reading mode: text only. Scroll, or use ↑ ↓.') : 'Reading mode off.', 3500);
   }
   // ↑ ↓ (and Page Up / Down) in reading mode: scroll by about a verse, or a screen
   function readScroll(d, page) {
     const v = $('viewport');
+    scrolledByHand = true;
     v.scrollBy({ top: d * (page ? v.clientHeight * 0.85 : Math.max(60, v.clientHeight * 0.3)), behavior: 'smooth' });
   }
 
@@ -1128,7 +1182,15 @@
     bar.addEventListener('pointercancel', endDrag);
     $('viewport').addEventListener('wheel', () => { userScrollUntil = performance.now() + 4000; }, { passive: true });
     // a finger scrolling the lyrics (touch screens, the Android app) holds off the auto-scroll the same way
-    $('viewport').addEventListener('touchmove', () => { userScrollUntil = performance.now() + 4000; }, { passive: true });
+    $('viewport').addEventListener('touchmove', () => { userScrollUntil = performance.now() + 4000; scrolledByHand = true; }, { passive: true });
+    $('viewport').addEventListener('wheel', () => { scrolledByHand = true; }, { passive: true });
+    $('viewport').addEventListener('scroll', () => { if (sigNow() !== layoutSig) keepPlace(); else noteAnchor(); }, { passive: true });
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => layoutChanged());
+      ro.observe($('viewport')); ro.observe($('lines'));
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(layoutChanged));
+    window.addEventListener('orientationchange', () => setTimeout(layoutChanged, 300));
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -1176,10 +1238,17 @@
   const ytApiReady = () => !!(window.YT && window.YT.Player);
   function onLoop() { entry = -2; userScrollUntil = 0; }
   let autoplay = false; // start the next player as soon as it's ready (after ⏮ / ⏭ while playing)
+  let resumeLine = null;   // reading mode just went off: start the recording where the reader was
   function adopt(p) {
     // only parts of a longer recording (Vāraṇamāyiram out of all of Nācciyār Tirumoḻi)
     if (item.segments) p = new SegmentPlayer(p, item.segments);
     player = p;
+    if (resumeLine != null) {
+      let e = seq.indexOf(resumeLine);
+      if (e < 0) e = seq.findIndex((l) => l > resumeLine);
+      if (e > 0) { p.seek(t0(e) + 0.01); scrolledByHand = false; }
+      resumeLine = null;
+    }
     p.onState = () => {
       updatePlayButtons();
       // while the page is hidden (screen off, app in the background) there are no animation frames,
@@ -1348,6 +1417,7 @@
     entry = -2; activeLine = -2;
     setEntry(-1);
     $('viewport').scrollTop = 0;
+    anchor = null; scrolledByHand = false; layoutSig = sigNow();
     applyLook();
     autoplay = play;
     loadPlayer();
