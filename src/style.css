@@ -88,6 +88,15 @@ body[data-cat="vedam"] .line { font-family: "Slokam Vedic", var(--tamil); line-h
 /* a word longer than the whole line (long Sanskrit compounds) wraps instead of running off screen */
 .line .txt { overflow-wrap: anywhere; }
 .line.past { color: rgba(var(--fg), .28); }
+/* Telugu script is drawn in solid white and dimmed with opacity instead: its letters are made of many
+   overlapping pieces, and semi-transparent pieces add up where they overlap, so a dimmed Telugu line looked
+   almost as bright as the current one. Opacity applies once, to the finished line. */
+.line .script-te { color: #fff; opacity: .42; }
+.line .sub.script-te { opacity: .36; }
+.line.past .script-te { opacity: .28; }
+.line.past .sub.script-te { opacity: .24; }
+.line.active .script-te, .line.target .script-te, body.reading .line .script-te { opacity: 1; }
+.line.active .sub.script-te, body.reading .line .sub.script-te { opacity: .85; }
 .line.active {
   transform: scale(1.06);
   text-shadow: none;
