@@ -232,7 +232,7 @@
     "kamasikashtakam": ["Srimad_Vedanta_Desika_Swami.jpg", "TiruvellukaiNarasimhar.JPG"],
     "paramarthastuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Tirupukuzhi1.jpg"],
     "accuasaam": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
-    "raghuviragadyam": ["Srimad_Vedanta_Desika_Swami.jpg", "Devanathaswamytemple_(6).jpg"],
+    "raghuviragadyam": ["Srimad_Vedanta_Desika_Swami.jpg", "Rama_Coronation.jpg"],
     "gopalavimsati": ["Srimad_Vedanta_Desika_Swami.jpg", "Krishna_Holds_Up_Mount_Govardhan_(MET_70694)_cropped.png"],
     "sristuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Raja_Ravi_Varma,_Goddess_Lakshmi,_1896.jpg"],
     "bhustuti": ["Srimad_Vedanta_Desika_Swami.jpg", "Bronze_Statue_of_Bhudevi_from_Vijayanagar_Empire.jpg"],
@@ -265,6 +265,12 @@
       "alt": "The Lord's discus personified",
       "caption": "The Lord's discus personified",
       "credit": "c. 1825 painting, V&A Museum · public domain · Wikimedia Commons"
+    },
+    "Rama_Coronation.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Rama_Coronation.jpg/500px-Rama_Coronation.jpg",
+      "alt": "Śrī Rāma's coronation (paṭṭābhiṣēkam)",
+      "caption": "Śrī Rāma's coronation (paṭṭābhiṣēkam)",
+      "credit": "Ravi Varma Press, 1910s · public domain · Wikimedia Commons"
     },
     "Devanathaswamytemple_(6).jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Devanathaswamytemple_%286%29.jpg/500px-Devanathaswamytemple_%286%29.jpg",
