@@ -115,6 +115,8 @@ body[data-cat="vedam"] .line .script-lat { font-family: "Slokam Vedic", var(--la
 .line .txt.script-lat { font-weight: 600; }
 .line.active:hover { background-color: transparent; }
 .line.verse-start { margin-top: calc(14px * var(--scale)); position: relative; }
+/* taniyans the recording skips: shown only in reading mode */
+body:not(.reading) .line.reading-only { display: none; }
 .line.verse-start::before {
   content: attr(data-verse);
   position: absolute; top: calc(-11px * var(--scale)); left: 6px;
