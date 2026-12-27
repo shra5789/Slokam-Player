@@ -295,7 +295,74 @@
       if (!toastEl.classList.contains('hidden') && /sync|timings|press R/i.test(toastEl.textContent)) toastEl.classList.add('hidden');
     }).observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     wireSession();
+    updates.setUp();
   }
+
+  // ---------- "Update available": a newer APK at the download link ----------
+  // Every build knows the commit it was made from (android/config.js). The android-latest release on GitHub
+  // names the commit of the newest APK; when that's another one, published after this build was made, a
+  // card offers it. The check goes through Capacitor's native HTTP (the page's own rules only let it reach
+  // itself), at start and on coming back to the app after a few hours. "Later" hides it until a newer one.
+  const updates = {
+    RELEASE_API: 'https://api.github.com/repos/shra5789/Slokam-Player/releases/tags/android-latest',
+    APK_URL: 'https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk',
+    KEY: 'slokamUpdate',
+    http: plugin('CapacitorHttp'),
+    build: CONFIG.build || {},
+    lastCheck: 0,
+    memo() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch (e) { return {}; } },
+    remember(patch) { try { localStorage.setItem(this.KEY, JSON.stringify(Object.assign(this.memo(), patch))); } catch (e) { /* not kept */ } },
+    async latest() {
+      const r = await this.http.get({ url: this.RELEASE_API, headers: { Accept: 'application/vnd.github+json' } });
+      const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+      if (r.status !== 200 || !d || !d.target_commitish) throw new Error('no release (' + r.status + ')');
+      const apk = (d.assets || []).find((a) => /\.apk$/.test(a.name)) || {};
+      return { sha: d.target_commitish, at: d.published_at, url: apk.browser_download_url || this.APK_URL, mb: apk.size ? Math.round(apk.size / 1048576) : 0 };
+    },
+    newer(rel) {
+      // another commit, published after this build was made (so an older release never shows as "new")
+      return !!(rel && this.build.sha && rel.sha !== this.build.sha && (!this.build.at || !rel.at || new Date(rel.at) > new Date(this.build.at)));
+    },
+    async check(byHand) {
+      if (!this.http) return byHand ? this.say('Updates can only be checked in the Android app.') : null;
+      this.lastCheck = Date.now();
+      let rel;
+      try { rel = await this.latest(); } catch (e) { return byHand ? this.say('Couldn’t reach GitHub to check for updates. Try again when you’re online.') : null; }
+      if (!this.newer(rel)) return byHand ? this.say('Slokam Player is up to date.') : null;
+      if (!byHand && this.memo().later === rel.sha) return null;   // "Later" for this one
+      this.show(rel);
+    },
+    say(text) { const t = $('toast'); t.textContent = text; t.classList.remove('hidden'); clearTimeout(this._t); this._t = setTimeout(() => t.classList.add('hidden'), 3500); },
+    show(rel) {
+      let card = $('andUpdate');
+      if (!card) {
+        card = document.createElement('div');
+        card.id = 'andUpdate'; card.className = 'and-update'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Update available');
+        card.innerHTML = '<b>Update available</b><span class="and-update-text"></span>'
+          + '<span class="row"><a class="pill-btn accent and-update-get">Download update</a><button class="pill-btn and-update-later">Later</button></span>';
+        $('panel').appendChild(card);
+      }
+      card.querySelector('.and-update-text').textContent = 'A newer Slokam Player is ready' + (rel.mb ? ` (${rel.mb} MB)` : '')
+        + '. Download it, open the file and tap Update: your settings and saved recordings stay.';
+      const get = card.querySelector('.and-update-get');
+      get.href = rel.url;   // a link away from the app opens in the browser, which downloads it
+      get.onclick = () => { this.remember({ later: rel.sha }); setTimeout(() => card.remove(), 300); this.say('Downloading… When it’s done, open the file and tap Update.'); };
+      card.querySelector('.and-update-later').onclick = () => { this.remember({ later: rel.sha }); card.remove(); };
+    },
+    setUp() {
+      // Settings: this build, and a button to check now
+      const row = document.createElement('div');
+      row.className = 'and-version';
+      row.innerHTML = '<span class="note"></span><button class="pill-btn">Check for updates</button>';
+      row.querySelector('.note').textContent = 'Version ' + (this.build.name || 'unknown');
+      row.querySelector('button').onclick = () => this.check(true);
+      const after = $('btnResetAll') ? $('btnResetAll').closest('div') : null;
+      if (after && after.parentNode) after.parentNode.insertBefore(row, after); else $('sheet').appendChild(row);
+      if (!this.http) return;
+      setTimeout(() => this.check(false), 4000);   // after the first slokam is up
+      if (App) App.addListener('resume', () => { if (Date.now() - this.lastCheck > 6 * 3600 * 1000) this.check(false); });
+    },
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
 })();

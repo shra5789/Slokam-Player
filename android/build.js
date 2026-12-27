@@ -31,6 +31,17 @@ const wantApk = args.includes('--apk');
 const wantSync = wantApk || args.includes('--sync');
 const bundleAudio = args.includes('--bundle-audio');
 
+// which build this is: the commit and time, for the app's "Update available" check (android.js) and its
+// version name; GitHub's run number makes the version code rise with every CI build
+const gitSha = (() => {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
+  const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : '';
+})();
+const builtAt = new Date().toISOString();
+const versionName = `${builtAt.slice(0, 10)}-${gitSha.slice(0, 7) || 'local'}`;
+const versionCode = process.env.GITHUB_RUN_NUMBER || '1';
+
 function copyDir(from, to, skip = []) {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
@@ -67,14 +78,15 @@ function stage() {
   fs.mkdirSync(path.join(WWW, 'android'), { recursive: true });
   for (const f of ['android.js', 'android.css']) fs.copyFileSync(path.join(AND, f), path.join(WWW, 'android', f));
   fs.writeFileSync(path.join(WWW, 'android', 'config.js'),
-    `// written by android/build.js\nwindow.SLOKAM_ANDROID = ${JSON.stringify({ bundledAudio: bundleAudio })};\n`);
+    `// written by android/build.js\nwindow.SLOKAM_ANDROID = ${JSON.stringify({ bundledAudio: bundleAudio, build: { sha: gitSha, at: builtAt, name: versionName, code: +versionCode } })};\n`);
   // Capacitor's runtime as a plain script (the web app has no bundler): window.Capacitor.registerPlugin
   fs.copyFileSync(core, path.join(WWW, 'android', 'capacitor.js'));
   console.log(`Staged the Android web app in ${path.relative(ROOT, WWW)}${path.sep} (recordings ${bundleAudio ? 'included' : 'streamed and saved on the phone'})`);
 }
 
 const run = (cmd, cmdArgs, cwd) => {
-  const r = spawnSync(cmd, cmdArgs, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+  const env = { ...process.env, SLOKAM_VERSION_CODE: versionCode, SLOKAM_VERSION_NAME: versionName };
+  const r = spawnSync(cmd, cmdArgs, { cwd, env, stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.error || r.status !== 0) { console.error(`${cmd} ${cmdArgs.join(' ')} failed`); process.exit(1); }
 };
 
@@ -87,5 +99,5 @@ if (wantApk) {
   fs.mkdirSync(DIST, { recursive: true });
   fs.copyFileSync(built, path.join(DIST, APK_NAME));
   const mb = (fs.statSync(path.join(DIST, APK_NAME)).size / 1048576).toFixed(0);
-  console.log(`Built ${path.relative(ROOT, path.join(DIST, APK_NAME))} (${mb} MB)`);
+  console.log(`Built ${path.relative(ROOT, path.join(DIST, APK_NAME))} (${mb} MB), version ${versionName} (${versionCode})`);
 }

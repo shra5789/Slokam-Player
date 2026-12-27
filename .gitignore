@@ -5,3 +5,7 @@ tv/dist/
 *.p12
 *.wgt
 android/www/
+
+# signing keys never go in the repository
+*.keystore
+*.jks

@@ -118,10 +118,12 @@ on a phone:
 2. Tap the APK. Android asks to allow installs from this source (*Settings → Install unknown apps* for
    Files or your browser): allow it, go back, and tap *Install*. Play Protect may warn that the app is
    unknown: choose *Install anyway*.
-3. Each build is signed with a new debug key, so to update, uninstall the old app first (this clears its
-   settings) — unless a debug key is saved as the `ANDROID_DEBUG_KEYSTORE_BASE64` repository secret
-   (base64 of a `debug.keystore` made with `keytool`), which `build-android.yml` then uses for every build.
-   Keep keystores and passwords out of the repository.
+3. **Updates:** when a newer APK is published, the app shows *Update available* (it checks GitHub when it
+   starts); tap *Download update*, open the file and tap *Update*. Settings and saved recordings stay.
+   ⚙ shows the version and has *Check for updates*. This needs every build signed with the same key: the
+   `ANDROID_DEBUG_KEYSTORE_BASE64` repository secret (base64 of a debug keystore, alias `androiddebugkey`,
+   passwords `android`), which `build-android.yml` uses. Without it each build gets a new key and an update
+   only installs after uninstalling the old app. Keep keystores out of the repository (`.gitignore` has them).
 
 On the phone the full-screen lyrics view is the main screen; ☰ opens the Library, ⚙ Settings. Playback
 goes on with the screen off or in the background, with play / pause, previous / next and seeking on the

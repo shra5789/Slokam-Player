@@ -7,8 +7,10 @@ android {
         applicationId "com.slokamplayer.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // set by android/build.js: a number that rises with every CI build (GitHub's run number), and a
+        // readable name (the build's date and commit); a local build is 1 / "1.0-local"
+        versionCode((System.getenv("SLOKAM_VERSION_CODE") ?: "1").toInteger())
+        versionName(System.getenv("SLOKAM_VERSION_NAME") ?: "1.0-local")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

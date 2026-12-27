@@ -158,3 +158,13 @@ body.android .toast, body.android.fullscreen .toast {
 /* the Text size preview (src/app.js): inside the safe areas */
 body.android .font-preview { left: calc(var(--and-left) + 12px); right: calc(var(--and-right) + 12px); }
 
+/* "Update available" (android.js): a card over the lyrics, under the header (clear of the messages and controls below) */
+body.android .and-update { position: absolute; z-index: 4; left: calc(var(--and-left) + 14px); right: calc(var(--and-right) + 14px);
+  top: calc(var(--and-top) + 92px); display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px;
+  font-size: 14.5px; line-height: 1.4; background: rgb(30, 26, 36); border: 1px solid rgba(240, 179, 90, .6); box-shadow: 0 8px 30px rgba(0, 0, 0, .6); }
+body.android .and-update > b { color: var(--accent); font-size: 16px; }
+body.android .and-update .row { gap: 10px; flex-wrap: wrap; }
+body.android .and-update .and-update-get { text-decoration: none; }
+body.android .and-version { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+body.android .and-version .note { font-size: 13px; }
+@media (orientation: landscape) and (max-height: 560px) { body.android .and-update { top: calc(var(--and-top) + 64px); left: auto; width: 420px; } }
