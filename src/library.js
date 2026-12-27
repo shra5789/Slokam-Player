@@ -42,7 +42,11 @@ window.SLOKAM_LIBRARY = [
       { n: 7, iast: 'śenniyōṅgu', native: 'சென்னியோங்கு', text: 'senniyongu', audio: 'audio/senniyongu.mp3', duration: 250 },
       { n: 8, iast: 'amalanādipirān', native: 'அமலனாதிபிரான்', text: 'amalanadipiran', audio: 'audio/amalanadipiran.mp3', duration: 261 },
       { n: 9, iast: 'kaṇṇinuṇ śiṟuttāmbu', native: 'கண்ணிநுண் சிறுத்தாம்பு', text: 'kanninun', audio: 'audio/kanninun.mp3', duration: 225 },
-      { n: 10, iast: 'irāmānuśa nūṟṟandādi', native: 'இராமாநுச நூற்றந்தாதி', text: 'ramanujanutrandadi', audio: 'audio/ramanujanutrandadi.mp3' },
+      {
+        n: 10, iast: 'irāmānuśa nūṟṟandādi', native: 'இராமாநுச நூற்றந்தாதி', text: 'ramanujanutrandadi', audio: 'audio/ramanujanutrandadi.mp3',
+        // ⋆⋆ placed as in acharya.org's rna-ta.pdf: after line 3 everywhere but 68, after its line 4's first word
+        halfAt: { 68: [4, 1] },
+      },
       {
         n: 11, iast: 'vāraṇamāyiram', native: 'வாரணமாயிரம்', text: 'varanamayiram', audio: 'audio/varanamayiram.mp3',
         // out of the whole of Nācciyār Tirumoḻi: its taniyan (0:00–0:21) and Vāraṇamāyiram (21:37–25:06), joined
