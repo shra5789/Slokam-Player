@@ -280,17 +280,19 @@
   let lis = [];
   // ⋆⋆ at the middle of each pāsuram of a Tamil work, where the chant divides: after half of its
   // lines (each printed line is split at its ⋆ into two), rounded up — where prapatti.com prints its red
-  // ⋆⋆ in the Dēśika prabandhams. A library item's halfAt: {v: lines} gives the few that differ.
-  // Taniyans are left unmarked. Returns the set of line indexes the ⋆⋆ follows.
+  // ⋆⋆ in the Dēśika prabandhams. A library item's halfAt gives the few that differ:
+  // {v: lines}, or {v: [line, words]} for one that falls after a word partway through a line.
+  // Taniyans are left unmarked. Returns line index -> words of that line before the ⋆⋆ (Infinity: all).
   function halfMarks() {
-    const out = new Set();
+    const out = new Map();
     if (item.lang !== 'ta') return out;
     const by = new Map();
     T.lines.forEach((l, i) => { if (l.v > 0) { if (!by.has(l.v)) by.set(l.v, []); by.get(l.v).push(i); } });
     by.forEach((idx, v) => {
       if (idx.length < 2) return;
-      const k = (item.halfAt && item.halfAt[v]) || Math.ceil(idx.length / 2);
-      out.add(idx[k - 1]);
+      const fix = item.halfAt && item.halfAt[v];
+      if (Array.isArray(fix)) out.set(idx[fix[0] - 1], fix[1]);
+      else out.set(idx[(fix || Math.ceil(idx.length / 2)) - 1], Infinity);
     });
     return out;
   }
@@ -314,11 +316,15 @@
       shownScripts(item).forEach((x, k) => {
         const el = document.createElement('span');
         el.className = (k === 0 ? 'txt' : 'sub') + ' script-' + x;
-        el.textContent = lineIn(ln, x);
-        if (halves.has(i)) {
+        const s = lineIn(ln, x), at = halves.get(i);
+        if (at === undefined) el.textContent = s;
+        else {
+          // the ⋆⋆ after the same word in every script (their words line up one to one)
+          const ws = s.split(' '), cut = Math.min(at, ws.length);
           const star = document.createElement('span');
           star.className = 'half-mark'; star.textContent = ' ⋆⋆'; star.setAttribute('aria-hidden', 'true');
-          el.appendChild(star);
+          el.append(ws.slice(0, cut).join(' '), star);
+          if (cut < ws.length) el.append(' ' + ws.slice(cut).join(' '));
         }
         el.lang = langOf(x);
         li.appendChild(el);
