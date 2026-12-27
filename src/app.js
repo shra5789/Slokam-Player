@@ -297,10 +297,31 @@
     return out;
   }
 
+  // Taniyans the recording doesn't chant, shown only in reading mode, ahead of the work: a library item's
+  // readingTaniyans: { from: <text id>, v: [verse numbers there] } borrows them from another text that has
+  // them. They are not part of T.lines (nor of lis), so nothing about playback or timings changes.
+  function buildReadingTaniyans(ol) {
+    const rt = item.readingTaniyans, src = rt && window.SLOKAM_TEXTS[rt.from];
+    if (!src) return;
+    rt.v.forEach((v) => src.lines.filter((ln) => ln.v === v).forEach((ln, k) => {
+      const li = document.createElement('li');
+      li.className = 'line reading-only';
+      if (k === 0) { li.classList.add('verse-start'); li.dataset.verse = L(src.labels && src.labels[v]) || L('தனியன்'); }
+      shownScripts(item).forEach((x, j) => {
+        const el = document.createElement('span');
+        el.className = (j === 0 ? 'txt' : 'sub') + ' script-' + x;
+        el.textContent = lineIn(ln, x); el.lang = langOf(x);
+        li.appendChild(el);
+      });
+      ol.appendChild(li);
+    }));
+  }
+
   function buildLines() {
     const ol = $('lines'); ol.innerHTML = ''; lis = [];
     const halves = halfMarks();
     ol.lang = item.lang;
+    buildReadingTaniyans(ol);
     T.lines.forEach((ln, i) => {
       const li = document.createElement('li');
       li.className = 'line';
