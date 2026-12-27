@@ -35,17 +35,30 @@
   const CONFIG = window.SLOKAM_ANDROID || {};   // android/config.js, written by android/build.js
 
   // ---------- the recordings: saved on the phone, or streamed while a copy is saved ----------
+  // Saved copies live in a folder named after the commit SLOKAM_AUDIO_REMOTE points at (DATA/audio-6e20500/),
+  // so when the recordings change (it moves to a new commit) the old copies are dropped, not played.
+  const commitOf = (url) => ((/\/([0-9a-f]{7})[0-9a-f]*\/src\/audio\/?$/.exec(url || '') || [])[1]);
+  const DIR = 'audio-' + (commitOf(window.SLOKAM_AUDIO_REMOTE) || 'v1');
   const audio = {
-    saved: new Set(),     // file names with a finished copy in the app's storage (DATA/audio/)
+    saved: new Set(),     // file names with a finished copy in the app's storage (DATA/<DIR>/)
     base: null,           // that folder, as an address the page can load
     pending: new Map(),   // name → Promise of a download under way
     progress: [],
     async init() {
       if (!Filesystem) return;
+      // copies of older recordings (an earlier folder, or the first versions' plain "audio")
       try {
-        const d = await Filesystem.getUri({ path: 'audio', directory: 'DATA' });
+        const top = await Filesystem.readdir({ path: '', directory: 'DATA' });
+        for (const f of top.files) {
+          if (f.type === 'directory' && /^audio(-[0-9a-z]+)?$/.test(f.name) && f.name !== DIR) {
+            try { await Filesystem.rmdir({ path: f.name, directory: 'DATA', recursive: true }); } catch (e) { /* try again next time */ }
+          }
+        }
+      } catch (e) { /* nothing saved yet */ }
+      try {
+        const d = await Filesystem.getUri({ path: DIR, directory: 'DATA' });
         this.base = Cap.convertFileSrc(d.uri);
-        const r = await Filesystem.readdir({ path: 'audio', directory: 'DATA' });
+        const r = await Filesystem.readdir({ path: DIR, directory: 'DATA' });
         r.files.forEach((f) => { if (/\.mp3$/.test(f.name)) this.saved.add(f.name); });
       } catch (e) { /* no folder yet: nothing saved */ }
     },
@@ -59,12 +72,12 @@
     download(name) {
       if (!Filesystem || this.saved.has(name)) return Promise.resolve(true);
       if (this.pending.has(name)) return this.pending.get(name);
-      const part = `audio/${name}.part`;
+      const part = `${DIR}/${name}.part`;
       const p = this.queue.then(async () => {
         if (this.saved.has(name)) return true;
         try {
           await Filesystem.downloadFile({ url: window.SLOKAM_AUDIO_REMOTE + name, path: part, directory: 'DATA', recursive: true });
-          await Filesystem.rename({ from: part, to: `audio/${name}`, directory: 'DATA' });
+          await Filesystem.rename({ from: part, to: `${DIR}/${name}`, directory: 'DATA' });
           this.saved.add(name);
           return true;
         } catch (e) {
