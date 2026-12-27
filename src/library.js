@@ -23,7 +23,11 @@ window.SLOKAM_LIBRARY = [
         readingRepeats: [9],
         duration: 304,
       },
-      { n: 3, iast: 'tiruppāvai', native: 'திருப்பாவை', text: 'tiruppavai', audio: 'audio/tiruppavai.mp3' },
+      {
+        n: 3, iast: 'tiruppāvai', native: 'திருப்பாவை', text: 'tiruppavai', audio: 'audio/tiruppavai.mp3',
+        // pāsuram 28 is traditionally chanted twice, but the recording recites it once; reading mode still marks it ↻
+        readingRepeats: [28],
+      },
       {
         n: 4, iast: 'nīrāṭṭam', native: 'நீராட்டம்', text: 'nirattam', audio: 'audio/nirattam.mp3',
         // Periyāḻvār Tirumoḻi 2.4 (14:30–18:27 of a longer recording)
