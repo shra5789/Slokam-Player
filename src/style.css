@@ -154,9 +154,9 @@ kbd { font: inherit; font-size: 10px; padding: 0 4px; border-radius: 4px; backgr
 .progress { touch-action: none; }
 body.fullscreen .progress .knob { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 /* a single line chanted twice (Tiruvezukūṟṟirukkai's செல்வம் மல்கு …) */
-.line.line-repeat .txt::before { content: "↻ "; color: var(--accent); -webkit-text-fill-color: var(--accent); }
+.line.line-repeat .txt::before { content: "↻ "; color: var(--accent); -webkit-text-fill-color: var(--accent); font-family: var(--latin); }
 /* reading mode: a verse chanted again has ↻ before its first word too, in every script shown */
-.line.again-first .txt::before, .line.again-first .sub::before { content: "↻ "; color: var(--accent); -webkit-text-fill-color: var(--accent); }
+.line.again-first .txt::before, .line.again-first .sub::before { content: "↻ "; color: var(--accent); -webkit-text-fill-color: var(--accent); font-family: var(--latin); }
 /* ⋆⋆ at the middle of a Tamil pāsuram, where the chant divides */
 .line .half-mark { color: var(--accent); -webkit-text-fill-color: var(--accent); font-weight: 700; white-space: nowrap; font-size: 1.5em; line-height: 0; vertical-align: -.08em; }
 .line.past .half-mark { opacity: .6; }
