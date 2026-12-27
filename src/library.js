@@ -33,13 +33,13 @@ window.SLOKAM_LIBRARY = [
         readingRepeats: [28],
       },
       {
-        n: 4, iast: 'nīrāṭṭam', native: 'நீராட்டம்', text: 'nirattam', audio: 'audio/nirattam.mp3',
+        n: 4, iast: 'nīrāṭṭam', native: 'நீராட்டம்', text: 'nirattam', readingTaniyans: { from: 'tirupallandu', v: [-6, -7, -8] }, audio: 'audio/nirattam.mp3',
         // Periyāḻvār Tirumoḻi 2.4 (14:30–18:27 of a longer recording)
         duration: 237,
       },
-      { n: 5, iast: 'pūccūṭṭal', native: 'பூச்சூட்டல்', text: 'puccuttal', audio: 'audio/puccuttal.mp3', duration: 193 },
-      { n: 6, iast: 'kāppiḍal', native: 'காப்பிடல்', text: 'kappidal', audio: 'audio/kappidal.mp3', duration: 211 },
-      { n: 7, iast: 'śenniyōṅgu', native: 'சென்னியோங்கு', text: 'senniyongu', audio: 'audio/senniyongu.mp3', duration: 250 },
+      { n: 5, iast: 'pūccūṭṭal', native: 'பூச்சூட்டல்', text: 'puccuttal', readingTaniyans: { from: 'tirupallandu', v: [-6, -7, -8] }, audio: 'audio/puccuttal.mp3', duration: 193 },
+      { n: 6, iast: 'kāppiḍal', native: 'காப்பிடல்', text: 'kappidal', readingTaniyans: { from: 'tirupallandu', v: [-6, -7, -8] }, audio: 'audio/kappidal.mp3', duration: 211 },
+      { n: 7, iast: 'śenniyōṅgu', native: 'சென்னியோங்கு', text: 'senniyongu', readingTaniyans: { from: 'tirupallandu', v: [-6, -7, -8] }, audio: 'audio/senniyongu.mp3', duration: 250 },
       { n: 8, iast: 'amalanādipirān', native: 'அமலனாதிபிரான்', text: 'amalanadipiran', audio: 'audio/amalanadipiran.mp3', duration: 261 },
       {
         n: 9, iast: 'kaṇṇinuṇ śiṟuttāmbu', native: 'கண்ணிநுண் சிறுத்தாம்பு', text: 'kanninun', audio: 'audio/kanninun.mp3', duration: 225,
@@ -66,16 +66,16 @@ window.SLOKAM_LIBRARY = [
   {
     id: 'desika-prabandham', iast: 'dēśika prabandaṅgaḷ', native: 'தேசிக ப்ரபந்தங்கள்', lang: 'ta',
     items: [
-      { n: 16, iast: 'aḍaikkalappattu', native: 'அடைக்கலப்பத்து', text: 'adaikkalappattu', audio: 'audio/adaikkalappattu.mp3' },
+      { n: 16, iast: 'aḍaikkalappattu', native: 'அடைக்கலப்பத்து', text: 'adaikkalappattu', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/adaikkalappattu.mp3' },
       {
         n: 17, iast: 'mummaṇikkōvai', native: 'மும்மணிக்கோவை',
-        text: 'mummanikkovai', audio: 'audio/mummanikkovai.mp3', duration: 416,
+        text: 'mummanikkovai', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/mummanikkovai.mp3', duration: 416,
         // prapatti.com's red ⋆⋆ in pāsuram 2 is after line 2 of its 5, not 3
         halfAt: { 2: 2 },
       },
-      { n: 18, iast: 'navamaṇimālai', native: 'நவமணிமாலை', text: 'navamanimalai', audio: 'audio/navamanimalai.mp3' },
-      { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', audio: 'audio/adhikarasangraham.mp3' },
-      { n: 20, iast: 'śrī vaiṇavadinaśari', native: 'ஸ்ரீ வைணவ தினசரி', text: 'vaishnavadinasari', audio: 'audio/vaishnavadinasari.mp3' },
+      { n: 18, iast: 'navamaṇimālai', native: 'நவமணிமாலை', text: 'navamanimalai', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/navamanimalai.mp3' },
+      { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/adhikarasangraham.mp3' },
+      { n: 20, iast: 'śrī vaiṇavadinaśari', native: 'ஸ்ரீ வைணவ தினசரி', text: 'vaishnavadinasari', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/vaishnavadinasari.mp3' },
       { n: 21, iast: 'prabandasāram', native: 'ப்ரபந்தஸாரம்', text: 'prabandhasaram', audio: 'audio/prabandhasaram.mp3' },
       { n: 22, iast: 'piḷḷaiyandādi', native: 'பிள்ளையந்தாதி', text: 'pillaiyandadi', audio: 'audio/pillaiyandadi.mp3' },
       { n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3' },
@@ -97,7 +97,7 @@ window.SLOKAM_LIBRARY = [
       { n: 31, iast: 'śrīkāmāsikāṣṭakam', native: 'श्रीकामासिकाष्टकम्', tamil: 'ஶ்ரீகாமாஸிகாஷ்டகம்', telugu: 'శ్రీకామాసికాష్టకం', text: 'kamasikashtakam', audio: 'audio/kamasikashtakam.mp3' },
       { n: 32, iast: 'śrīparamārthastutiḥ', native: 'श्रीपरमार्थस्तुतिः', tamil: 'ஶ்ரீபரமார்த₂ஸ்துதி:', telugu: 'శ్రీపరమార్థస్తుతిః', text: 'paramarthastuti', audio: 'audio/paramarthastuti.mp3', duration: 316 },
       { n: 33, iast: 'śrī accuasaaam', native: 'श्री अच्चुअसअअं', tamil: 'ஶ்ரீ அச்சுஅஸஅஅம்', telugu: 'శ్రీ అచ్చుఅసఅఅం', text: 'accuasaam', audio: 'audio/accuasaam.mp3', duration: 1341 },
-      { n: 34, iast: 'śrīmahāvīravaibhavam (raghuvīra gadyam)', native: 'श्रीमहावीरवैभवम् (रघुवीरगद्यम्)', tamil: 'ஶ்ரீமஹாவீரவைப₄வம் (ரகு₄வீரக₃த்₃யம்)', telugu: 'శ్రీమహావీరవైభవం (రఘువీరగద్యం)', text: 'raghuviragadyam', audio: 'audio/raghuviragadyam.mp3' },
+      { n: 34, iast: 'śrīmahāvīravaibhavam (raghuvīra gadyam)', native: 'श्रीमहावीरवैभवम् (रघुवीरगद्यम्)', tamil: 'ஶ்ரீமஹாவீரவைப₄வம் (ரகு₄வீரக₃த்₃யம்)', telugu: 'శ్రీమహావీరవైభవం (రఘువీరగద్యం)', text: 'raghuviragadyam', readingTaniyans: { from: 'dayasatakam', v: [0] }, audio: 'audio/raghuviragadyam.mp3' },
       { n: 35, iast: 'śrīgōpālaviṃśatiḥ', native: 'श्रीगोपालविंशतिः', tamil: 'ஶ்ரீகோ₃பாலவிம்ஶதி:', telugu: 'శ్రీగోపాలవింశతిః', text: 'gopalavimsati', audio: 'audio/gopalavimsati.mp3' },
       { n: 36, iast: 'śrīstutiḥ', native: 'श्रीस्तुतिः', tamil: 'ஶ்ரீஸ்துதி:', telugu: 'శ్రీస్తుతిః', text: 'sristuti', audio: 'audio/sristuti.mp3' },
       { n: 37, iast: 'śrībhūstutiḥ', native: 'श्रीभूस्तुतिः', tamil: 'ஶ்ரீபூ₄ஸ்துதி:', telugu: 'శ్రీభూస్తుతిః', text: 'bhustuti', audio: 'audio/bhustuti.mp3' },
