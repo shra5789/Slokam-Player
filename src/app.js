@@ -343,11 +343,16 @@
   }
   // the small verse number shown above each verse, with ↻ when it's chanted again
   function markVerses() {
+    let prev;
     lis.forEach((li) => {
-      if (li.dataset.v === undefined) return;
+      if (li.dataset.v === undefined) { prev = undefined; return; }
       const v = +li.dataset.v;
       const base = L(T.labels && T.labels[v]) || shownNum(v);
-      li.dataset.verse = chantedAgain(v) ? `${base} ${REPEAT_MARK}` : base;
+      const again = chantedAgain(v);
+      li.dataset.verse = again ? `${base} ${REPEAT_MARK}` : base;
+      // in reading mode, a verse chanted again also gets ↻ before its first word
+      li.classList.toggle('again-first', !!(S.reading && again && v !== prev));
+      prev = v;
     });
   }
 
