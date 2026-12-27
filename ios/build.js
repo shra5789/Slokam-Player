@@ -136,7 +136,7 @@ function stage() {
   // each recording's size, so Settings can say how much room they take and how much is downloaded
   const lib = fs.readFileSync(path.join(SRC, 'library.js'), 'utf8');
   const names = [...new Set([...lib.matchAll(/'audio\/([^']+\.mp3)'/g)].map((m) => m[1]))].sort();
-  const audioBytes = {};
+  const audioBytes = {}, audioVersion = {};
   if (withAudio) fs.mkdirSync(path.join(DIST, 'audio'), { recursive: true });
   for (const n of names) {
     const f = path.join(SRC, 'audio', n);
@@ -145,12 +145,14 @@ function stage() {
       const c = cbrCopy(f);
       fs.copyFileSync(c, path.join(DIST, 'audio', n));
       audioBytes[n] = fs.statSync(c).size;
+      // a fingerprint of the published file: a phone replaces its saved copy when this changes
+      audioVersion[n] = crypto.createHash('sha1').update(fs.readFileSync(c)).digest('hex').slice(0, 12);
       process.stdout.write('.');
     } else audioBytes[n] = fs.statSync(f).size;
   }
   if (withAudio) process.stdout.write('\n');
   // audioBase: where the recordings are (here, beside the app), or none: straight from GitHub
-  const config = withAudio ? { audioBase: 'audio/', audioBytes } : { audioBytes };
+  const config = withAudio ? { audioBase: 'audio/', audioBytes, audioVersion } : { audioBytes };
   fs.writeFileSync(path.join(DIST, 'ios', 'config.js'),
     `// written by ios/build.js\nwindow.SLOKAM_IOS = ${JSON.stringify(config)};\n`);
   fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');

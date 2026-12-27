@@ -114,11 +114,32 @@
     pending: new Map(),
     progress: [],
     queue: Promise.resolve(),
+    // Which version of each recording the saved copy is (CONFIG.audioVersion: a fingerprint of the published
+    // file). When a recording changes (re-trimmed, re-encoded), the copy saved from the old one no longer fits
+    // the synced timings: it's removed, and the new one streams and is saved again. A copy saved before
+    // versions were kept is taken to be the current one (those were checked sample-aligned).
+    versions: {},
+    loadVersions() { try { this.versions = JSON.parse(localStorage.getItem('slokamAudioVersions') || '{}'); } catch (e) { this.versions = {}; } },
+    saveVersions() { try { localStorage.setItem('slokamAudioVersions', JSON.stringify(this.versions)); } catch (e) { /* kept for now */ } },
     async init() {
       if (!window.caches) return;
       try {
-        const keys = await (await caches.open(AUDIO_CACHE)).keys();
-        keys.forEach((r) => this.saved.add(nameOf(r.url)));
+        const cache = await caches.open(AUDIO_CACHE);
+        const keys = await cache.keys();
+        const want = CONFIG.audioVersion || {};
+        this.loadVersions();
+        let stale = 0;
+        for (const r of keys) {
+          const name = nameOf(r.url), v = want[name];
+          if (v && this.versions[name] && this.versions[name] !== v) { await cache.delete(r); delete this.versions[name]; stale++; continue; }
+          if (v && !this.versions[name]) this.versions[name] = v;
+          this.saved.add(name);
+        }
+        this.saveVersions();
+        if (stale) {
+          const c = navigator.serviceWorker && navigator.serviceWorker.controller;
+          if (c) c.postMessage('audio-cleared');   // (sw.js may hold one in memory)
+        }
       } catch (err) { /* storage blocked (a private tab): nothing saved */ }
     },
     // the address a recording plays from: beside the app (sw.js answers from the saved copy when there is
@@ -138,6 +159,8 @@
           if (!res.ok) return false;
           await (await caches.open(AUDIO_CACHE)).put(keyOf(name), res);
           this.saved.add(name);
+          const v = (CONFIG.audioVersion || {})[name];
+          if (v) { this.versions[name] = v; this.saveVersions(); }
           return true;
         } catch (err) { return false; }   // offline, or out of room
       });
@@ -149,6 +172,7 @@
     async clear() {
       try { await caches.delete(AUDIO_CACHE); } catch (err) { /* nothing there */ }
       this.saved.clear();
+      this.versions = {}; this.saveVersions();
       const c = navigator.serviceWorker && navigator.serviceWorker.controller;
       if (c) c.postMessage('audio-cleared');
     },
