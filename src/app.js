@@ -278,8 +278,26 @@
 
   // ---------- render lyrics ----------
   let lis = [];
+  // ⋆⋆ at the middle of each pāsuram of a Tamil work, where the chant divides: after half of its
+  // lines (each printed line is split at its ⋆ into two), rounded up — where prapatti.com prints its red
+  // ⋆⋆ in the Dēśika prabandhams. A library item's halfAt: {v: lines} gives the few that differ.
+  // Taniyans are left unmarked. Returns the set of line indexes the ⋆⋆ follows.
+  function halfMarks() {
+    const out = new Set();
+    if (item.lang !== 'ta') return out;
+    const by = new Map();
+    T.lines.forEach((l, i) => { if (l.v > 0) { if (!by.has(l.v)) by.set(l.v, []); by.get(l.v).push(i); } });
+    by.forEach((idx, v) => {
+      if (idx.length < 2) return;
+      const k = (item.halfAt && item.halfAt[v]) || Math.ceil(idx.length / 2);
+      out.add(idx[k - 1]);
+    });
+    return out;
+  }
+
   function buildLines() {
     const ol = $('lines'); ol.innerHTML = ''; lis = [];
+    const halves = halfMarks();
     ol.lang = item.lang;
     T.lines.forEach((ln, i) => {
       const li = document.createElement('li');
@@ -296,7 +314,13 @@
       shownScripts(item).forEach((x, k) => {
         const el = document.createElement('span');
         el.className = (k === 0 ? 'txt' : 'sub') + ' script-' + x;
-        el.textContent = lineIn(ln, x); el.lang = langOf(x);
+        el.textContent = lineIn(ln, x);
+        if (halves.has(i)) {
+          const star = document.createElement('span');
+          star.className = 'half-mark'; star.textContent = ' ⋆⋆'; star.setAttribute('aria-hidden', 'true');
+          el.appendChild(star);
+        }
+        el.lang = langOf(x);
         li.appendChild(el);
       });
       li.addEventListener('click', () => {
