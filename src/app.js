@@ -278,8 +278,46 @@
 
   // ---------- render lyrics ----------
   let lis = [];
+  // ⋆⋆ at the middle of each pāsuram of a Tamil work, where the chant divides. The text splits a
+  // pāsuram into lines at prapatti.com's ⋆, which doesn't follow the metre, so:
+  //  - 4, 8, 12, 16 … lines (viruttams, akavals): after half of them
+  //  - an odd count, or 6 (the kaṭṭaḷaik kalitturai antādis): after the word where half of the
+  //    pāsuram's letters have been said; each metrical line has 16 or 17 letters, not counting
+  //    pure consonants (with ்)
+  //  - a library item's halfAt: {v: [line, words]} for a veṇpā, whose middle comes after its taṉiccol
+  // Returns line index -> words of that line before the mark (Infinity: at the end of the line)
+  const halfLetters = (w) => (w.match(/[\u0b85-\u0b94]|[\u0b95-\u0bb9](?!\u0bcd)/g) || []).length;
+  function halfMarks() {
+    const out = new Map();
+    if (item.lang !== 'ta') return out;
+    const by = new Map();
+    T.lines.forEach((l, i) => { if (l.v > 0 && l.v < 1000) { if (!by.has(l.v)) by.set(l.v, []); by.get(l.v).push(i); } });
+    by.forEach((idx, v) => {
+      const n = idx.length;
+      if (n < 2) return;
+      const fix = item.halfAt && item.halfAt[v];
+      if (fix) { out.set(idx[fix[0] - 1], fix[1] || Infinity); return; }
+      if (n % 2 === 0 && n !== 6) { out.set(idx[n / 2 - 1], Infinity); return; }
+      const words = [];
+      idx.forEach((i) => {
+        const ws = T.lines[i].text.split(' ');
+        ws.forEach((w, k) => words.push({ i, k: k + 1, last: k === ws.length - 1, n: halfLetters(w) }));
+      });
+      const tot = words.reduce((a, w) => a + w.n, 0);
+      let acc = 0, best = null, bd = Infinity;
+      words.slice(0, -1).forEach((w) => {
+        acc += w.n;
+        const d = Math.abs(acc - tot / 2) - (w.last ? 0.6 : 0); // a line end wins a near tie
+        if (d < bd) { bd = d; best = w; }
+      });
+      if (best) out.set(best.i, best.last ? Infinity : best.k);
+    });
+    return out;
+  }
+
   function buildLines() {
     const ol = $('lines'); ol.innerHTML = ''; lis = [];
+    const halves = halfMarks();
     ol.lang = item.lang;
     T.lines.forEach((ln, i) => {
       const li = document.createElement('li');
@@ -296,7 +334,17 @@
       shownScripts(item).forEach((x, k) => {
         const el = document.createElement('span');
         el.className = (k === 0 ? 'txt' : 'sub') + ' script-' + x;
-        el.textContent = lineIn(ln, x); el.lang = langOf(x);
+        const s = lineIn(ln, x), at = halves.get(i);
+        if (at === undefined) el.textContent = s;
+        else {
+          // the ⋆⋆ after the same word in every script (their words line up one to one)
+          const ws = s.split(' '), cut = Math.min(at, ws.length);
+          const star = document.createElement('span');
+          star.className = 'half-mark'; star.textContent = ' ⋆⋆'; star.setAttribute('aria-hidden', 'true');
+          el.append(ws.slice(0, cut).join(' '), star);
+          if (cut < ws.length) el.append(' ' + ws.slice(cut).join(' '));
+        }
+        el.lang = langOf(x);
         li.appendChild(el);
       });
       li.addEventListener('click', () => {

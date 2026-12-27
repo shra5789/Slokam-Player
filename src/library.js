@@ -58,13 +58,19 @@ window.SLOKAM_LIBRARY = [
       {
         n: 17, iast: 'mummaṇikkōvai', native: 'மும்மணிக்கோவை',
         text: 'mummanikkovai', audio: 'audio/mummanikkovai.mp3', duration: 416,
+        // ⋆⋆ in the veṇpās comes after the taṉiccol, the linking word ending their second line: [line, words]
+        halfAt: { 2: [3, 1], 5: [4, 2], 8: [4, 1] },
       },
       { n: 18, iast: 'navamaṇimālai', native: 'நவமணிமாலை', text: 'navamanimalai', audio: 'audio/navamanimalai.mp3' },
       { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', audio: 'audio/adhikarasangraham.mp3' },
       { n: 20, iast: 'śrī vaiṇavadinaśari', native: 'ஸ்ரீ வைணவ தினசரி', text: 'vaishnavadinasari', audio: 'audio/vaishnavadinasari.mp3' },
       { n: 21, iast: 'prabandasāram', native: 'ப்ரபந்தஸாரம்', text: 'prabandhasaram', audio: 'audio/prabandhasaram.mp3' },
       { n: 22, iast: 'piḷḷaiyandādi', native: 'பிள்ளையந்தாதி', text: 'pillaiyandadi', audio: 'audio/pillaiyandadi.mp3' },
-      { n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3' },
+      {
+        n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3',
+        // ⋆⋆ in the veṇpās comes after the taṉiccol, the linking word ending their second line: [line, words]
+        halfAt: { 1: [4, 1], 13: [4, 1], 29: [4, 1] },
+      },
     ],
   },
   {
