@@ -122,6 +122,8 @@
   const shownNum = (v) => (T.num && T.num[v] != null ? T.num[v] : v);
   function chantedAgain(v) {
     if (item.lang !== 'ta' || !(v > 0)) return false;
+    // a verse traditionally chanted twice that the recording doesn't repeat (library item's readingRepeats)
+    if (S.reading && item.readingRepeats && item.readingRepeats.includes(v)) return true;
     const firstLine = T.lines.findIndex((l) => l.v === v);
     return seq.filter((i) => i === firstLine).length > 1;
   }
@@ -632,6 +634,7 @@
     }
     document.body.classList.toggle('reading', on);
     if (!item || !changed) return;
+    markVerses();
     if (sync) finishSync(true);
     autoplay = false;
     resumeLine = !on && keep ? keep.i : null;
