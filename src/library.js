@@ -19,6 +19,8 @@ window.SLOKAM_LIBRARY = [
       { n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443 },
       {
         n: 2, iast: 'tiruppaḷḷiyezucci', native: 'திருப்பள்ளியெழுச்சி', text: 'tiruppalliyezucci', audio: 'audio/tiruppalliyezucci.mp3',
+        // the recording stops at 5:04, before pāsuram 9's second recitation; reading mode still marks it ↻
+        readingRepeats: [9],
         duration: 304,
       },
       { n: 3, iast: 'tiruppāvai', native: 'திருப்பாவை', text: 'tiruppavai', audio: 'audio/tiruppavai.mp3' },
