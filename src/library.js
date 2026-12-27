@@ -16,7 +16,11 @@ window.SLOKAM_LIBRARY = [
   {
     id: 'divya', iast: 'divya prabandaṅgaḷ', native: 'திவ்ய ப்ரபந்தங்கள்', lang: 'ta',
     items: [
-      { n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443 },
+      {
+        n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443,
+        // ⋆⋆ in pāsuram 5 (v 6) after its 3rd line, right before திருவோணத் திருவிழவில்
+        halfAt: { 6: 3 },
+      },
       {
         n: 2, iast: 'tiruppaḷḷiyezucci', native: 'திருப்பள்ளியெழுச்சி', text: 'tiruppalliyezucci', audio: 'audio/tiruppalliyezucci.mp3',
         // the recording stops at 5:04, before pāsuram 9's second recitation; reading mode still marks it ↻
@@ -58,19 +62,15 @@ window.SLOKAM_LIBRARY = [
       {
         n: 17, iast: 'mummaṇikkōvai', native: 'மும்மணிக்கோவை',
         text: 'mummanikkovai', audio: 'audio/mummanikkovai.mp3', duration: 416,
-        // ⋆⋆ in the veṇpās comes after the taṉiccol, the linking word ending their second line: [line, words]
-        halfAt: { 2: [3, 1], 5: [4, 2], 8: [4, 1] },
+        // prapatti.com's red ⋆⋆ in pāsuram 2 is after line 2 of its 5, not 3
+        halfAt: { 2: 2 },
       },
       { n: 18, iast: 'navamaṇimālai', native: 'நவமணிமாலை', text: 'navamanimalai', audio: 'audio/navamanimalai.mp3' },
       { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', audio: 'audio/adhikarasangraham.mp3' },
       { n: 20, iast: 'śrī vaiṇavadinaśari', native: 'ஸ்ரீ வைணவ தினசரி', text: 'vaishnavadinasari', audio: 'audio/vaishnavadinasari.mp3' },
       { n: 21, iast: 'prabandasāram', native: 'ப்ரபந்தஸாரம்', text: 'prabandhasaram', audio: 'audio/prabandhasaram.mp3' },
       { n: 22, iast: 'piḷḷaiyandādi', native: 'பிள்ளையந்தாதி', text: 'pillaiyandadi', audio: 'audio/pillaiyandadi.mp3' },
-      {
-        n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3',
-        // ⋆⋆ in the veṇpās comes after the taṉiccol, the linking word ending their second line: [line, words]
-        halfAt: { 1: [4, 1], 13: [4, 1], 29: [4, 1] },
-      },
+      { n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3' },
     ],
   },
   {
