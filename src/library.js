@@ -41,7 +41,11 @@ window.SLOKAM_LIBRARY = [
       { n: 6, iast: 'kāppiḍal', native: 'காப்பிடல்', text: 'kappidal', audio: 'audio/kappidal.mp3', duration: 211 },
       { n: 7, iast: 'śenniyōṅgu', native: 'சென்னியோங்கு', text: 'senniyongu', audio: 'audio/senniyongu.mp3', duration: 250 },
       { n: 8, iast: 'amalanādipirān', native: 'அமலனாதிபிரான்', text: 'amalanadipiran', audio: 'audio/amalanadipiran.mp3', duration: 261 },
-      { n: 9, iast: 'kaṇṇinuṇ śiṟuttāmbu', native: 'கண்ணிநுண் சிறுத்தாம்பு', text: 'kanninun', audio: 'audio/kanninun.mp3', duration: 225 },
+      {
+        n: 9, iast: 'kaṇṇinuṇ śiṟuttāmbu', native: 'கண்ணிநுண் சிறுத்தாம்பு', text: 'kanninun', audio: 'audio/kanninun.mp3', duration: 225,
+        // ⋆⋆ as in acharya.org's Tamil PDF: 1 after என்னப்பனில் (line 3 of 7)
+        halfAt: { 1: 3 },
+      },
       {
         n: 10, iast: 'irāmānuśa nūṟṟandādi', native: 'இராமாநுச நூற்றந்தாதி', text: 'ramanujanutrandadi', audio: 'audio/ramanujanutrandadi.mp3',
         // ⋆⋆ placed as in acharya.org's rna-ta.pdf: after line 3 everywhere but 68, after its line 4's first word
