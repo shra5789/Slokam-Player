@@ -10,7 +10,7 @@
 // move. The Windows app streams from here and keeps each one on the computer (main.js); the TV app
 // streams from here (window.SLOKAM_AUDIO_STREAM). Add new recordings to src/audio/, commit, and move
 // this to that commit.
-window.SLOKAM_AUDIO_REMOTE = 'https://raw.githubusercontent.com/shra5789/Slokam-Player/b1fc0aeca6f52eabe9befada105be25c1d3a0eff/src/audio/';
+window.SLOKAM_AUDIO_REMOTE = 'https://raw.githubusercontent.com/shra5789/Slokam-Player/6e205003e0e1b17343f4d0a3f9ec96ec0b83a914/src/audio/';
 
 window.SLOKAM_LIBRARY = [
   {

@@ -56,6 +56,16 @@
     progress: [],
     async init() {
       if (!Filesystem) return;
+      // Copies saved from an older set of recordings (SLOKAM_AUDIO_REMOTE pinned to another commit) are
+      // dropped: a re-encoded file keeps its name (e.g. the constant-bitrate MP3s that seek exactly), so
+      // a saved copy can't tell it's out of date otherwise. They're fetched again as they play.
+      try {
+        // (nothing noted yet: copies from a build before this check, or none at all — clear either way)
+        if (localStorage.getItem('slokamAudioFrom') !== window.SLOKAM_AUDIO_REMOTE) {
+          await Filesystem.rmdir({ path: 'audio', directory: 'DATA', recursive: true }).catch(noop);
+          localStorage.setItem('slokamAudioFrom', window.SLOKAM_AUDIO_REMOTE);
+        }
+      } catch (e) { /* storage blocked: keep what's there */ }
       try {
         const d = await Filesystem.getUri({ path: 'audio', directory: 'DATA' });
         this.base = Cap.convertFileSrc(d.uri);
