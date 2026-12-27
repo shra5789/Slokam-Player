@@ -16,7 +16,11 @@ window.SLOKAM_LIBRARY = [
   {
     id: 'divya', iast: 'divya prabandaṅgaḷ', native: 'திவ்ய ப்ரபந்தங்கள்', lang: 'ta',
     items: [
-      { n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443 },
+      {
+        n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443,
+        // ⋆⋆ in pāsuram 5 (v 6) after its 3rd line, right before திருவோணத் திருவிழவில்
+        halfAt: { 6: 3 },
+      },
       {
         n: 2, iast: 'tiruppaḷḷiyezucci', native: 'திருப்பள்ளியெழுச்சி', text: 'tiruppalliyezucci', audio: 'audio/tiruppalliyezucci.mp3',
         // the recording stops at 5:04, before pāsuram 9's second recitation; reading mode still marks it ↻
@@ -58,6 +62,8 @@ window.SLOKAM_LIBRARY = [
       {
         n: 17, iast: 'mummaṇikkōvai', native: 'மும்மணிக்கோவை',
         text: 'mummanikkovai', audio: 'audio/mummanikkovai.mp3', duration: 416,
+        // prapatti.com's red ⋆⋆ in pāsuram 2 is after line 2 of its 5, not 3
+        halfAt: { 2: 2 },
       },
       { n: 18, iast: 'navamaṇimālai', native: 'நவமணிமாலை', text: 'navamanimalai', audio: 'audio/navamanimalai.mp3' },
       { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', audio: 'audio/adhikarasangraham.mp3' },
