@@ -113,6 +113,7 @@ body.ios .ios-install > b { color: var(--accent); }
 body.ios .and-install ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 body.ios .and-install .and-get { align-self: flex-start; margin-top: 6px; text-decoration: none; font-size: 15px; padding: 9px 16px; }
 body.ios .and-install .and-note { font-size: 12.5px; opacity: .75; }
+body.ios .win-install .and-note a { color: var(--accent); }
 /* the website in a phone's browser: a bouncing "Install the App!" / "Add to Home Screen!" arrow under ⚙.
    Above the lyrics, below the sheets (which open over it) */
 .install-hint { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: flex-start;

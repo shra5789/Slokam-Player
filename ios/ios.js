@@ -33,11 +33,16 @@
   const ua = navigator.userAgent;
   const isIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isIOS = isIPad || /iPhone|iPod/.test(ua);
-  const device = isIPad ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : 'device';
+  const device = isIPad ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Windows NT/.test(ua) ? 'PC' : 'device';
   // An Android phone opening the website: Settings offers the Android app (an APK, built from claude/android
   // and published as the android-latest release) with how to install it, as it shows iOS how to add the site
   const isAndroid = !isIOS && /Android/i.test(ua);
   const APK_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk';
+  // A Windows PC opening the website: Settings offers the Windows app (the main branch's build, published as
+  // the windows-latest release: an installer and a portable copy)
+  const isWindows = !isIOS && !isAndroid && /Windows NT/.test(ua);
+  const WIN_SETUP_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/windows-latest/SlokamPlayer-setup.exe';
+  const WIN_PORTABLE_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/windows-latest/SlokamPlayer-portable.exe';
   const standalone = navigator.standalone === true
     || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   document.documentElement.classList.toggle('ios-standalone', standalone);
@@ -342,11 +347,13 @@
     try {
       if (navigator.storage && navigator.storage.estimate) {
         const est = await navigator.storage.estimate();
-        if (est.quota) text += ` ${isAndroid ? 'Chrome' : 'iOS'} lets this ${isAndroid ? 'site' : 'app'} use up to ${(est.quota / 1073741824).toFixed(1)} GB.`;
+        if (est.quota) text += ` ${isAndroid ? 'Chrome' : isWindows ? 'This browser' : 'iOS'} lets this ${isAndroid || isWindows ? 'site' : 'app'} use up to ${(est.quota / 1073741824).toFixed(1)} GB.`;
       }
     } catch (e) { /* not offered */ }
     text += isAndroid
       ? ' The browser may clear what a website saves if the phone runs low on space; the Android app (above) keeps them until it’s uninstalled.'
+      : isWindows
+        ? ' The browser may clear what a website saves if the PC runs low on space, or when you clear its browsing data; the Windows app (above) keeps them in its own folder.'
       : standalone
         ? ' iOS keeps them while the app is on your Home Screen, but may clear them if the device runs very low on storage.'
         : ' Add the app to your Home Screen first: iOS clears what a website saves after a few weeks unused, but keeps a Home Screen app’s.';
@@ -452,6 +459,20 @@
         + '<span class="and-note">To update later, uninstall the old app first, then install the new download.</span>';
       $('sheet').querySelector('.sheet-head').after(how);
     }
+    if (isWindows) {
+      const how = document.createElement('div');
+      how.className = 'ios-install and-install win-install';
+      how.innerHTML = '<b>Get the Windows app</b>'
+        + '<span>A small window that floats above your other windows, with a full-screen view and the recordings kept on the PC, so it plays without internet.</span>'
+        + '<a class="pill-btn accent and-get" href="' + WIN_SETUP_URL + '">Download for Windows</a>'
+        + '<ol>'
+        + '<li>Click <b>Download for Windows</b> and open <b>SlokamPlayer-setup.exe</b> when it has downloaded.</li>'
+        + '<li>If Windows says <b>Windows protected your PC</b>, click <b>More info → Run anyway</b> (the app isn’t code-signed).</li>'
+        + '<li>It installs and opens. After that, find <b>Slokam Player</b> in the Start menu.</li>'
+        + '</ol>'
+        + '<span class="and-note">Or the <a href="' + WIN_PORTABLE_URL + '">portable version</a>, which runs without installing.</span>';
+      $('sheet').querySelector('.sheet-head').after(how);
+    }
     // the Library's search: keep it above the keyboard, and let a finger scrolling the results put the
     // keyboard away
     const vv = window.visualViewport;
@@ -483,13 +504,13 @@
     const KEY = 'slokamInstallHintSeen';
     let seen = false;
     try { seen = localStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked: show it */ }
-    if (standalone || seen || !(isIOS || isAndroid)) return;
+    if (standalone || seen || !(isIOS || isAndroid || isWindows)) return;
     const gear = $('btnSettings');
     const hint = document.createElement('div');
     hint.className = 'install-hint';
     hint.setAttribute('role', 'note');
     hint.innerHTML = '<span class="install-hint-arrow" aria-hidden="true"></span><span class="install-hint-text"></span>';
-    hint.querySelector('.install-hint-text').textContent = isAndroid ? 'Install the App!' : 'Add to Home Screen!';
+    hint.querySelector('.install-hint-text').textContent = isAndroid ? 'Install the App!' : isWindows ? 'Install for Windows' : 'Add to Home Screen!';
     $('panel').appendChild(hint);
     // under the gear, its arrow on the gear's centre, the label kept inside the screen
     const place = () => {
