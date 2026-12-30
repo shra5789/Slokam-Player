@@ -40,9 +40,7 @@
   const APK_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/android-latest/SlokamPlayer-debug.apk';
   // A Windows PC opening the website: Settings offers the Windows app (the main branch's build, published as
   // the windows-latest release: an installer and a portable copy)
-  // (WIN_APP_PUBLISHED: switched on once the main branch publishes that release, so the button never leads nowhere)
-  const WIN_APP_PUBLISHED = false;
-  const isWindows = WIN_APP_PUBLISHED && !isIOS && !isAndroid && /Windows NT/.test(ua);
+  const isWindows = !isIOS && !isAndroid && /Windows NT/.test(ua);
   const WIN_SETUP_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/windows-latest/SlokamPlayer-setup.exe';
   const WIN_PORTABLE_URL = 'https://github.com/shra5789/Slokam-Player/releases/download/windows-latest/SlokamPlayer-portable.exe';
   const standalone = navigator.standalone === true
@@ -466,13 +464,14 @@
       how.className = 'ios-install and-install win-install';
       how.innerHTML = '<b>Get the Windows app</b>'
         + '<span>A small window that floats above your other windows, with a full-screen view and the recordings kept on the PC, so it plays without internet.</span>'
-        + '<a class="pill-btn accent and-get" href="' + WIN_SETUP_URL + '">Download for Windows</a>'
+        + '<a class="pill-btn accent and-get" href="' + WIN_SETUP_URL + '">Download for Windows (about 115 MB)</a>'
         + '<ol>'
         + '<li>Click <b>Download for Windows</b> and open <b>SlokamPlayer-setup.exe</b> when it has downloaded.</li>'
         + '<li>If Windows says <b>Windows protected your PC</b>, click <b>More info → Run anyway</b> (the app isn’t code-signed).</li>'
         + '<li>It installs and opens. After that, find <b>Slokam Player</b> in the Start menu.</li>'
         + '</ol>'
-        + '<span class="and-note">Or the <a href="' + WIN_PORTABLE_URL + '">portable version</a>, which runs without installing.</span>';
+        + '<span class="and-note">Or the <a href="' + WIN_PORTABLE_URL + '">portable version</a> (about 105 MB), which runs without installing. '
+        + 'If a download doesn’t start, try again in a few minutes: a new build is being published.</span>';
       $('sheet').querySelector('.sheet-head').after(how);
     }
     // the Library's search: keep it above the keyboard, and let a finger scrolling the results put the
