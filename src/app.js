@@ -118,6 +118,39 @@
   // Tamil works mark a verse that is chanted more than once with ↻ beside its number
   // (Sanskrit works don't get the mark)
   const REPEAT_MARK = '↻';
+  // A Tamil work's taniyans are headed the traditional way, by who composed each: "<author> அருளிச்செய்தது",
+  // in Latin "composed by <author>". Keyed by how the taniyan's first line begins (its Tamil-script text);
+  // authors as acharya.org's Divya Prabandham and Nityānusandhānam editions give them. A taniyan not
+  // listed here keeps the plain heading.
+  const NATHAMUNI = ['நாதமுனிகள்', 'Nātamunigaḷ'], KURATTAZVAN = ['கூரத்தாழ்வான்', 'Kūrattāḻvāṉ'];
+  const BHATTAR = ['பராசர பட்டர்', 'Parāśara Bhaṭṭar'], PANDIYA = ['பாண்டிய பட்டர்', 'Pāṇḍiya Paṭṭar'];
+  const UYYAKKONDAR = ['உய்யக்கொண்டார்', 'Uyyakkoṇḍār'], EMPERUMANAR = ['எம்பெருமானார்', 'Emperumāṉār'];
+  const VEDAPPIRAN = ['வேதப்பிரான் பட்டர்', 'Vēdappirāṉ Paṭṭar'];
+  const TANIYAN_BY = [
+    ['கு₃ருமுக₂மநதீ₄த்ய', NATHAMUNI], ['மின்னார் தட மதிள்', PANDIYA], ['பாண்டியன் கொண்டாட', PANDIYA],
+    ['லக்ஷ்மீநாத₂ஸமாரம்பா₄ம்', KURATTAZVAN], ['யோ நித்யமச்யுத', KURATTAZVAN],
+    ['மாதா பிதா யுவதய', ['ஆளவந்தார்', 'Āḷavandār']], ['பூ₄தம் ஸரஶ்ச', BHATTAR],
+    ['தமேவமத்வா', ['திருமாலையாண்டான்', 'Tirumālaiyāṇḍāṉ']],
+    ['மண்டங்குடியென்பர்', ['திருவரங்கப்பெருமாள் அரையர்', 'Tiruvaraṅgapperumāḷ Araiyar']],
+    ['நீளாதுங்க₃', BHATTAR], ['அன்னவயல் புதுவை', UYYAKKONDAR], ['சூடிக் கொடுத்த', UYYAKKONDAR],
+    ['ஆபாத₃சூட₃', ['பெரிய நம்பி', 'Periya Nambi']], ['காட்டவே கண்ட', ['திருமலை நம்பி', 'Tirumalai Nambi']],
+    ['அவிதி₃த விஷயாந்தர', NATHAMUNI], ['வேறொன்றும் நான் அறியேன்', NATHAMUNI],
+    ['முன்னை வினை அகல', VEDAPPIRAN], ['நயம் தரு பேர் இன்பம்', VEDAPPIRAN],
+    ['சொல்லின் தொகை', ['அபியுக்தர்', 'Abhiyuktar']],
+    ['அல்லிநாள் தாமரை', ['திருக்கண்ணமங்கையாண்டான்', 'Tirukkaṇṇamaṅgaiyāṇḍāṉ']],
+    ['வாழி பரகாலன்', EMPERUMANAR], ['கலயாமி கலித்₄வம்ஸம்', ['திருக்கோட்டியூர் நம்பி', 'Tirukkōṭṭiyūr Nambi']],
+    ['நெஞ்சுக்கிருள் கடி', KURATTAZVAN], ['எங்கள் கதியே', ['எம்பார்', 'Embār']],
+  ];
+  // the heading of verse v of text t (a taniyan's by its author), in the script shown
+  function verseName(t, v) {
+    const w = t.labels && t.labels[v];
+    if (w === 'தனியன்') {
+      const first = (t.lines.find((l) => l.v === v) || {}).text || '';
+      const hit = TANIYAN_BY.find(([start]) => first.startsWith(start));
+      if (hit) return latinOnly() ? `composed by ${hit[1][1]}` : `${hit[1][0]} அருளிச்செய்தது`;
+    }
+    return L(w);
+  }
   // the number shown for a verse (texts can show two printed verses as one, e.g. Tirupallāṇḍu 1)
   const shownNum = (v) => (T.num && T.num[v] != null ? T.num[v] : v);
   function chantedAgain(v) {
@@ -131,7 +164,7 @@
     if (e < 0 || e >= seq.length) return '';
     const v = T.lines[seq[e]].v;
     const num = chantedAgain(v) ? `${shownNum(v)} ${REPEAT_MARK}` : shownNum(v);
-    const name = L(T.labels && T.labels[v]) || `${L(T.verseWord)} ${num} / ${T.verseCount}`.trim();
+    const name = verseName(T, v) || `${L(T.verseWord)} ${num} / ${T.verseCount}`.trim();
     return name + (isRepeat(e) ? ' · ' + L(REPEAT_WORD[item.lang]) : '');
   }
   let toastTimer;
@@ -306,7 +339,7 @@
     rt.v.forEach((v) => src.lines.filter((ln) => ln.v === v).forEach((ln, k) => {
       const li = document.createElement('li');
       li.className = 'line reading-only';
-      if (k === 0) { li.classList.add('verse-start'); li.dataset.verse = L(src.labels && src.labels[v]) || L('தனியன்'); }
+      if (k === 0) { li.classList.add('verse-start'); li.dataset.verse = verseName(src, v) || L('தனியன்'); }
       shownScripts(item).forEach((x, j) => {
         const el = document.createElement('span');
         el.className = (j === 0 ? 'txt' : 'sub') + ' script-' + x;
@@ -368,9 +401,10 @@
     lis.forEach((li) => {
       if (li.dataset.v === undefined) { prev = undefined; return; }
       const v = +li.dataset.v;
-      const base = L(T.labels && T.labels[v]) || shownNum(v);
+      const base = verseName(T, v) || shownNum(v);
       const again = chantedAgain(v);
-      li.dataset.verse = again ? `${base} ${REPEAT_MARK}` : base;
+      // (reading mode marks it before the first word instead, not beside the number)
+      li.dataset.verse = again && !S.reading ? `${base} ${REPEAT_MARK}` : base;
       // in reading mode, a verse chanted again also gets ↻ before its first word
       li.classList.toggle('again-first', !!(S.reading && again && v !== prev));
       prev = v;
@@ -561,7 +595,7 @@
     while (a > 0 && T.lines[seq[a - 1]].v === v && seq[a - 1] < seq[a]) a--;
     let b = e;
     while (b + 1 < seq.length && T.lines[seq[b + 1]].v === v && seq[b + 1] > seq[b]) b++;
-    const name = L(T.labels && T.labels[v]) || `${L(T.verseWord)} ${shownNum(v)}`.trim();
+    const name = verseName(T, v) || `${L(T.verseWord)} ${shownNum(v)}`.trim();
     // a second recitation gets ↻ in the seek bubble even where the lyrics themselves don't mark repeats (the Sanskrit works)
     return { e: a, last: b, v, start: t0(a), name: name + (isRepeat(a) ? ` ${REPEAT_MARK}` : '') };
   }
