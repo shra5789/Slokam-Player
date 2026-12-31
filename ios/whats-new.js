@@ -4,6 +4,11 @@
 // older ones: the date, with a letter if there are two on one day.
 window.SLOKAM_WHATS_NEW = [
   {
+    id: '2026-12-31b',
+    date: '31 December 2026',
+    items: ['Taniyans are now headed by who composed them.'],
+  },
+  {
     id: '2026-12-31',
     date: '31 December 2026',
     items: [
