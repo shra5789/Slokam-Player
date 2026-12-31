@@ -493,6 +493,7 @@
     $('libSearch').setAttribute('enterkeyhint', 'search');
     $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
     keepSeekTipInside();
+    whatsNew();
     installHint();
     wire();
   }
@@ -535,6 +536,50 @@
       window.removeEventListener('resize', place);
     };
     gear.addEventListener('click', done, { once: true });
+  }
+
+  // ---------- What's new (ios/whats-new.js) ----------
+  // A card the first time the app opens after a new note, and from Settings → What's new any time. Someone
+  // opening the app for the very first time isn't shown the history: their notes start from now.
+  function whatsNew() {
+    const notes = window.SLOKAM_WHATS_NEW || [];
+    if (!notes.length) return;
+    const KEY = 'slokamWhatsNewSeen', latest = notes[0].id;
+    let seen = null, used = false;
+    try { seen = localStorage.getItem(KEY); used = !!localStorage.getItem('mmk'); } catch (e) { /* storage blocked */ }
+    const markSeen = () => { try { localStorage.setItem(KEY, latest); } catch (e) { /* shown again next time */ } };
+    const card = document.createElement('section');
+    card.id = 'iosWhatsNew'; card.className = 'whats-new hidden';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What’s new');
+    $('panel').appendChild(card);
+    const show = (list) => {
+      card.innerHTML = '';
+      const head = document.createElement('div'); head.className = 'whats-new-head';
+      head.innerHTML = '<b>What’s new</b>';
+      card.appendChild(head);
+      const body = document.createElement('div'); body.className = 'whats-new-body';
+      list.forEach((n) => {
+        const d = document.createElement('div'); d.className = 'whats-new-date'; d.textContent = n.date || n.id;
+        const ul = document.createElement('ul');
+        n.items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        body.append(d, ul);
+      });
+      card.appendChild(body);
+      const ok = document.createElement('button'); ok.className = 'pill-btn accent whats-new-ok'; ok.textContent = 'OK';
+      ok.onclick = () => { card.classList.add('hidden'); markSeen(); };
+      card.appendChild(ok);
+      card.classList.remove('hidden');
+    };
+    // Settings → What's new: every note
+    const btn = document.createElement('button');
+    btn.id = 'iosWhatsNewBtn'; btn.className = 'pill-btn'; btn.textContent = 'What’s new';
+    btn.onclick = () => { $('btnSheetClose').click(); show(notes); };
+    const anchor = $('iosClear') || $('audioRow');
+    if (anchor) anchor.after(btn);
+    // the notes not seen yet (a first-time user: none, from now on)
+    if (!used && !seen) { markSeen(); return; }
+    const fresh = notes.filter((n) => !seen || n.id > seen);
+    if (fresh.length) setTimeout(() => show(fresh), 600);
   }
 
   // The verse bubble over the seek dot (src/app.js) is centred on the dot: near either end of the bar a long

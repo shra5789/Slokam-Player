@@ -97,7 +97,7 @@ function iosPage(html) {
     ["style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; manifest-src 'self'; worker-src 'self'"],
     ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="ios/ios.css">'],
     ['<body>', '<body class="ios fullscreen">'],
-    ['<script src="app.js"></script>', '<script src="ios/config.js"></script>\n  <script src="ios/ios.js"></script>\n  <script src="app.js"></script>'],
+    ['<script src="app.js"></script>', '<script src="ios/config.js"></script>\n  <script src="ios/whats-new.js"></script>\n  <script src="ios/ios.js"></script>\n  <script src="app.js"></script>'],
   ];
   for (const [from, to] of edits) {
     if (html.split(from).length !== 2) throw new Error(`src/index.html: expected exactly one ${from} — update ios/build.js`);
@@ -131,7 +131,7 @@ function stage() {
   copyDir(SRC, DIST, ['audio']);
   fs.writeFileSync(path.join(DIST, 'index.html'), iosPage(fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')));
   fs.mkdirSync(path.join(DIST, 'ios'), { recursive: true });
-  for (const f of ['ios.js', 'ios.css']) fs.copyFileSync(path.join(IOS, f), path.join(DIST, 'ios', f));
+  for (const f of ['ios.js', 'ios.css', 'whats-new.js']) fs.copyFileSync(path.join(IOS, f), path.join(DIST, 'ios', f));
   copyDir(path.join(IOS, 'icons'), path.join(DIST, 'ios', 'icons'));
   // each recording's size, so Settings can say how much room they take and how much is downloaded
   const lib = fs.readFileSync(path.join(SRC, 'library.js'), 'utf8');

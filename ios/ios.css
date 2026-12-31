@@ -195,6 +195,20 @@ body.ios .reset-confirm .pill-btn { min-height: 44px; }
 body.ios .font-preview { left: calc(var(--ios-left) + 12px); right: calc(var(--ios-right) + 12px); }
 @media (min-width: 700px) and (min-height: 700px) { body.ios .font-preview { left: calc(6vw - 6px); right: calc(6vw - 6px); } }
 
+/* ---------- What's new (ios.js, ios/whats-new.js) ---------- */
+.whats-new { position: absolute; z-index: 8; left: calc(var(--ios-left) + 14px); right: calc(var(--ios-right) + 14px);
+  top: calc(var(--ios-top) + 64px); max-height: calc(100% - var(--ios-top) - var(--ios-bottom) - 96px);
+  display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px; border-radius: 16px;
+  background: rgb(24, 22, 30); border: 1px solid rgba(240, 179, 90, .5); box-shadow: 0 16px 50px rgba(0, 0, 0, .6); }
+.whats-new.hidden { display: none; }
+.whats-new-head b { font-size: 19px; color: var(--accent); }
+.whats-new-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; font-size: 15px; line-height: 1.45; }
+.whats-new-date { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin: 2px 0 4px; }
+.whats-new-body ul { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.whats-new-ok { align-self: flex-end; min-width: 88px; min-height: 44px; }
+@media (min-width: 700px) and (min-height: 700px) { .whats-new { left: 50%; right: auto; width: min(560px, 90vw); transform: translateX(-50%); } }
+body.ios #iosWhatsNewBtn { align-self: flex-start; }
+
 /* ---------- messages ---------- */
 body.ios .toast, body.ios.fullscreen .toast {
   left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100% - 32px));
