@@ -123,6 +123,9 @@ body:not(.reading) .line.reading-only { display: none; }
   font-family: var(--tamil); font-size: calc(10px * var(--scale)); font-weight: 600;
   color: var(--accent); opacity: .75; letter-spacing: .04em;
   -webkit-text-fill-color: var(--accent);
+  /* on one line: a heading can be a name ("பெரிய நம்பி அருளிச்செய்தது"), and centred above the line it has only
+     half the width to wrap in, so its second row would fall over the verse */
+  white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
 }
 
 /* sync mode */
