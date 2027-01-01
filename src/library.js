@@ -47,7 +47,7 @@ window.SLOKAM_LIBRARY = [
         halfAt: { 1: 3 },
       },
       {
-        n: 10, iast: 'irāmānuśa nūṟṟandādi', native: 'இராமாநுச நூற்றந்தாதி', text: 'ramanujanutrandadi', audio: 'audio/ramanujanutrandadi.mp3',
+        n: 10, iast: 'irāmānuśa nūṟṟandādi', native: 'இராமாநுச நூற்றந்தாதி', text: 'ramanujanutrandadi', readingHide: [-1, -2, -3, -4, -5], audio: 'audio/ramanujanutrandadi.mp3',
         // ⋆⋆ placed as in acharya.org's rna-ta.pdf: after line 3 everywhere but 68, after its line 4's first word
         halfAt: { 68: [4, 1] },
       },
