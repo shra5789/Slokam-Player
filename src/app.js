@@ -326,6 +326,7 @@
     by.forEach((idx, v) => {
       if (idx.length < 2) return;
       const fix = item.halfAt && item.halfAt[v];
+      if (fix === 0) return;   // halfAt 0: no ⋆⋆ in that verse
       if (Array.isArray(fix)) out.set(idx[fix[0] - 1], fix[1]);
       else out.set(idx[(fix || Math.ceil(idx.length / 2)) - 1], Infinity);
     });
