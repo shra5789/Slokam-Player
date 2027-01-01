@@ -609,7 +609,7 @@
         + '<div class="ny-title">Happy New Year!</div>'
         + '<p class="ny-text">Thank you for chanting along with Slokam Player. Wishing you a peaceful, joyful year ahead.</p>'
         + '<p class="ny-text ny-more">More is on the way this year — new texts and features are coming soon.</p>';
-      const ok = document.createElement('button'); ok.className = 'pill-btn accent whats-new-ok'; ok.textContent = 'Thank you';
+      const ok = document.createElement('button'); ok.className = 'pill-btn accent whats-new-ok'; ok.textContent = 'OK';
       ok.onclick = () => { card.classList.add('hidden'); if (after) setTimeout(after, 300); };
       card.appendChild(ok);
       card.classList.remove('hidden');
