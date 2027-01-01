@@ -462,18 +462,28 @@
     if (!lis.length) return;
     const y = $('viewport').scrollTop + clearTopPx();
     let lo = 0, hi = lis.length - 1;
-    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (lis[m].offsetTop <= y) lo = m; else hi = m - 1; }
+    // (lines hidden in this mode — readingHide, taniyans the reading mode leaves out — have no height and sit
+    // at offset 0: step past them, so the search and the place stay on lines that show)
+    const shows = (k) => lis[k].offsetHeight > 0;
+    while (lo < hi) {
+      let m = (lo + hi + 1) >> 1;
+      while (m < hi && !shows(m)) m++;
+      if (shows(m) && lis[m].offsetTop <= y) lo = m; else hi = m - 1;
+    }
+    while (lo < lis.length - 1 && !shows(lo)) lo++;
     const li = lis[lo];
     anchor = { i: lo, frac: Math.max(0, Math.min(1, (y - li.offsetTop) / Math.max(1, li.offsetHeight))) };
   }
   function restoreAnchor() {
     if (!anchor || !lis[anchor.i]) return;
-    const li = lis[anchor.i], vp = $('viewport');
+    let i = anchor.i, frac = anchor.frac;
+    while (i < lis.length - 1 && !lis[i].offsetHeight) { i++; frac = 0; }   // a line hidden now: the next one that shows
+    const li = lis[i], vp = $('viewport');
     // at once, even where the lyrics scroll smoothly (reading mode): positions on the way would be noted
     // as the place
     const was = vp.style.scrollBehavior;
     vp.style.scrollBehavior = 'auto';
-    vp.scrollTop = li.offsetTop + anchor.frac * li.offsetHeight - clearTopPx();
+    vp.scrollTop = li.offsetTop + frac * li.offsetHeight - clearTopPx();
     vp.style.scrollBehavior = was;
   }
   const followsRecording = () => !reading() && !!player && activeLine >= 0 && !scrolledByHand && !sync;
