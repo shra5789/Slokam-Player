@@ -77,7 +77,7 @@ window.SLOKAM_LIBRARY = [
       { n: 19, iast: 'adikārasaṅgraham', native: 'அதிகாரஸங்க்ரஹம்', text: 'adhikarasangraham', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/adhikarasangraham.mp3' },
       { n: 20, iast: 'śrī vaiṇavadinaśari', native: 'ஸ்ரீ வைணவ தினசரி', text: 'vaishnavadinasari', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/vaishnavadinasari.mp3' },
       { n: 21, iast: 'prabandasāram', native: 'ப்ரபந்தஸாரம்', text: 'prabandhasaram', audio: 'audio/prabandhasaram.mp3' },
-      { n: 22, iast: 'piḷḷaiyandādi', native: 'பிள்ளையந்தாதி', text: 'pillaiyandadi', audio: 'audio/pillaiyandadi.mp3' },
+      { n: 22, iast: 'piḷḷaiyandādi', native: 'பிள்ளையந்தாதி', text: 'pillaiyandadi', readingTaniyans: { from: 'prabandhasaram', v: [-1] }, audio: 'audio/pillaiyandadi.mp3' },
       { n: 23, iast: 'meyviradamānmiyam', native: 'மெய்விரதமான்மியம்', text: 'meyviradamanmiyam', audio: 'audio/meyviradamanmiyam.mp3' },
     ],
   },
