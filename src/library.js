@@ -18,8 +18,9 @@ window.SLOKAM_LIBRARY = [
     items: [
       {
         n: 1, iast: 'tirupallāṇḍu', native: 'திருப்பல்லாண்டு', text: 'tirupallandu', audio: 'audio/tirupallandu.mp3', duration: 443,
-        // ⋆⋆ in pāsuram 5 (v 6) after its 3rd line, right before திருவோணத் திருவிழவில்
-        halfAt: { 6: 3 },
+        // pāsurams 1 and 2 are chanted as one, so their only ⋆⋆ is at the end of pāsuram 1 (after
+        // "உன் சேவடி செவ்வி திருக்காப்பு"); ⋆⋆ in pāsuram 5 (v 6) after its 3rd line, right before திருவோணத் திருவிழவில்
+        halfAt: { 1: 4, 2: 0, 6: 3 },
       },
       {
         n: 2, iast: 'tiruppaḷḷiyezucci', native: 'திருப்பள்ளியெழுச்சி', text: 'tiruppalliyezucci', audio: 'audio/tiruppalliyezucci.mp3',
