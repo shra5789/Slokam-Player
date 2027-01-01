@@ -207,6 +207,41 @@ body.ios .font-preview { left: calc(var(--ios-left) + 12px); right: calc(var(--i
 .whats-new-body ul { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .whats-new-ok { align-self: flex-end; min-width: 88px; min-height: 44px; }
 @media (min-width: 700px) and (min-height: 700px) { .whats-new { left: 50%; right: auto; width: min(560px, 90vw); transform: translateX(-50%); } }
+/* Happy New Year (ios.js newYear) */
+.new-year { align-items: center; text-align: center; overflow: hidden; padding-top: 22px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(240, 179, 90, .22), transparent 60%), rgb(24, 22, 30); }
+.new-year.hidden { display: none; }
+.ny-sky { position: absolute; inset: 0; pointer-events: none; }
+.ny-burst { position: absolute; width: 0; height: 0; }
+.ny-b0 { left: 18%; top: 24%; } .ny-b1 { left: 82%; top: 18%; animation-delay: .5s; } .ny-b2 { left: 60%; top: 8%; }
+.ny-burst i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 6px var(--accent); opacity: 0; animation: ny-pop 2.4s ease-out infinite; }
+.ny-b1 i { background: #ffe9b0; box-shadow: 0 0 6px #ffe9b0; animation-delay: .8s; }
+.ny-b2 i { background: #ff9d7a; box-shadow: 0 0 6px #ff9d7a; animation-delay: 1.5s; }
+.ny-burst i:nth-child(1) { --a: 0deg; }
+.ny-burst i:nth-child(2) { --a: 30deg; }
+.ny-burst i:nth-child(3) { --a: 60deg; }
+.ny-burst i:nth-child(4) { --a: 90deg; }
+.ny-burst i:nth-child(5) { --a: 120deg; }
+.ny-burst i:nth-child(6) { --a: 150deg; }
+.ny-burst i:nth-child(7) { --a: 180deg; }
+.ny-burst i:nth-child(8) { --a: 210deg; }
+.ny-burst i:nth-child(9) { --a: 240deg; }
+.ny-burst i:nth-child(10) { --a: 270deg; }
+.ny-burst i:nth-child(11) { --a: 300deg; }
+.ny-burst i:nth-child(12) { --a: 330deg; }
+@keyframes ny-pop {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(0); }
+  10% { opacity: 1; }
+  70% { opacity: .9; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(38px); } }
+.ny-year { position: relative; font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: .04em;
+  background: linear-gradient(180deg, #ffe9b0, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ny-title { position: relative; font-size: 22px; font-weight: 600; color: var(--accent); }
+.ny-text { position: relative; margin: 0; font-size: 15px; line-height: 1.45; }
+.ny-more { opacity: .8; }
+.new-year .whats-new-ok { align-self: center; position: relative; }
+@media (prefers-reduced-motion: reduce) { .ny-burst i { animation: none; opacity: .5; transform: rotate(var(--a)) translateX(20px); } }
 body.ios #iosWhatsNewBtn { align-self: flex-start; }
 
 /* ---------- messages ---------- */

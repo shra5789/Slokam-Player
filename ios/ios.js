@@ -493,7 +493,7 @@
     $('libSearch').setAttribute('enterkeyhint', 'search');
     $('libList').addEventListener('touchmove', () => { if (document.activeElement === $('libSearch')) $('libSearch').blur(); }, { passive: true });
     keepSeekTipInside();
-    whatsNew();
+    newYear(whatsNew());
     installHint();
     wire();
   }
@@ -579,7 +579,50 @@
     // the notes not seen yet (a first-time user: none, from now on)
     if (!used && !seen) { markSeen(); return; }
     const fresh = notes.filter((n) => !seen || n.id > seen);
-    if (fresh.length) setTimeout(() => show(fresh), 600);
+    return fresh.length ? () => show(fresh) : null;
+  }
+
+  // ---------- Happy New Year ----------
+  // On 1 January (the phone's own date), a greeting card the first time the app is opened or brought back that
+  // day, once a year for everyone, first-time users included. Unseen What's new notes wait until it is closed.
+  function newYear(thenWhatsNew) {
+    const KEY = 'slokamNewYearSeen';
+    const due = () => {
+      const d = new Date();
+      if (d.getMonth() !== 0 || d.getDate() !== 1) return 0;
+      let seen = null;
+      try { seen = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+      return seen === String(d.getFullYear()) ? 0 : d.getFullYear();
+    };
+    let card = null;
+    const show = (year, after) => {
+      try { localStorage.setItem(KEY, String(year)); } catch (e) { /* might show again */ }
+      if (!card) {
+        card = document.createElement('section');
+        card.id = 'iosNewYear'; card.className = 'whats-new new-year';
+        card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Happy New Year');
+        $('panel').appendChild(card);
+      }
+      const sparks = Array.from({ length: 3 }, (_, i) => '<span class="ny-burst ny-b' + i + '">' + '<i></i>'.repeat(12) + '</span>').join('');
+      card.innerHTML = '<div class="ny-sky" aria-hidden="true">' + sparks + '</div>'
+        + '<div class="ny-year">' + year + '</div>'
+        + '<div class="ny-title">Happy New Year!</div>'
+        + '<p class="ny-text">Thank you for chanting along with Slokam Player. Wishing you a peaceful, joyful year ahead.</p>'
+        + '<p class="ny-text ny-more">More is on the way this year — new texts and features are coming soon.</p>';
+      const ok = document.createElement('button'); ok.className = 'pill-btn accent whats-new-ok'; ok.textContent = 'Thank you';
+      ok.onclick = () => { card.classList.add('hidden'); if (after) setTimeout(after, 300); };
+      card.appendChild(ok);
+      card.classList.remove('hidden');
+    };
+    const year = due();
+    if (year) setTimeout(() => show(year, thenWhatsNew), 600);
+    else if (thenWhatsNew) setTimeout(thenWhatsNew, 600);
+    // the app left open overnight and brought back on 1 January
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      const y = due();
+      if (y) show(y, null);
+    });
   }
 
   // The verse bubble over the seek dot (src/app.js) is centred on the dot: near either end of the bar a long
