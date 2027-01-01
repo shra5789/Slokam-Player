@@ -127,6 +127,7 @@
   const UYYAKKONDAR = ['உய்யக்கொண்டார்', 'Uyyakkoṇḍār'], EMPERUMANAR = ['எம்பெருமானார்', 'Emperumāṉār'];
   const VEDAPPIRAN = ['வேதப்பிரான் பட்டர்', 'Vēdappirāṉ Paṭṭar'];
   const TANIYAN_BY = [
+    ['சீரொன்று தூப்புல்', ['பிள்ளை லோகாசார்யர்', 'Piḷḷai Lōkācāryar']],
     ['ராமாநுஜ த₃யாபாத்ரம்', ['ப்ரஹ்மதந்த்ர ஸ்வதந்த்ர ஜீயர்', 'Brahmatantra Svatantra Jīyar']],
     ['கு₃ருமுக₂மநதீ₄த்ய', NATHAMUNI], ['மின்னார் தட மதிள்', PANDIYA], ['பாண்டியன் கொண்டாட', PANDIYA],
     ['லக்ஷ்மீநாத₂ஸமாரம்பா₄ம்', KURATTAZVAN], ['யோ நித்யமச்யுத', KURATTAZVAN],
