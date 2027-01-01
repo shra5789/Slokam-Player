@@ -367,6 +367,8 @@
       // inline span: when a line wraps, its background is laid out as one continuous strip,
       // so the highlight sweeps the first row and then the second instead of both at once
       if (ln.rep) li.classList.add('line-repeat'); // shown with ↻ in front
+      // a taniyan the recording chants that isn't read with the work (library item's readingHide: verse numbers)
+      if (item.readingHide && item.readingHide.includes(ln.v)) li.classList.add('playback-only');
       // the line in each script the Script setting shows: the first full size (and highlighted), the
       // others smaller underneath
       shownScripts(item).forEach((x, k) => {
